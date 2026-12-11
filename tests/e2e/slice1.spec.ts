@@ -116,3 +116,15 @@ test('matériel : cocher un outil, régler la mouture, marquer un entretien fait
   await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await expect(page.locator('.step-row', { hasText: 'Espresso' }).locator('.step-val')).toHaveText('10');
 });
+
+test('Stock : grille, onglet thés, fiche depuis la carte', async ({ page }) => {
+    await page.goto('/?demo=1&rm=1#stock');
+    await expect(page.locator('.stock-card').first()).toBeVisible({ timeout: 40_000 });
+    await page.getByRole('button', { name: 'Thés' }).click();
+    await expect(page.locator('.stock-card:not(.add-card)').first()).toBeVisible();
+    await page.locator('.stock-card:not(.add-card)').first().click();
+    await expect(page.locator('.fiche.on')).toBeVisible({ timeout: 5000 });
+    await page.screenshot({ path: 'test-results/stock-fiche.png' });
+    await page.locator('.back-btn').click();
+    await expect(page.locator('.fiche.on')).toHaveCount(0);
+});

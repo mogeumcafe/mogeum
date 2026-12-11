@@ -11,7 +11,7 @@ beforeEach(async () => { db = new MogeumDB('test-' + Math.random()); await seedD
 describe('db', () => {
   it('seed crée un carnet réaliste', async () => {
     expect(await db.entries.count()).toBeGreaterThan(60);
-    expect(await db.beans.count()).toBe(3);
+    expect(await db.beans.count()).toBe(6);
   });
   it('enregistrer met à jour le stock (café et sirop) dans la même transaction', async () => {
     const bean = (await db.beans.toArray())[0]; const syrup = (await db.syrups.toArray())[0];

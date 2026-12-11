@@ -95,7 +95,7 @@ export function Today() {
           </section>
 
           <section class="block rise" style="animation-delay:1.1s">
-            <div class="block-head"><h2>Sachets ouverts</h2></div>
+            <div class="block-head"><h2>Sachets ouverts</h2><a class="muted bold" href="#stock">Stock ›</a></div>
             <div class="sachets">
               {cafes.slice(0, 3).map((b) => <BeanRing bean={b} />)}
             </div>

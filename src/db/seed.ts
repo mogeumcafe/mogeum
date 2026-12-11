@@ -14,6 +14,11 @@ export async function seedDemo(db: MogeumDB, now = Date.now(), days = 180) {
       { family: 'cafe', name: 'Colombia Huila', origin: 'Colombie · Huila', roaster: 'Maison du grain', price: 13.5, weightG: 250, remainingG: 96, doseG: 18, roastedOn: '2026-11-30', openedOn: '2026-12-01', color: '#1FBF9B' },
       { family: 'cafe', name: 'Brazil Fazenda', origin: 'Brésil · Mogiana', roaster: 'Torréfacteur Mangwon', price: 12.4, weightG: 250, remainingG: 24, doseG: 18, roastedOn: '2026-11-02', openedOn: '2026-11-12', color: '#8E6BFF' }
     ], { allKeys: true });
+    await db.beans.bulkAdd([
+      { family: 'the', name: 'Tieguanyin', origin: 'Chine · Anxi', roaster: 'Salon Hwa', price: 18.5, weightG: 100, remainingG: 62, doseG: 5, color: '#8E6BFF', type: 'Oolong', tempC: 90, timeS: 180, infusions: 6, altitude: '900 m', variety: 'Tieguanyin', harvest: 'printemps 2026' },
+      { family: 'the', name: 'Sencha', origin: 'Japon · Shizuoka', roaster: 'Maison du thé', price: 12.9, weightG: 100, remainingG: 84, doseG: 4, color: '#1FBF9B', type: 'Thé vert', tempC: 75, timeS: 90, infusions: 3, altitude: '400 m', variety: 'Yabukita', harvest: 'mai 2026' },
+      { family: 'the', name: 'Assam', origin: 'Inde · Assam', roaster: 'Maison du thé', price: 9.9, weightG: 100, remainingG: 40, doseG: 4, color: '#E8456B', type: 'Thé noir', tempC: 95, timeS: 240, infusions: 2, harvest: 'été 2026' }
+    ]);
     const syrupIds = await db.syrups.bulkAdd([
       { name: 'Vanille', brand: 'Atelier du Sirop', price: 9.9, volumeMl: 700, remainingMl: 60, doseMl: 15, color: '#FFC857' },
       { name: 'Noisette', brand: 'Atelier du Sirop', price: 9.9, volumeMl: 700, remainingMl: 410, doseMl: 15, color: '#C98259' },
