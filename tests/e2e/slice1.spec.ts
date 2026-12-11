@@ -291,3 +291,14 @@ test('Carnet : noter et annoter une boisson ; accent personnalisé', async ({ pa
   await page.getByLabel('Couleur d’accent').fill('#3d9bff');
   await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--ac'))).toBe('#3d9bff');
 });
+
+test('Hors ligne : après une première visite, l’app se recharge sans réseau', async ({ page, context }) => {
+  await page.goto('/?demo=1&rm=1');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForTimeout(1500);
+  await context.setOffline(true);
+  await page.goto('/?rm=1#journal');
+  await expect(page.getByRole('heading', { name: 'Carnet' })).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.entry-row').first()).toBeVisible();
+});
