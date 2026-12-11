@@ -1,3 +1,4 @@
+import { fmtTemp } from '../../domain/units';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { db, extraction, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
@@ -83,7 +84,7 @@ export function PrepareSheet() {
             <div class="hscroll scr chips">
               {[...MILKS.map((m) => m.name), NO_MILK].map((m) => <button class="chip" aria-pressed={st.milk === m} onClick={() => set({ milk: m })}>{m}</button>)}
             </div>
-            {st.milk !== NO_MILK && mi && !st.iced && <p class="muted small" style="margin:0 0 8px">{mi.tempC} °C · texture {mi.texture} · niveau {mi.level} — {mi.note}</p>}
+            {st.milk !== NO_MILK && mi && !st.iced && <p class="muted small" style="margin:0 0 8px">{fmtTemp(mi.tempC, settings.value.tempUnit)} · texture {mi.texture} · niveau {mi.level} — {mi.note}</p>}
             {!st.iced && st.milk !== NO_MILK && <Segmented value={st.auto ? 'auto' : 'manuel'} onChange={(v) => set({ auto: v === 'auto' })} options={[['auto', 'Auto'], ['manuel', 'Manuel']]} />}
           </>
         )}

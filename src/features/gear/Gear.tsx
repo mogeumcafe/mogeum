@@ -1,3 +1,4 @@
+import { fmtTemp } from '../../domain/units';
 import { useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
 import { db, now, settings, updateSettings, useLive } from '../../state';
@@ -86,10 +87,10 @@ function MilkTab() {
       <div class="card pad"><div class="chip-wrap">{[...MILKS.map((m) => m.name), 'Sans lait'].map((m) => <button class="chip" aria-pressed={settings.value.defaultMilk === m} onClick={() => updateSettings({ defaultMilk: m })}>{m}</button>)}</div></div>
       <div class="lbl">Réglages conseillés pour {settings.value.defaultMilk}</div>
       <div class="card pad">
-        {mi ? <><div class="trio"><div><span class="muted tiny">Température</span><b class="hd">{mi.tempC} °C</b></div><div><span class="muted tiny">Texture (Auto)</span><b class="hd">{mi.texture}</b></div><div><span class="muted tiny">Niveau Auto</span><b class="hd">{mi.level}</b></div></div><p class="muted small" style="margin:10px 0 0">{mi.note}</p></> : <p class="muted small" style="margin:0">Pas de lait : aucun réglage de vapeur.</p>}
+        {mi ? <><div class="trio"><div><span class="muted tiny">Température</span><b class="hd">{fmtTemp(mi.tempC, settings.value.tempUnit)}</b></div><div><span class="muted tiny">Texture (Auto)</span><b class="hd">{mi.texture}</b></div><div><span class="muted tiny">Niveau Auto</span><b class="hd">{mi.level}</b></div></div><p class="muted small" style="margin:10px 0 0">{mi.note}</p></> : <p class="muted small" style="margin:0">Pas de lait : aucun réglage de vapeur.</p>}
       </div>
       <div class="lbl">Tous les laits</div>
-      <div class="card list">{MILKS.map((m) => <div class="step-row pad-x"><b class="grow">{m.name}</b><span class="muted small">{m.tempC} °C · texture {m.texture} · {m.level}</span></div>)}</div>
+      <div class="card list">{MILKS.map((m) => <div class="step-row pad-x"><b class="grow">{m.name}</b><span class="muted small">{fmtTemp(m.tempC, settings.value.tempUnit)} · texture {m.texture} · {m.level}</span></div>)}</div>
       <p class="muted small note">Dans Préparer, le type de lait se choisit par recette. « Sans lait » est toujours possible.</p>
     </>
   );
@@ -122,7 +123,7 @@ function Presets({ g, upd }: { g: GearState; upd: (p: Partial<GearState>) => voi
 
       <div class="card pad">
         <div class="hd h3">Températures d’eau</div><div class="muted small">Bouilloire réglable ou thermomètre</div>
-        {WATER_TEMPS.map((m) => <StepRow label={m.name} value={`${g.temps[m.id]} °C`} wide onDec={() => upd({ temps: { ...g.temps, [m.id]: Math.max(60, g.temps[m.id] - 1) } })} onUp={() => upd({ temps: { ...g.temps, [m.id]: Math.min(100, g.temps[m.id] + 1) } })} />)}
+        {WATER_TEMPS.map((m) => <StepRow label={m.name} value={fmtTemp(g.temps[m.id], settings.value.tempUnit)} wide onDec={() => upd({ temps: { ...g.temps, [m.id]: Math.max(60, g.temps[m.id] - 1) } })} onUp={() => upd({ temps: { ...g.temps, [m.id]: Math.min(100, g.temps[m.id] + 1) } })} />)}
       </div>
 
       <div class="card pad">

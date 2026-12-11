@@ -81,6 +81,7 @@ export interface Settings {
   weather: boolean; // météo réelle (position arrondie, demandée une fois)
   firstRun: boolean;
   customFetes?: CustomFete[];
+  tempUnit?: 'c' | 'f';
   accent?: string; // couleur d’accent libre (#RRGGBB)
   fetesOff?: string[]; // fêtes intégrées désactivées
 }

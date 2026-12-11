@@ -1,3 +1,4 @@
+import { fmtTemp } from '../../domain/units';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
 import { db, settings, updateSettings, useLive } from '../../state';
@@ -53,12 +54,12 @@ export function Tea() {
         <Segmented value={settings.value.level} onChange={(v) => updateSettings({ level: v as 'guide' | 'expert' })} options={[['guide', 'Guidé'], ['expert', 'Expert · gongfu']]} />
         <p class="muted small">{teaTip(tea.type)}</p>
         <div class="tea-facts">
-          <div><span class="muted tiny">Eau</span><b class="hd">{temp} °C</b></div>
+          <div><span class="muted tiny">Eau</span><b class="hd">{fmtTemp(temp, settings.value.tempUnit)}</b></div>
           <div><span class="muted tiny">Feuilles</span><b class="hd">{dose} g</b></div>
           <div><span class="muted tiny">Eau (ml)</span><b class="hd">{waterMl(dose, expert ? 20 : 60)}</b></div>
         </div>
         {expert && (<>
-          <StepRow label="Température" value={`${temp} °C`} onDec={() => setTemp(temp - 1)} onUp={() => setTemp(temp + 1)} />
+          <StepRow label="Température" value={fmtTemp(temp, settings.value.tempUnit)} onDec={() => setTemp(temp - 1)} onUp={() => setTemp(temp + 1)} />
           <StepRow label="Feuilles" value={`${dose} g`} onDec={() => setDose(Math.max(1, dose - 1))} onUp={() => setDose(dose + 1)} />
           <StepRow label="Infusions" value={String(n)} onDec={() => resize(Math.max(1, n - 1))} onUp={() => resize(Math.min(12, n + 1))} />
           <label class="row-between small" style="margin:8px 0"><span>Rincer les feuilles d’abord</span><input type="checkbox" checked={rinse} onChange={(e) => setRinse((e.target as HTMLInputElement).checked)} /></label>
