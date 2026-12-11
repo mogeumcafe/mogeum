@@ -280,3 +280,8 @@ html.rm .peek svg { animation: none; }
 .shot-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
 .shot-table th { text-align: left; color: var(--sub); font-weight: 600; font-size: 11px; padding: 4px 4px; }
 .shot-table td { padding: 8px 4px; border-top: 1px solid var(--ln); }
+
+/* Réglage accent, notes */
+.accent-input { width: 44px; height: 36px; border: 0; background: none; padding: 0; }
+.star { background: none; border: 0; font-size: 26px; color: inherit; padding: 2px 3px; }
+.note-input { width: 100%; min-height: 52px; font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 8px 10px; margin: 6px 0; resize: vertical; }

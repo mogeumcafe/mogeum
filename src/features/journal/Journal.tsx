@@ -63,7 +63,8 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                         {e.timeS != null && <div><span class="muted tiny">Temps</span><b class="hd">{e.timeS} s</b></div>}
                         {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}
                       </div>
-                      {e.rating != null && <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} aria-label={`${e.rating} sur 5`}>{'★'.repeat(e.rating)}{'☆'.repeat(5 - e.rating)}</div>}
+                      <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} role="group" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button class="star" aria-label={`${n} sur 5`} aria-pressed={(e.rating ?? 0) >= n} onClick={() => db.entries.update(e.id!, { rating: e.rating === n ? undefined : n })}>{(e.rating ?? 0) >= n ? '★' : '☆'}</button>)}</div>
+                      <textarea class="note-input" aria-label="Note" placeholder="Une note sur cette boisson…" defaultValue={e.note ?? ''} onBlur={(ev) => db.entries.update(e.id!, { note: (ev.target as HTMLTextAreaElement).value.trim() || undefined })} />
                       <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
                     </div>
                   )}

@@ -272,3 +272,22 @@ test('Tendances : comparaison de shots avec valeurs réelles', async ({ page }) 
   await expect(page.locator('.shot-table tbody tr').first()).toBeVisible();
   await expect(page.locator('.shot-table')).toContainText(/1 : \d/);
 });
+
+test('Carnet : noter et annoter une boisson ; accent personnalisé', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#journal');
+  await expect(page.locator('.entry-row').first()).toBeVisible({ timeout: 40_000 });
+  await page.locator('.entry-row').first().click();
+  await page.getByRole('button', { name: '2 sur 5' }).click();
+  await expect(page.getByRole('button', { name: '2 sur 5' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByPlaceholder(/Une note/).fill('Très équilibré');
+  await page.getByPlaceholder(/Une note/).blur();
+  await page.waitForTimeout(3000); // écritures IndexedDB lentes dans WebKit
+  await page.goto('/?rm=1#journal');
+  await page.locator('.entry-row').first().click();
+  await expect(page.getByPlaceholder(/Une note/)).toHaveValue('Très équilibré', { timeout: 40_000 });
+  await expect(page.getByRole('button', { name: '2 sur 5' })).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('/?rm=1#today');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByLabel('Couleur d’accent').fill('#3d9bff');
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--ac'))).toBe('#3d9bff');
+});

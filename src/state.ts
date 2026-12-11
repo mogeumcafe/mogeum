@@ -76,6 +76,7 @@ export function applyPrefs() {
     html.dataset.theme = dark ? 'dark' : 'light';
     html.classList.toggle('solid', s.solid);
     html.classList.toggle('rm', s.reduceMotion);
+    if (s.accent) html.style.setProperty('--ac', s.accent); else html.style.removeProperty('--ac');
     try { localStorage.setItem('mogeum-theme', s.theme); localStorage.setItem('mogeum-rm', s.reduceMotion ? '1' : '0'); localStorage.setItem('mogeum-solid', s.solid ? '1' : '0'); } catch { /* ignoré */ }
   };
   effect(run);
