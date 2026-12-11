@@ -9,6 +9,7 @@ import { SettingsSheet } from './features/settings/SettingsSheet';
 import { LemurFace } from './components/Lemur';
 import { Gear } from './features/gear/Gear';
 import { Stock } from './features/stock/Stock';
+import { Extraction } from './features/extract/Extraction';
 import { seeding } from './state';
 
 type Route = Tab | 'gear' | 'stock';
@@ -46,6 +47,7 @@ export function App() {
       <TabBar tab={barTab(tab)} />
       <PrepareSheet />
       <SettingsSheet />
+      <Extraction />
     </div>
   );
 }

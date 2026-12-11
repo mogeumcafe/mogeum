@@ -205,3 +205,19 @@ html.rm .fiche { transition: none; }
 .field.edit { border: 1.5px dashed var(--ln); } .field .tiny { display: flex; justify-content: space-between; } .field i { font-style: normal; }
 .field b, .field input { font: 600 15px var(--font-ui); color: var(--tx); background: transparent; border: 0; padding: 0; width: 100%; min-width: 0; min-height: 24px; outline: none; }
 a.btn { text-decoration: none; }
+
+/* Extraction : mode focus, décor en retrait */
+.focus { position: absolute; inset: 0; z-index: 60; background: var(--bg); color: var(--tx); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 20px calc(var(--safe-bottom) + 24px); animation: focusIn .35s ease both; }
+@keyframes focusIn { from { opacity: 0; } }
+.focus-time { font-size: 96px; line-height: 1; font-variant-numeric: tabular-nums; }
+.focus-verdict { font-weight: 600; font-size: 16px; color: var(--sub); }
+.focus-verdict[data-v='ok'] { color: var(--fil-t); }
+.focus-verdict[data-v='long'] { color: var(--esp-t); }
+.focus-facts { display: flex; gap: 12px; margin: 14px 0; }
+.focus-facts > div { background: var(--s2); border-radius: 18px; padding: 10px 16px; text-align: center; display: flex; flex-direction: column; min-width: 84px; }
+.focus-facts b { font-size: 24px; font-weight: 400; }
+.focus-actions { display: flex; gap: 10px; width: 100%; max-width: 380px; }
+html.rm .focus { animation: none; }
+.focus-actions { flex-wrap: wrap; }
+.focus-actions .grow { flex: 1 1 100%; order: -1; }
+.focus-actions .btn-secondary { flex: 1 1 0; }

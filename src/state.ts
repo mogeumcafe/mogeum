@@ -12,6 +12,7 @@ const bootRm = (() => { try { return localStorage.getItem('mogeum-rm') === '1' |
 const bootSolid = (() => { try { return localStorage.getItem('mogeum-solid') === '1'; } catch { return false; } })();
 export const settings = signal<Settings>({ ...defaultSettings, theme: bootTheme, reduceMotion: bootRm, solid: bootSolid });
 export const now = signal(Date.now());
+export const extraction = signal<import('./domain/prepare').PrepareState | null>(null);
 export const prepareOpen = signal<{ pick?: number } | null>(null);
 export const settingsOpen = signal(false);
 export const toast = signal<string | null>(null);

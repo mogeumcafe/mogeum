@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { db, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
+import { db, extraction, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
 import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
@@ -102,6 +102,7 @@ export function PrepareSheet() {
 
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>
+          {expert && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
           <button class="btn btn-primary grow" onClick={save}>Enregistrer</button>
         </div>
 

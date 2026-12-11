@@ -128,3 +128,21 @@ test('Stock : grille, onglet thés, fiche depuis la carte', async ({ page }) => 
     await page.locator('.back-btn').click();
     await expect(page.locator('.fiche.on')).toHaveCount(0);
 });
+
+test('Extraction : chrono en mode focus puis enregistrement du temps', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1&ctx=ete');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Préparer' });
+  await sheet.getByRole('button', { name: 'Expert' }).click();
+  await sheet.getByRole('button', { name: 'Chrono' }).click();
+  const focus = page.getByRole('dialog', { name: 'Extraction' });
+  await expect(focus).toBeVisible();
+  await expect(focus.getByRole('img', { name: 'Lemur-nim' })).toHaveCount(0);
+  await focus.getByRole('button', { name: 'Démarrer' }).click();
+  await page.waitForTimeout(1500);
+  await focus.getByRole('button', { name: 'Arrêter' }).click();
+  await page.screenshot({ path: 'test-results/extraction.png' });
+  await focus.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(focus).toBeHidden({ timeout: 8000 });
+});
