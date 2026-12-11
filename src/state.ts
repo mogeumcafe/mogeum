@@ -18,7 +18,9 @@ export const prepareOpen = signal<{ pick?: number } | null>(null);
 export const settingsOpen = signal(false);
 export const toast = signal<string | null>(null);
 /** Vrai pendant la création des données de démonstration (premier lancement). */
-export const seeding = signal(false);
+/** Écran d'attente dès le premier rendu quand une première préparation du carnet est probable (évite un flash d'écran vide). */
+const mayBoot = (() => { try { const q = new URLSearchParams(location.search); return (!localStorage.getItem('mogeum-booted') || !!q.get('demo')) && !q.get('empty'); } catch { return false; } })();
+export const seeding = signal(mayBoot);
 export const weather = signal<import('./domain/context').Weather | undefined>(undefined);
 
 /** Charge la météo à la demande (chunk séparé) si l'utilisateur l'a activée. */
@@ -57,6 +59,8 @@ export async function bootstrap() {
   const firstRun = (await db.entries.count()) === 0 && !(await db.settings.get('main'));
   if (q.get('empty')) await resetEmpty(db);
   else if (q.get('demo') || firstRun) { seeding.value = true; try { await seedDemo(db); } finally { seeding.value = false; } }
+  seeding.value = false;
+  try { localStorage.setItem('mogeum-booted', '1'); } catch { /* ignoré */ }
   const s = (await db.settings.get('main')) ?? defaultSettings;
   const patch: Partial<Settings> = {};
   if (q.get('ctx')) patch.forcedContext = q.get('ctx') ?? undefined;

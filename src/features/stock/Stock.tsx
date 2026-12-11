@@ -24,7 +24,7 @@ function Illustration({ kind, color }: { kind: StockKind; color: string }) {
   );
 }
 
-const heroBg = (c: string) => `linear-gradient(170deg, color-mix(in srgb, ${c} 28%, white), color-mix(in srgb, ${c} 10%, white))`;
+const heroBg = (c: string) => `linear-gradient(170deg, color-mix(in srgb, ${c} 28%, var(--s)), color-mix(in srgb, ${c} 10%, var(--s)))`;
 
 export function Stock() {
   const [kind, setKind] = useState<StockKind>('cafe');
