@@ -252,3 +252,9 @@ html.rm .focus { animation: none; }
 .skeleton { color: var(--sub); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .5; } }
 html.rm .skeleton { animation: none; }
+
+/* Adresses et saisie hors maison */
+.pin { color: var(--ac); font-size: 22px; width: 38px; text-align: center; }
+.out-row { display: flex; gap: 8px; margin-top: 8px; }
+.out-row input { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.out-row input:first-child { flex: 1; } .out-row input:nth-child(2) { width: 84px; }

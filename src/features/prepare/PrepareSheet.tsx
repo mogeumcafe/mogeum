@@ -3,6 +3,7 @@ import { db, extraction, now, prepareOpen, settings, updateSettings, useLive, we
 import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
 import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
+import { groupPlaces } from '../../domain/places';
 import { saveEntry } from '../../db/ops';
 import { Segmented, Switch } from '../../components/Controls';
 import type { Pick } from '../../domain/contexts';
@@ -16,6 +17,7 @@ export function PrepareSheet() {
   const { ctx } = useMemo(() => resolveContext(date, settings.value, weather.value), [Math.floor(now.value / 60000), settings.value, weather.value]);
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
+  const places = groupPlaces(useLive(() => db.entries.where('where').equals('out').toArray()) ?? []);
   const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
   const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk));
   const [saved, setSaved] = useState(false);
@@ -63,6 +65,15 @@ export function PrepareSheet() {
         </div>
         <p class="muted small" style="margin:6px 0 12px">{expert ? 'Tous les réglages sont à toi.' : 'Je te guide : valeurs conseillées pour ce café.'}</p>
 
+        <Segmented value={st.where} onChange={(v) => set({ where: v as 'home' | 'out' })} options={[['home', 'Maison'], ['out', 'Extérieur']]} />
+        {st.where === 'out' && (
+          <div class="out-row">
+            <input aria-label="Adresse" list="known-places" placeholder="Adresse (ex. Café Yeonhui)" value={st.place} onInput={(e) => set({ place: (e.target as HTMLInputElement).value })} />
+            <input aria-label="Prix" inputMode="decimal" placeholder="Prix €" value={st.price} onInput={(e) => set({ price: (e.target as HTMLInputElement).value })} />
+            <datalist id="known-places">{places.map((p) => <option value={p.name} />)}</datalist>
+          </div>
+        )}
+        <div style="height:8px" />
         <Segmented value={st.iced ? 'ice' : 'hot'} onChange={(v) => set({ iced: v === 'ice' })} options={[['ice', 'Glacé'], ['hot', 'Chaud']]} />
 
         {isLatte && (
@@ -76,7 +87,7 @@ export function PrepareSheet() {
           </>
         )}
 
-        {expert && st.pick.cat !== 'autre' && (
+        {expert && st.pick.cat !== 'autre' && st.where === 'home' && (
           <>
             <div class="steppers">
               {stepper('dose', 'Dose', 0.5, 14, 22, (v) => `${v.toString().replace('.', ',')} g`)}
@@ -87,7 +98,7 @@ export function PrepareSheet() {
           </>
         )}
 
-        {syrup && (
+        {syrup && st.where === 'home' && (
           <div class="syrup-row">
             <span class="syrup-dot" style={`background:${syrup.color}`} />
             <span class="grow"><b>{st.syrupOn ? `Sirop ${syrup.name.toLowerCase()} · ${syrup.doseMl} ml` : 'Sans sirop'}</b><span class="muted small">{st.syrupOn ? 'Touche pour le retirer' : 'Touche pour le remettre'}</span></span>
@@ -102,7 +113,7 @@ export function PrepareSheet() {
 
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>
-          {expert && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
+          {expert && st.where === 'home' && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
           <button class="btn btn-primary grow" onClick={save}>Enregistrer</button>
         </div>
 

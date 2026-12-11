@@ -11,6 +11,7 @@ import { LemurFace } from './components/Lemur';
 import { Gear } from './features/gear/Gear';
 import { Tea } from './features/tea/Tea';
 import { Fetes } from './features/holidays/Fetes';
+import { Places } from './features/places/Places';
 import { Stock } from './features/stock/Stock';
 import { Extraction } from './features/extract/Extraction';
 import { seeding } from './state';
@@ -25,15 +26,6 @@ function Lazy({ load }: { load: () => Promise<{ default: ComponentType }> }) {
   const [C, setC] = useState<ComponentType | null>(null);
   useEffect(() => { load().then((m) => setC(() => m.default)); }, []);
   return C ? <C /> : <div class="screen scr"><div class="card pad skeleton" aria-busy="true">Chargement…</div></div>;
-}
-
-function Places() {
-  return (
-    <div class="screen scr">
-      <div class="page-head"><div><div class="muted small">Bientôt</div><h1>Adresses</h1></div></div>
-      <div class="card pad" style="text-align:center"><LemurFace mood="ok" size={70} /><p class="muted">La carte arrive dans un prochain lot. Elle sera chargée à la demande.</p></div>
-    </div>
-  );
 }
 
 export function App() {

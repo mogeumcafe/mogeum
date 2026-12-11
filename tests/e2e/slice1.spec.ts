@@ -212,3 +212,18 @@ test('Studio : carte de partage depuis une entrée, Lemur-nim et logo en option'
   const url = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL('image/png'));
   (await import('node:fs')).writeFileSync('test-results/studio-card.png', Buffer.from(url.split(',')[1], 'base64'));
 });
+
+test('Adresses : une boisson prise à l’extérieur crée une adresse avec son prix', async ({ page }) => {
+  await page.goto('/?empty=1&rm=1');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Préparer' });
+  await sheet.getByRole('button', { name: 'Extérieur' }).click();
+  await sheet.getByLabel('Adresse').fill('Café Test');
+  await sheet.getByLabel('Prix').fill('4,5');
+  await sheet.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(sheet).toBeHidden({ timeout: 8000 });
+  await page.goto('/#places');
+  await page.locator('.entry-row', { hasText: 'Café Test' }).click();
+  await expect(page.getByText('4,50 €')).toBeVisible();
+});
