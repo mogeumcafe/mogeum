@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
 import { db, now, settings, updateSettings, useLive } from '../../state';
 import { useKv } from '../../db/kv';
-import { applyProfile, BASKETS, defaultGear, GEAR_CATS, GRIND_METHODS, GRINDERS, parseProfile, TOOL_DOSES, WATER_TEMPS, type GearState } from '../../data/gear';
+import { applyProfile, BASKETS, defaultGear, GEAR_CATS, GRIND_METHODS, GRINDERS, migrateGear, parseProfile, TOOL_DOSES, WATER_TEMPS, type GearState } from '../../data/gear';
 import { MILKS } from '../../domain/milk';
 import { taskStatus, worstMood } from '../../domain/maintenance';
 import { markTask } from '../../db/ops';
@@ -14,7 +14,8 @@ type Tab = 'gear' | 'set' | 'milk' | 'maint';
 
 export function Gear() {
   const [tab, setTab] = useState<Tab>('gear');
-  const [g, setG] = useKv<GearState>('gear', defaultGear());
+  const [raw, setG] = useKv<GearState>('gear', defaultGear());
+  const g = migrateGear(raw);
   const tasks = useLive(() => db.tasks.toArray()) ?? [];
   const statuses = tasks.map((t) => taskStatus(t, now.value));
   const mood = worstMood(statuses);

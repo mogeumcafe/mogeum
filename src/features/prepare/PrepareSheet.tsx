@@ -7,6 +7,8 @@ import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type Prepa
 import { groupPlaces } from '../../domain/places';
 import { identities } from '../../domain/identity';
 import { saveEntry } from '../../db/ops';
+import { useKv } from '../../db/kv';
+import { defaultGear, migrateGear, type GearState } from '../../data/gear';
 import { Segmented, Switch } from '../../components/Controls';
 import type { Pick } from '../../domain/contexts';
 
@@ -21,11 +23,13 @@ export function PrepareSheet() {
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
   const places = groupPlaces(useLive(() => db.entries.where('where').equals('out').toArray()) ?? []);
   const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
-  const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk));
+  const [rawGear] = useKv<GearState>('gear', defaultGear());
+  const espGrind = migrateGear(rawGear).grind.esp;
+  const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk, espGrind));
   const [saved, setSaved] = useState(false);
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt(initialPrepare(pick, settings.value.defaultMilk)); setSaved(false); } }, [open, req?.pick, ctx.key]);
+  useEffect(() => { if (open) { setSt(initialPrepare(pick, settings.value.defaultMilk, espGrind)); setSaved(false); } }, [open, req?.pick, ctx.key]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();

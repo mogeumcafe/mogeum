@@ -11,9 +11,8 @@ export const GEAR_CATS: GearCat[] = [
     { id: 'psp', name: 'Simple', sub: 'pressurisé', d: 'M8 8h8l-1 9H9zM10 8V5h4v3M10 12h4' }] },
   { title: 'Méthodes café', color: 'var(--fil)', items: [
     { id: 'moka', name: 'Cafetière moka', sub: 'Mokapot', d: 'M9 4h6l2 6-2 10H9L7 10zM9 10h6' },
-    { id: 'v60k', name: 'V60 Kalita', sub: 'Dripper', d: 'M5 5h14l-5 8v5h-4v-5zM8 20h8' },
-    { id: 'v60h', name: 'V60 Hario', sub: '02', d: 'M5 5h14l-5 8v5h-4v-5zM8 20h8' },
-    { id: 'kalita', name: 'Kalita Wave', sub: '185', d: 'M5 6h14l-3 8H8zM9 14v6h6v-6' },
+    { id: 'v60h', name: 'V60 Hario', sub: 'Dripper 02', d: 'M5 5h14l-5 8v5h-4v-5zM8 20h8' },
+    { id: 'kalita', name: 'Kalita Wave', sub: 'Dripper 185', d: 'M5 6h14l-3 8H8zM9 14v6h6v-6' },
     { id: 'piston', name: 'Piston', sub: 'French press', d: 'M8 8h8v12H8zM12 3v5M9 3h6' },
     { id: 'aero', name: 'AeroPress', sub: '', d: 'M9 3h6v6H9zM8 9h8v11H8z' },
     { id: 'chemex', name: 'Chemex', sub: '6 tasses', d: 'M7 4h10l-4 7 4 9H7l4-9z' },
@@ -37,7 +36,7 @@ export const GEAR_CATS: GearCat[] = [
 ];
 
 export const DEFAULT_OWN: Record<string, boolean> = {
-  bambino: true, pdn: true, pdp: true, psn: true, psp: true, moka: true, v60k: true, tamper: true, balance: true, pichet: true, brosse: true, filtres: true
+  bambino: true, pdn: true, pdp: true, psn: true, psp: true, moka: true, kalita: true, tamper: true, balance: true, pichet: true, brosse: true, filtres: true
 };
 
 export const GRINDERS: [string, string][] = [
@@ -54,7 +53,7 @@ export const BASKETS: { id: string; name: string; dose: number; yieldG: number }
 
 export const GRIND_METHODS: { id: string; name: string; range: string; def: number }[] = [
   { id: 'esp', name: 'Espresso', range: '8 – 11', def: 9 }, { id: 'moka', name: 'Moka', range: '12 – 16', def: 14 },
-  { id: 'v60', name: 'V60', range: '19 – 24', def: 22 }, { id: 'piston', name: 'Piston', range: '25 – 30', def: 28 },
+  { id: 'v60', name: 'V60 Hario', range: '19 – 24', def: 22 }, { id: 'kalita', name: 'Kalita Wave', range: '20 – 25', def: 23 }, { id: 'piston', name: 'Piston', range: '25 – 30', def: 28 },
   { id: 'aero', name: 'AeroPress', range: '14 – 20', def: 16 }, { id: 'chemex', name: 'Chemex', range: '24 – 28', def: 26 },
   { id: 'cold', name: 'Cold brew', range: '28 – 32', def: 30 }
 ];
@@ -65,7 +64,7 @@ export const WATER_TEMPS: { id: string; name: string; def: number }[] = [
 ];
 
 export const TOOL_DOSES: { id: string; name: string; unit: string; def: number; ratio: number }[] = [
-  { id: 'v60', name: 'V60 Kalita', unit: 'g', def: 15, ratio: 16 }, { id: 'moka', name: 'Mokapot (3 tasses)', unit: 'g', def: 15, ratio: 10 },
+  { id: 'v60', name: 'V60 Hario', unit: 'g', def: 15, ratio: 16 }, { id: 'kalita', name: 'Kalita Wave', unit: 'g', def: 16, ratio: 16 }, { id: 'moka', name: 'Mokapot (3 tasses)', unit: 'g', def: 15, ratio: 10 },
   { id: 'piston', name: 'Piston', unit: 'g', def: 30, ratio: 15 }, { id: 'aero', name: 'AeroPress', unit: 'g', def: 15, ratio: 13 },
   { id: 'chemex', name: 'Chemex', unit: 'g', def: 30, ratio: 16 }, { id: 'cold', name: 'Cold brew', unit: 'g', def: 60, ratio: 16 }
 ];
@@ -79,6 +78,14 @@ export const defaultGear = (): GearState => ({
   autoTemp: 1, autoTex: 1, grind: Object.fromEntries(GRIND_METHODS.map((g) => [g.id, g.def])), temps: Object.fromEntries(WATER_TEMPS.map((g) => [g.id, g.def])),
   doses: Object.fromEntries(TOOL_DOSES.map((g) => [g.id, g.def]))
 });
+
+/** Remet à niveau un réglage enregistré : `v60k` (ancien « V60 Kalita ») devient `kalita`, les clés manquantes reprennent leur défaut. */
+export function migrateGear(g: GearState): GearState {
+  const d = defaultGear();
+  const own = { ...g.own };
+  if ('v60k' in own) { if (own.v60k) own.kalita = true; delete own.v60k; }
+  return { ...d, ...g, own, baskets: { ...d.baskets, ...g.baskets }, grind: { ...d.grind, ...g.grind }, temps: { ...d.temps, ...g.temps }, doses: { ...d.doses, ...g.doses } };
+}
 
 /** Profil d'outil importable (JSON) : { outil, modele, reglages, unite } */
 export interface ToolProfile { outil: string; modele: string; reglages: Record<string, number>; unite?: string }

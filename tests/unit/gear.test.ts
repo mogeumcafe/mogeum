@@ -4,7 +4,7 @@ import { applyProfile, defaultGear, parseProfile } from '../../src/data/gear';
 describe('matériel', () => {
   it('pré-coche le matériel de l’utilisateur', () => {
     const g = defaultGear();
-    expect(g.own.bambino && g.own.pdn && g.own.psp && g.own.moka && g.own.v60k).toBe(true);
+    expect(g.own.bambino && g.own.pdn && g.own.psp && g.own.moka && g.own.kalita).toBe(true);
     expect(g.own.chemex).toBeFalsy();
     expect(g.baskets.dn).toEqual([18, 36]);
   });

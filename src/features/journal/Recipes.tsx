@@ -1,13 +1,14 @@
 import { useState } from 'preact/hooks';
 import { useKv } from '../../db/kv';
-import { defaultGear, GEAR_CATS, type GearState } from '../../data/gear';
+import { defaultGear, GEAR_CATS, migrateGear, type GearState } from '../../data/gear';
 import { RECIPES, recipeStatus } from '../../data/recipes';
 import { Switch } from '../../components/Controls';
 
 const toolName = (() => { const m = new Map<string, string>(); for (const c of GEAR_CATS) for (const i of c.items) m.set(i.id, i.name); return (id: string) => m.get(id) ?? id; })();
 
 export function Recipes() {
-  const [g] = useKv<GearState>('gear', defaultGear());
+  const [raw] = useKv<GearState>('gear', defaultGear());
+  const g = migrateGear(raw);
   const [only, setOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [fam, setFam] = useState<'cafe' | 'the'>('cafe');

@@ -1,7 +1,7 @@
 {
   "app": "mogeum",
   "version": 1,
-  "exportedAt": "2026-12-11T15:41:35.891Z",
+  "exportedAt": "2026-12-11T22:15:29.421Z",
   "media": false,
   "entries": [],
   "beans": [],
@@ -12,35 +12,35 @@
       "title": "Rinçage de la tête de groupe",
       "where": "Bambino Plus · après chaque jour d’usage",
       "everyDays": 1,
-      "lastDoneAt": 1797003695891
+      "lastDoneAt": 1797027329421
     },
     {
       "key": "pf",
       "title": "Porte-filtre et paniers",
       "where": "Bambino Plus · chaque semaine",
       "everyDays": 7,
-      "lastDoneAt": 1797003695891
+      "lastDoneAt": 1797027329421
     },
     {
       "key": "det",
       "title": "Détartrage",
       "where": "Bambino Plus · tous les 2 à 3 mois",
       "everyDays": 75,
-      "lastDoneAt": 1797003695891
+      "lastDoneAt": 1797027329421
     },
     {
       "key": "eau",
       "title": "Filtre à eau",
       "where": "À remplacer tous les 3 mois",
       "everyDays": 90,
-      "lastDoneAt": 1797003695891
+      "lastDoneAt": 1797027329421
     },
     {
       "key": "meu",
       "title": "Nettoyage des meules",
       "where": "Timemore C5s ESP Pro · chaque mois",
       "everyDays": 30,
-      "lastDoneAt": 1797003695891
+      "lastDoneAt": 1797027329421
     }
   ],
   "settings": [
@@ -83,7 +83,7 @@
           "psn": true,
           "psp": true,
           "moka": true,
-          "v60k": true,
+          "kalita": true,
           "tamper": true,
           "balance": true,
           "pichet": true,
@@ -116,6 +116,7 @@
           "esp": 9,
           "moka": 14,
           "v60": 22,
+          "kalita": 23,
           "piston": 28,
           "aero": 16,
           "chemex": 26,
@@ -132,6 +133,7 @@
         },
         "doses": {
           "v60": 15,
+          "kalita": 16,
           "moka": 15,
           "piston": 30,
           "aero": 15,

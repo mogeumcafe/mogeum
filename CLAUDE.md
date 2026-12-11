@@ -210,7 +210,7 @@ Quatre onglets.
 
 - **Matériel** : catalogue d'outils à cocher, facile à changer. Équipement de l'utilisateur : **Sage
   Bambino Plus** (tamper de base, paniers double et simple, pressurisés et non pressurisés),
-  **Timemore C5s ESP Pro** (moulin), **mokapot**, **V60 Kalita**, plus les outils de barista classiques
+  **Timemore C5s ESP Pro** (moulin), **mokapot**, **Kalita Wave**, plus les outils de barista classiques
   (balance, pichet, thermomètre, WDT, tapis, knock box, brosse, filtres papier), le thé (théière, gaiwan,
   bouilloire, fouet matcha, infuseur) et les autres méthodes (V60 Hario, Kalita Wave, piston, AeroPress,
   Chemex, cold brew).

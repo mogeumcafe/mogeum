@@ -4,13 +4,13 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const now = Date.now();
 const gear = {
-  own: { bambino: true, pdn: true, pdp: true, psn: true, psp: true, moka: true, v60k: true, tamper: true, balance: true, pichet: true, brosse: true, filtres: true },
+  own: { bambino: true, pdn: true, pdp: true, psn: true, psp: true, moka: true, kalita: true, tamper: true, balance: true, pichet: true, brosse: true, filtres: true },
   grinder: 0, basket: 'dn',
   baskets: { dn: [18, 36], dp: [16, 32], sn: [9, 18], sp: [8, 16] },
   autoTemp: 1, autoTex: 1,
-  grind: { esp: 9, moka: 14, v60: 22, piston: 28, aero: 16, chemex: 26, cold: 30 },
+  grind: { esp: 9, moka: 14, v60: 22, kalita: 23, piston: 28, aero: 16, chemex: 26, cold: 30 },
   temps: { filtre: 93, vert: 80, blanc: 85, oolong: 90, noir: 95, pu: 98, matcha: 78 },
-  doses: { v60: 15, moka: 15, piston: 30, aero: 15, chemex: 30, cold: 60 }
+  doses: { v60: 15, kalita: 16, moka: 15, piston: 30, aero: 15, chemex: 30, cold: 60 }
 };
 const task = (key, title, where, everyDays) => ({ key, title, where, everyDays, lastDoneAt: now });
 const backup = {

@@ -18,8 +18,8 @@ export interface PrepareState {
 
 export const ratioOf = (dose: number, yieldG: number) => Math.round((yieldG / dose) * 10) / 10;
 
-export function initialPrepare(pick: Pick, defaultMilk: string): PrepareState {
-  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: 18, yieldG: 36, grind: 14, where: 'home', place: '', price: '' };
+export function initialPrepare(pick: Pick, defaultMilk: string, grind = 9): PrepareState {
+  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: 18, yieldG: 36, grind, where: 'home', place: '', price: '' };
 }
 
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
@@ -36,6 +36,7 @@ export function findSyrup(syrups: Syrup[], name?: string): Syrup | undefined {
 /** Construit l'entrée de carnet à enregistrer (le stock se met à jour dans saveEntry). */
 export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup | undefined, at: number): Entry {
   const cat: Cat = s.pick.cat;
+  const syrupOn = s.syrupOn && s.where === 'home' && !!syrup;
   const hasMilk = cat === 'latte' && s.milk !== 'Sans lait';
   return {
     at, drink: s.pick.name, cat, iced: s.iced, where: s.where,
@@ -43,7 +44,7 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
     price: s.price.trim() !== '' && Number.isFinite(Number(s.price.replace(',', '.'))) ? Number(s.price.replace(',', '.')) : undefined,
     beanId: s.where === 'home' ? bean?.id : undefined, doseG: cat === 'autre' || s.where === 'out' ? undefined : s.dose, yieldG: cat === 'autre' || s.where === 'out' ? undefined : s.yieldG, grind: s.grind,
     milkType: hasMilk ? s.milk : undefined, milkAuto: hasMilk && !s.iced ? s.auto : undefined,
-    syrupId: s.syrupOn && syrup ? syrup.id : undefined, syrupMl: s.syrupOn && syrup ? syrup.doseMl : undefined,
+    syrupId: syrupOn ? syrup!.id : undefined, syrupMl: syrupOn ? syrup!.doseMl : undefined,
     pastry: s.pastry ?? undefined
   };
 }

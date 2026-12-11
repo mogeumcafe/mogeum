@@ -19,7 +19,7 @@ import { seeding } from './state';
 
 type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio' | 'custom';
 const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom'];
-const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h) ? h : 'today'; };
+const readTab = (): Route => { const h = location.hash.replace('#', '') as Route | 'recettes'; if (h === 'recettes') return 'journal'; return ROUTES.includes(h as Route) ? (h as Route) : 'today'; };
 const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' || r === 'custom' ? 'today' : r);
 
 /** Charge un écran à la demande (studio, carte…) : il reste hors du cœur hors ligne initial. */
