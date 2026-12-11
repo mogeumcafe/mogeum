@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Préparer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--ac:#FF6A3D;--on:#1C1A24;--lat:#FF8A5C;--esp:#E8456B;--fil:#1FBF9B;--ice:#3D9BFF;--lil:#8E6BFF;--h1:#FFE0C7;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.16)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--ac:#FF8A5C;--on:#1C1A24;--lat:#F0723C;--esp:#D63A74;--fil:#1DB794;--ice:#3A8CEB;--lil:#A98BFF;--h1:#2C2326;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.22);--sd:rgba(0,0,0,.6)}
+.hd{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 22px rgba(255,255,255,.16),0 14px 34px var(--sd)}
+.t-dark .glass,.focus .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%),rgba(62,62,70,.46);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px rgba(0,0,0,.6);border-color:rgba(255,255,255,.22)}
+.solid .glass{background:var(--s)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.press{transition:transform .15s}.press:active{transform:scale(.95)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.focus{background:radial-gradient(120% 60% at 50% 0%,#2E1B3E,#0B0A10 70%)!important;color:#F5F5F7!important;--sub:#A59FB8;--ln:#2E2A3A}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.bob{animation:bob 3s ease-in-out infinite}.rm .bob{animation:none}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,'Noto Sans KR',system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:11px;color:#3D3950">{{g.name}}</span>
+        <div style="display:flex;background:rgba(0,0,0,.09);border-radius:999px;padding:2px">
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="border:0;border-radius:20px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 30px 60px rgba(30,20,60,.35),0 0 0 8px #17151d">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+
+    <sc-if value="{{isSet}}" hint-placeholder-val="{{true}}">
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:100px 16px 130px">
+      <div style="position:absolute;left:0;right:0;top:0;height:380px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px">
+        <div><div style="font-size:13px;color:var(--sub)">Préparer · Bambino Plus</div><h1 class="hd" style="margin:0;font-size:38px;line-height:1.1">Latte vanille</h1></div>
+        <div class="glass" style="display:flex;border-radius:999px;padding:3px;flex:none">
+          <sc-for list="{{modeOpts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="min-height:44px;padding:0 14px;border:0;border-radius:20px;font:600 13px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for>
+        </div>
+      </div>
+
+      <div style="position:relative;display:flex;gap:12px;align-items:center;background:var(--s);border-radius:28px;padding:12px;margin-bottom:12px;box-shadow:0 8px 20px var(--sd)">
+        <div style="flex:none;width:72px;height:72px;border-radius:22px;background:linear-gradient(160deg,#FFE9DA,#FFD0DC);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 80 100" width="40" height="50" aria-hidden="true"><path d="M14 8h52l4 14v68a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill="#FF8A5C"/><rect x="14" y="8" width="52" height="8" rx="2" fill="rgba(255,255,255,.35)"/><rect x="21" y="40" width="38" height="32" rx="6" fill="rgba(255,255,255,.95)"/></svg></div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:600">Ethiopia Guji</div><div style="font-size:13px;color:var(--sub);margin-top:2px">142 g restants · ≈ 7 doses</div></div>
+      </div>
+
+      <sc-if value="{{guided}}" hint-placeholder-val="{{true}}">
+      <div style="position:relative;display:flex;align-items:flex-end;gap:8px;margin-bottom:10px"><svg viewBox="0 0 70 40" width="52" height="30" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#C9C3D8"/><circle cx="56" cy="14" r="9" fill="#C9C3D8"/><ellipse cx="35" cy="30" rx="26" ry="20" fill="#FFF6EA"/><rect x="16" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(14 22 26)"/><rect x="41" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(-14 48 26)"/><circle cx="23" cy="27" r="4.2" fill="#FFB020"/><circle cx="47" cy="27" r="4.2" fill="#FFB020"/><circle cx="23" cy="27" r="2.2" fill="#1C1A24"/><circle cx="47" cy="27" r="2.2" fill="#1C1A24"/></svg><span class="glass" style="border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.35">Pèse bien ta dose : 18 g, ni plus ni moins.</span></div>
+      <div style="position:relative;display:flex;gap:10px;margin-bottom:12px">
+        <div style="flex:1;background:var(--s);border-radius:26px;padding:14px 16px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:12px;color:var(--sub)">Dose conseillée</div><div class="hd" style="font-size:40px;line-height:1.1;color:var(--tx)">18 g</div></div>
+        <div style="flex:1;background:var(--s);border-radius:26px;padding:14px 16px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:12px;color:var(--sub)">Dans la tasse</div><div class="hd" style="font-size:40px;line-height:1.1">36 g</div></div>
+      </div>
+      <div style="position:relative;background:var(--s);border-radius:28px;overflow:hidden;box-shadow:0 8px 20px var(--sd);margin-bottom:12px">
+        <sc-for list="{{tips}}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;gap:12px;padding:14px 16px;border-top:{{p.bt}};align-items:flex-start"><span style="flex:none;width:30px;height:30px;border-radius:50%;background:{{p.c}};color:#fff;font:700 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center">{{p.i}}</span><span style="font-size:14px;line-height:1.4"><b style="display:block;font-size:15px">{{p.t}}</b><span style="color:var(--sub)">{{p.s}}</span></span></div>
+        </sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{expert}}" hint-placeholder-val="{{false}}">
+      <div style="position:relative;display:flex;gap:8px;margin-bottom:10px">
+        <sc-for list="{{steppers}}" as="p" hint-placeholder-count="3">
+          <div style="flex:1;background:var(--s);border-radius:24px;padding:10px 6px 8px;text-align:center;box-shadow:0 8px 20px var(--sd)">
+            <div style="font-size:11px;color:var(--sub)">{{p.k}}</div>
+            <div class="hd" style="font-size:30px;line-height:1.1">{{p.v}}</div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:4px"><button onClick="{{p.dn}}" aria-label="Diminuer {{p.k}}" style="width:44px;height:44px;border:0;border-radius:20px%;background:var(--s2);color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer">−</button><button onClick="{{p.up}}" aria-label="Augmenter {{p.k}}" style="width:44px;height:44px;border:0;border-radius:20px%;background:var(--s2);color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer">+</button></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="position:relative;display:flex;gap:8px;margin-bottom:12px">
+        <div style="flex:1;background:var(--s);border-radius:22px;padding:10px 14px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:11px;color:var(--sub)">Ratio</div><div class="hd" style="font-size:24px">1 : {{ratio}}</div></div>
+        <div style="flex:1;background:var(--s);border-radius:22px;padding:10px 14px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:11px;color:var(--sub)">Temps cible</div><div class="hd" style="font-size:24px">25 – 30 s</div></div>
+        <div style="flex:1;background:var(--s);border-radius:22px;padding:10px 14px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:11px;color:var(--sub)">Moulin</div><div class="hd" style="font-size:24px">Réglage {{grind}}</div></div>
+      </div>
+      </sc-if>
+
+      <div style="position:relative;font-size:12px;color:var(--sub);margin:4px 0 6px 4px">Lait</div>
+      <div class="glass" style="position:relative;display:flex;border-radius:22px;padding:3px;margin-bottom:12px">
+        <sc-for list="{{milkOpts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="flex:1;min-height:48px;border:0;border-radius:16px;font:600 15px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for>
+      </div>
+      <div style="position:relative;display:flex;align-items:center;gap:12px;background:var(--s);border-radius:24px;padding:10px 14px;box-shadow:0 8px 20px var(--sd)">
+        <span style="flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3D6,#FFC857 75%)"></span>
+        <span style="flex:1"><span style="display:block;font-size:15px;font-weight:600">{{syrupTitle}}</span><span style="display:block;font-size:12px;color:var(--sub)">Un geste pour le retirer</span></span>
+        <button role="switch" aria-checked="{{syrup}}" aria-label="Sirop vanille" onClick="{{toggleSyrup}}" style="flex:none;width:56px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center"><span style="position:relative;display:block;width:50px;height:30px;border-radius:15px;background:{{swBg}};transition:background .2s"><span style="position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transform:{{knobX}};transition:transform .25s cubic-bezier(.2,.9,.2,1)"></span></span></button>
+      </div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(transparent,var(--bg) 65%);pointer-events:none"></div>
+    <div style="position:absolute;left:16px;right:16px;bottom:24px"><button class="glass press" onClick="{{toExt}}" style="width:100%;min-height:62px;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)">Lancer l'extraction</button></div>
+    </sc-if>
+
+    <sc-if value="{{isExt}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;padding:100px 22px 0;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--sub)"><span>Extraction · Ethiopia Guji</span><span>{{dose}} g · réglage {{grind}}</span></div>
+      <div style="flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-top:6px">
+        <svg width="290" height="290" viewBox="0 0 280 280" aria-hidden="true" style="position:absolute;top:34px"><circle cx="140" cy="140" r="128" fill="none" stroke="#2E2A3A" stroke-width="8"/><circle cx="140" cy="140" r="128" fill="none" stroke="{{ringCol}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="804" stroke-dashoffset="{{ringOff}}" transform="rotate(-90 140 140)"/></svg>
+        <div class="hd" style="position:relative;font-size:104px;line-height:1;font-variant-numeric:tabular-nums;margin-top:78px">{{secs}}<span style="font-size:30px;color:var(--sub)"> s</span></div>
+        <div style="position:relative;font-size:13px;color:var(--sub)">cible 25 – 30 s</div>
+        <div class="hd" style="position:relative;margin-top:34px;font-size:60px;line-height:1;font-variant-numeric:tabular-nums;color:{{wCol}}">{{grams}}<span style="font-size:24px;color:var(--sub)"> g</span></div>
+        <div style="position:relative;font-size:13px;color:var(--sub)">en tasse · cible {{yld}} g</div>
+        <sc-if value="{{guided}}" hint-placeholder-val="{{true}}"><div class="glass" style="position:relative;margin-top:16px;border-radius:20px;padding:10px 16px;font-size:14px;text-align:center;max-width:290px">{{coach}}</div></sc-if>
+        <sc-if value="{{expert}}" hint-placeholder-val="{{false}}"><div style="position:relative;margin-top:16px;font-size:14px;color:var(--sub)">Ratio en direct <b style="color:#F5F5F7">1 : {{liveRatio}}</b></div></sc-if>
+      </div>
+      <div class="glass" style="display:flex;gap:10px;align-items:center;border-radius:38px;padding:8px;margin:0 -6px 26px">
+        <button class="press" onClick="{{backSet}}" aria-label="Retour" style="flex:none;width:62px;height:62px;border-radius:20px;border:0;background:rgba(255,255,255,.12);color:#F5F5F7;cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="press" onClick="{{toggleRun}}" style="flex:1;min-height:62px;border:0;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:#1C1A24;background:{{runBg}}">{{runLabel}}</button>
+        <button class="press" onClick="{{toMilk}}" style="flex:none;min-height:62px;padding:0 18px;border-radius:20px;border:0;background:rgba(255,255,255,.12);color:#F5F5F7;font:600 15px Inter,sans-serif;cursor:pointer">Lait ›</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{isMilk}}" hint-placeholder-val="{{false}}">
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:60px 16px 120px">
+      <div style="position:absolute;left:0;right:0;top:0;height:380px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <div style="position:relative;font-size:13px;color:var(--sub)">Étape 2 · Lait {{milkMode}}</div>
+      <h1 class="hd" style="position:relative;margin:0 0 16px;font-size:38px;line-height:1.1">{{milkTitle}}</h1>
+      <div style="position:relative;background:var(--s);border-radius:32px;padding:22px 20px;margin-bottom:12px;display:flex;align-items:flex-end;justify-content:space-between;box-shadow:0 8px 20px var(--sd)">
+        <div><div style="font-size:12px;color:var(--sub)">Température cible</div><div class="hd" style="font-size:72px;line-height:1">60<span style="font-size:26px"> °C</span></div></div>
+        <div style="text-align:right;font-size:13px;color:var(--sub);line-height:1.5">150 ml de lait<br>{{milkRef}}</div>
+      </div>
+      <div style="position:relative;background:var(--s);border-radius:28px;overflow:hidden;box-shadow:0 8px 20px var(--sd)">
+        <sc-for list="{{steps}}" as="p" hint-placeholder-count="4">
+          <div style="display:flex;gap:14px;padding:15px 18px;border-top:{{p.bt}};align-items:flex-start"><span style="flex:none;width:30px;height:30px;border-radius:50%;background:var(--ice);color:#fff;font:700 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center">{{p.i}}</span><span style="font-size:15px;line-height:1.4">{{p.t}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="position:absolute;left:16px;right:16px;bottom:24px;display:flex;gap:10px">
+      <button class="glass press" onClick="{{toExt}}" aria-label="Retour" style="flex:none;width:62px;height:62px;border-radius:20px;cursor:pointer;color:var(--tx);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="press" onClick="{{backSet}}" style="flex:1;min-height:62px;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);border:0;box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)">Enregistrer le latte</button>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{isRec}}" hint-placeholder-val="{{false}}">
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:60px 16px 120px">
+      <div style="position:absolute;left:0;right:0;top:0;height:380px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <div style="position:relative;font-size:13px;color:var(--sub)">Mes recettes</div>
+      <h1 class="hd" style="position:relative;margin:0 0 14px;font-size:38px;line-height:1.1">À ta façon</h1>
+      <div style="position:relative;display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <sc-for list="{{recipes}}" as="r" hint-placeholder-count="4">
+          <button onClick="{{r.pick}}" style="display:flex;align-items:center;gap:12px;width:100%;min-height:64px;border:{{r.bd}};border-radius:16px;background:var(--s);padding:8px 14px;text-align:left;cursor:pointer;color:var(--tx);font-family:inherit;box-shadow:0 6px 16px var(--sd)">
+            <span style="flex:none;width:44px;height:44px;border-radius:50%;background:{{r.c}}"></span>
+            <span style="flex:1"><span class="hd" style="display:block;font-size:20px">{{r.n}}</span><span style="display:block;font-size:12px;color:var(--sub)">{{r.s}}</span></span>
+            <span style="font-size:12px;font-weight:700;color:var(--sub)">{{r.lv}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="position:relative;background:var(--s);border-radius:30px;padding:16px 16px 14px;box-shadow:0 8px 20px var(--sd)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="hd" style="font-size:24px">{{selName}}</div><div style="font-size:12px;color:var(--sub)">Modifier</div></div>
+        <sc-for list="{{ingr}}" as="p" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:8px;min-height:56px;border-top:.5px solid var(--ln)"><span style="flex:1;font-size:15px;font-weight:600">{{p.k}}</span><button onClick="{{p.dn}}" aria-label="Diminuer {{p.k}}" style="width:44px;height:44px;border:0;border-radius:20px%;background:var(--s2);color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer">−</button><span class="hd" style="width:74px;text-align:center;font-size:22px">{{p.v}}</span><button onClick="{{p.up}}" aria-label="Augmenter {{p.k}}" style="width:44px;height:44px;border:0;border-radius:20px%;background:var(--s2);color:var(--tx);font:600 15px Inter,sans-serif;cursor:pointer">+</button></div>
+        </sc-for>
+        <div style="display:flex;gap:8px;margin-top:10px"><button class="press" style="flex:1;min-height:48px;border:0;border-radius:20px;background:var(--s2);color:var(--tx);font:600 14px Inter,sans-serif;cursor:pointer">Dupliquer</button><button class="press" style="flex:1;min-height:48px;border:0;border-radius:20px;background:var(--s2);color:var(--tx);font:600 14px Inter,sans-serif;cursor:pointer">Ajouter une étape</button></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:16px;right:16px;bottom:24px"><button class="glass press" style="width:100%;min-height:62px;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)">Nouvelle recette</button></div>
+    </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state={dark:false,solid:false,rm:false,view:'set',expert:false,milk:'Auto',syrup:true,run:false,t:0,dose:18,yld:36,grind:14,rsel:0,
+      rec:[{n:'Latte vanille',c:'var(--lat)',cafe:18,lait:150,sirop:15,lv:'Guidé'},{n:'Latte glacé vanille',c:'var(--ice)',cafe:18,lait:180,sirop:15,lv:'Guidé'},{n:'Flat white',c:'var(--esp)',cafe:20,lait:120,sirop:0,lv:'Expert'},{n:'Espresso',c:'var(--fil)',cafe:18,lait:0,sirop:0,lv:'Expert'}]};
+  }
+  componentWillUnmount(){ clearInterval(this._i); }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--s)':'transparent',fg:on?'var(--tx)':'var(--sub)',sh:on?'0 2px 6px var(--sd)':'none'});
+    const stop=()=>{clearInterval(this._i);};
+    const go=(v)=>()=>{stop();set({view:v,run:false});};
+    const secs=(s.t/10).toFixed(1).replace('.',',');
+    const w=Math.min(s.t*1.28*(s.yld/36),s.yld+2.1);
+    const inTarget=s.t>=250&&s.t<=300;
+    const st=(k,v,fmt,dn,up)=>({k,v:fmt(v),dn,up});
+    const steppers=[
+      st('Dose',s.dose,v=>v.toFixed(1).replace('.',',')+' g',()=>set({dose:Math.max(14,+(s.dose-.5).toFixed(1))}),()=>set({dose:Math.min(22,+(s.dose+.5).toFixed(1))})),
+      st('Sortie',s.yld,v=>v+' g',()=>set({yld:Math.max(20,s.yld-1)}),()=>set({yld:Math.min(60,s.yld+1)})),
+      st('Mouture',s.grind,v=>String(v),()=>set({grind:Math.max(1,s.grind-1)}),()=>set({grind:Math.min(30,s.grind+1)}))];
+    const R=s.rec[s.rsel];
+    const upd=(k,d,mn,mx)=>()=>{const a=s.rec.map((r,i)=>i===s.rsel?Object.assign({},r,{[k]:Math.max(mn,Math.min(mx,r[k]+d))}):r);set({rec:a});};
+    const near=Math.abs(w-s.yld)<=1;
+    const coach=s.t===0?'Pèse ton café, puis démarre.':(s.t<250?'Patience, la pression monte.':(inTarget?(w>=s.yld-1?'Stop maintenant !':'Dans la cible, presque.'):'Un peu long : mouture plus grosse la prochaine fois.'));
+    return {
+      groups:[
+        {name:'Écran',opts:[opt('Réglages',s.view==='set',go('set')),opt('Extraction',s.view==='ext',go('ext')),opt('Lait',s.view==='milk',go('milk')),opt('Recettes',s.view==='rec',go('rec'))]},
+        {name:'Thème',opts:[opt('Clair',!s.dark,()=>set({dark:false})),opt('Sombre',s.dark,()=>set({dark:true}))]},
+        {name:'Verre',opts:[opt('Verre',!s.solid,()=>set({solid:false})),opt('Réduit',s.solid,()=>set({solid:true}))]},
+        {name:'Mouvement',opts:[opt('Normal',!s.rm,()=>set({rm:false})),opt('Réduit',s.rm,()=>set({rm:true}))]}],
+      rootCls:'t-'+(s.dark?'dark':'light')+(s.rm?' rm':'')+(s.solid?' solid':'')+(s.view==='ext'?' focus':''),
+      isSet:s.view==='set',isExt:s.view==='ext',isMilk:s.view==='milk',isRec:s.view==='rec',
+      modeOpts:[seg('Guidé',!s.expert,()=>set({expert:false})),seg('Expert',s.expert,()=>set({expert:true}))],
+      guided:!s.expert,expert:s.expert,steppers,ratio:(s.yld/s.dose).toFixed(1).replace('.',','),liveRatio:(w/s.dose).toFixed(2).replace('.',','),
+      dose:s.dose,yld:s.yld,grind:s.grind,
+      tips:[{i:1,c:'var(--lat)',t:'Pèse 18 g de café',s:'La dose de référence de ce sachet.',bt:'0'},{i:2,c:'var(--ice)',t:'Vise 36 g en 25 à 30 s',s:'Trop vite ? Moulin plus fin. Trop lent ? Plus gros.',bt:'.5px solid var(--ln)'},{i:3,c:'var(--fil)',t:'Goûte et note',s:'Trois mots suffisent : vif, doux, amer…',bt:'.5px solid var(--ln)'}],
+      milkOpts:[seg('Auto',s.milk==='Auto',()=>set({milk:'Auto'})),seg('Manuel',s.milk==='Manuel',()=>set({milk:'Manuel'}))],
+      syrup:s.syrup,syrupTitle:s.syrup?'Sirop vanille · 15 ml':'Sans sirop',swBg:s.syrup?'var(--ac)':'var(--ln)',knobX:s.syrup?'translateX(20px)':'translateX(0)',
+      toggleSyrup:()=>set({syrup:!s.syrup}),
+      toExt:go('ext'),toMilk:go('milk'),backSet:go('set'),
+      secs,grams:w.toFixed(1).replace('.',','),coach,
+      ringOff:Math.round(804*(1-Math.min(s.t/300,1))),ringCol:inTarget?'#1DB794':'#FF8A5C',wCol:near?'#1DB794':'#F5F5F7',
+      runLabel:s.run?'Arrêter':(s.t?'Reprendre':'Démarrer'),runBg:s.run?'#FF6B8A':'#FF8A5C',
+      toggleRun:()=>{ if(s.run){stop();set({run:false});} else { stop(); this._i=setInterval(()=>this.setState(p=>p.t>=380?{run:false}:{t:p.t+1}),100); set({run:true,t:s.t>=380?0:s.t}); } },
+      milkMode:s.milk==='Auto'?'automatique':'manuel',
+      milkTitle:s.milk==='Auto'?'Vapeur automatique':'Vapeur à la main',
+      milkRef:s.milk==='Auto'?'texture 2 · pichet 350 ml':'sonde · pichet 350 ml',
+      steps:(s.milk==='Auto'?['Purge la buse vapeur 2 secondes.','Plonge la sonde au centre du lait froid.','Lance le programme automatique : arrêt à 60 °C.','Tape le pichet, fais tourner, verse sur le shot.']:['Purge la buse vapeur 2 secondes.','Pointe la buse sous la surface, 5 secondes d’air.','Plonge la buse, tourbillonne jusqu’à 60 °C.','Coupe la vapeur, tape le pichet, verse sur le shot.']).map((t,i)=>({i:i+1,t,bt:i?'.5px solid var(--ln)':'0'})),
+      recipes:s.rec.map((r,i)=>({n:r.n,c:r.c,s:r.cafe+' g'+(r.lait?' · '+r.lait+' ml de lait':'')+(r.sirop?' · '+r.sirop+' ml de sirop':''),lv:r.lv,bd:i===s.rsel?'2px solid var(--ac)':'2px solid transparent',pick:()=>set({rsel:i})})),
+      selName:R.n,
+      ingr:[{k:'Café',v:R.cafe+' g',dn:upd('cafe',-.5,10,30),up:upd('cafe',.5,10,30)},{k:'Lait',v:R.lait+' ml',dn:upd('lait',-10,0,300),up:upd('lait',10,0,300)},{k:'Sirop',v:R.sirop+' ml',dn:upd('sirop',-5,0,40),up:upd('sirop',5,0,40)}]
+    };
+  }
+}
+</script>
+</body>
+</html>

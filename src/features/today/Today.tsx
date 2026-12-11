@@ -1,0 +1,148 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { db, now, prepareOpen, settings, settingsOpen, useLive } from '../../state';
+import { resolveContext } from '../../domain/context';
+import { buckets, startOfWeek, summarize, DAY_MS } from '../../domain/stats';
+import { taskStatus } from '../../domain/maintenance';
+import { markTask } from '../../db/ops';
+import { Lemur, LemurFace } from '../../components/Lemur';
+import { WeatherFx } from '../../components/WeatherFx';
+import { Rings, StockRing } from '../../components/Ring';
+import { DrinkTile } from '../../components/DrinkIcon';
+import type { Bean, Syrup } from '../../domain/types';
+
+function useCountUp(target: number, key: unknown) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (document.documentElement.classList.contains('rm')) { setV(target); return; }
+    let n = 0; setV(0);
+    const id = setInterval(() => { n++; setV(Math.round(target * (1 - Math.pow(1 - n / 30, 3)))); if (n >= 30) clearInterval(id); }, 35);
+    return () => clearInterval(id);
+  }, [target, key]);
+  return v;
+}
+
+export function Today() {
+  const date = new Date(now.value);
+  const { ctx, tag, greet } = useMemo(() => resolveContext(date, settings.value), [Math.floor(now.value / 60000), settings.value.forcedContext, settings.value.birthdays]);
+  const entries = useLive(() => db.entries.where('at').aboveOrEqual(startOfWeek(now.value)).toArray(), [Math.floor(startOfWeek(now.value) / DAY_MS)]) ?? [];
+  const total = useLive(() => db.entries.count()) ?? 0;
+  const beans = useLive(() => db.beans.toArray()) ?? [];
+  const syrups = useLive(() => db.syrups.toArray()) ?? [];
+  const tasks = useLive(() => db.tasks.toArray()) ?? [];
+  const sum = summarize(entries);
+  const n = useCountUp(sum.total, ctx.key);
+  const lat = useCountUp(sum.byCat.latte, ctx.key), esp = useCountUp(sum.byCat.espresso, ctx.key), fil = useCountUp(sum.byCat.filtre, ctx.key);
+  const grams = useCountUp(sum.gramsHome, ctx.key);
+  const empty = total === 0;
+  const open = (pick?: number) => { prepareOpen.value = { pick }; };
+
+  const cafes = beans.filter((b) => b.family === 'cafe').sort((a, b) => b.remainingG - a.remainingG);
+  const status = tasks.map((t) => taskStatus(t, now.value)).filter((s) => s.mood !== 'ok');
+  const lowSyrups = syrups.filter((s) => s.remainingMl <= s.doseMl * 6);
+  const lowBeans = cafes.filter((b) => b.remainingG <= b.doseG * 2);
+  const nothing = status.length + lowSyrups.length + lowBeans.length === 0;
+  const light = ctx.light, dark = ctx.dark;
+  const share = (c: number) => (sum.total ? c / sum.total : 0);
+
+  return (
+    <div class="screen scr today">
+      <section class="hero" style={`--l1:${light[0]};--l2:${light[1]};--d1:${dark[0]};--d2:${dark[1]}`}>
+        <WeatherFx fx={ctx.fx} />
+        <div class="hero-head rise" style="animation-delay:.05s">
+          <div><div class="hero-date">{date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1 class="hero-greet">{empty ? 'Bienvenue' : greet}</h1></div>
+          {!empty && <div class="glass pill-tag">{tag}</div>}
+          <button class="glass icon-glass" aria-label="Réglages" onClick={() => (settingsOpen.value = true)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
+          </button>
+        </div>
+        <Lemur class="peek bobby hero-lemur" size={214} costume={ctx.costume} />
+        <div class="hero-bubble rise" style="animation-delay:.9s"><span class="glass">{empty ? 'Je suis Lemur-nim. Prépare ton premier latte !' : ctx.bubble}</span></div>
+      </section>
+
+      <section class="prep-zone rise" style="animation-delay:.6s">
+        <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3" /></svg>
+          {empty ? 'Préparer mon premier latte' : 'Préparer'}
+        </button>
+      </section>
+
+      {!empty && (
+        <>
+          <section class="block rise" style="animation-delay:.8s">
+            <div class="block-head"><h2>Suggestions du moment</h2><span class="muted">{ctx.label}</span></div>
+            <div class="hscroll scr">
+              {ctx.picks.map((p, i) => (
+                <button class="card pick" onClick={() => open(i)}>
+                  <DrinkTile iced={p.iced} color={p.color} />
+                  <span class="hd pick-name">{p.name}</span>
+                  <span class="muted small">{p.reason}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section class="block rise" style="animation-delay:1s">
+            <div class="block-head"><h2>Cette semaine</h2><a class="muted bold" href="#trends">Tendances ›</a></div>
+            <div class="week">
+              <Rings rings={[{ value: share(sum.byCat.latte), color: 'var(--lat)', r: 50 }, { value: share(sum.byCat.espresso), color: 'var(--esp)', r: 37 }, { value: share(sum.byCat.filtre), color: 'var(--fil)', r: 24 }]} />
+              <div class="week-nums">
+                <div><div class="hd big">{n}</div><div class="muted small">boissons · {grams} g de grains maison</div></div>
+                <div class="row"><span class="muted">Latte</span><b style="color:var(--lat-t)">{lat}</b></div>
+                <div class="row"><span class="muted">Espresso</span><b style="color:var(--esp-t)">{esp}</b></div>
+                <div class="row"><span class="muted">Filtre</span><b style="color:var(--fil-t)">{fil}</b></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="block rise" style="animation-delay:1.1s">
+            <div class="block-head"><h2>Sachets ouverts</h2></div>
+            <div class="sachets">
+              {cafes.slice(0, 3).map((b) => <BeanRing bean={b} />)}
+            </div>
+          </section>
+
+          <section class="block rise" style="animation-delay:1.2s">
+            <div class="block-head"><h2>À surveiller</h2></div>
+            {nothing && <div class="watch-empty"><LemurFace mood="happy" /> Rien à surveiller : Lemur-nim fait la sieste.</div>}
+            {status.map((s) => (
+              <div class="watch-row">
+                <LemurFace mood={s.mood} class={s.mood === 'angry' ? 'shk' : ''} />
+                <span class="grow"><b>{s.task.title}</b><span class="small" style={`color:${s.mood === 'angry' ? 'var(--esp-t)' : s.mood === 'happy' ? 'var(--fil-t)' : 'var(--sub)'}`}>{s.task.where} · {s.label}</span></span>
+                <button class="btn btn-secondary small-btn" onClick={() => markTask(db, s.task.key, s.mood !== 'happy')}>{s.mood === 'happy' ? 'Défaire' : 'Fait'}</button>
+              </div>
+            ))}
+            {lowSyrups.map((s) => <StockRow s={s} />)}
+            {lowBeans.map((b) => (
+              <div class="watch-row"><LemurFace mood="worry" /><span class="grow"><b>{b.name}</b><span class="small muted">{b.remainingG} g · presque vide</span></span></div>
+            ))}
+          </section>
+        </>
+      )}
+      {empty && (
+        <section class="block rise" style="animation-delay:1s">
+          <div class="add-row"><span class="add-plus">+</span><span><b>Ajoute un sachet</b><br /><span class="muted small">pour suivre ton stock, ton prix et tes doses</span></span></div>
+          <div class="watch-empty"><LemurFace mood="ok" /> Rien à surveiller : Lemur-nim fait la sieste.</div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function BeanRing({ bean }: { bean: Bean }) {
+  const doses = Math.floor(bean.remainingG / bean.doseG);
+  return (
+    <div class="bean">
+      <StockRing value={bean.remainingG / bean.weightG} color={bean.color}>
+        <svg viewBox="0 0 80 100" width="32" height="40" aria-hidden="true"><path d="M14 8h52l4 14v68a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill={bean.color} /><rect x="14" y="8" width="52" height="8" rx="2" fill="rgba(255,255,255,.35)" /><rect x="21" y="40" width="38" height="32" rx="6" fill="rgba(255,255,255,.95)" /></svg>
+      </StockRing>
+      <div class="bean-name">{bean.name.split(' ')[0]}</div>
+      <div class="bean-g bold">{bean.remainingG} g · ≈ {doses} dose{doses > 1 ? 's' : ''}</div>
+    </div>
+  );
+}
+
+function StockRow({ s }: { s: Syrup }) {
+  return (
+    <div class="watch-row"><LemurFace mood="worry" /><span class="grow"><b>Sirop {s.name.toLowerCase()}</b><span class="small muted">{s.remainingMl} ml restants · ≈ {Math.floor(s.remainingMl / s.doseMl)} boissons</span></span></div>
+  );
+}

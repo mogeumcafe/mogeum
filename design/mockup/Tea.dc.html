@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Préparer un thé</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--ac:#FF6A3D;--lil:#8E6BFF;--fil:#1FBF9B;--lil-t:#6B45D6;--fil-t:#0B8468;--h1:#E3D8FF;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.16)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--ac:#FF8A5C;--lil:#A98BFF;--fil:#1DB794;--lil-t:#B7A0FF;--fil-t:#3DD9B3;--h1:#26223A;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.18);--sd:rgba(0,0,0,.6)}
+.hd{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 14px 34px var(--sd)}
+.t-dark .glass{background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 60%),var(--gl);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px var(--sd)}
+.solid .glass{background:var(--s)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.press{transition:transform .15s}.press:active{transform:scale(.96)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.sb{width:44px;height:44px;border:0;border-radius:14px;background:var(--s2);color:var(--tx);font:600 18px Inter,sans-serif;cursor:pointer;flex:none}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-16px)}}
+.st{animation:steam 2.6s ease-in-out infinite}
+.rm *{animation:none!important;transition:none!important}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,'Noto Sans KR',system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#3D3950">{{g.name}}</span><div style="display:flex;background:rgba(0,0,0,.09);border-radius:12px;padding:2px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="border:0;border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for></div></div></sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 30px 60px rgba(30,20,60,.35),0 0 0 8px #17151d">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:100px 16px 220px">
+      <div style="position:absolute;left:0;right:0;top:0;height:380px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px">
+        <div><div style="font-size:13px;color:var(--sub)">Préparer · Thé</div><h1 class="hd" style="margin:0;font-size:34px;line-height:1.1">Oolong Tieguanyin</h1></div>
+        <div class="glass" style="display:flex;border-radius:16px;padding:3px;flex:none"><sc-for list="{{modeOpts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="min-height:42px;padding:0 12px;border:0;border-radius:13px;font:600 13px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for></div>
+      </div>
+      <div style="position:relative;display:flex;gap:12px;align-items:center;background:var(--s);border-radius:24px;padding:12px;margin-bottom:12px;box-shadow:0 8px 20px var(--sd)">
+        <div style="flex:none;width:68px;height:68px;border-radius:22px;background:linear-gradient(160deg,#E7DEFF,#CFE9C8);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 80 100" width="38" height="48" aria-hidden="true"><path d="M14 8h52l4 14v68a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill="#8E6BFF"/><rect x="14" y="8" width="52" height="8" rx="2" fill="rgba(255,255,255,.35)"/><path d="M26 66c0-14 8-22 26-24 0 14-8 24-26 24z" fill="#CFEFA8"/></svg></div>
+        <div style="flex:1"><div style="font-size:16px;font-weight:600">Tieguanyin d'Anxi</div><div style="font-size:13px;color:var(--sub);margin-top:2px">Salon Hwa · 62 g restants · ≈ 12 infusions</div></div>
+      </div>
+
+      <sc-if value="{{guided}}" hint-placeholder-val="{{true}}">
+      <div style="position:relative;display:flex;align-items:flex-end;gap:8px;margin-bottom:10px"><svg viewBox="0 0 70 40" width="52" height="30" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="#C9C3D8"/><circle cx="56" cy="14" r="9" fill="#C9C3D8"/><ellipse cx="35" cy="30" rx="26" ry="20" fill="#FFF6EA"/><rect x="16" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(14 22 26)"/><rect x="41" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(-14 48 26)"/><circle cx="23" cy="27" r="4.2" fill="#FFB020"/><circle cx="47" cy="27" r="4.2" fill="#FFB020"/><circle cx="23" cy="27" r="2.2" fill="#1C1A24"/><circle cx="47" cy="27" r="2.2" fill="#1C1A24"/></svg><span class="glass" style="border-radius:14px;padding:8px 12px;font-size:13px;line-height:1.35">Rince les feuilles 10 secondes, puis infuse.</span></div>
+      <div style="position:relative;display:flex;gap:10px;margin-bottom:12px">
+        <sc-for list="{{basics}}" as="b" hint-placeholder-count="3"><div style="flex:1;background:var(--s);border-radius:22px;padding:12px 14px;box-shadow:0 8px 20px var(--sd)"><div style="font-size:12px;color:var(--sub)">{{b.k}}</div><div class="hd" style="font-size:30px;line-height:1.1;color:{{b.c}}">{{b.v}}</div></div></sc-for>
+      </div>
+      <div style="position:relative;background:var(--s);border-radius:24px;overflow:hidden;box-shadow:0 8px 20px var(--sd)">
+        <sc-for list="{{tips}}" as="p" hint-placeholder-count="3"><div style="display:flex;gap:12px;padding:13px 16px;border-top:{{p.bt}};align-items:flex-start"><span style="flex:none;width:28px;height:28px;border-radius:10px;background:var(--lil);color:#fff;font:700 13px Inter,sans-serif;display:flex;align-items:center;justify-content:center">{{p.i}}</span><span style="font-size:14px;line-height:1.4"><b style="display:block;font-size:15px">{{p.t}}</b><span style="color:var(--sub)">{{p.s}}</span></span></div></sc-for>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{expert}}" hint-placeholder-val="{{false}}">
+      <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <sc-for list="{{gear}}" as="b" hint-placeholder-count="4"><div style="background:var(--s);border-radius:18px;padding:10px 12px;box-shadow:0 6px 16px var(--sd)"><div style="font-size:11px;color:var(--sub)">{{b.k}}</div><div style="font-size:14px;font-weight:600;margin-top:1px">{{b.v}}</div></div></sc-for>
+      </div>
+      <div style="position:relative;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:4px 0 8px 4px">Protocole</div>
+      <div style="position:relative;background:var(--s);border-radius:24px;overflow:hidden;box-shadow:0 8px 20px var(--sd)">
+        <sc-for list="{{steps}}" as="p" hint-placeholder-count="8">
+          <div style="display:flex;align-items:center;gap:10px;min-height:58px;padding:0 12px;border-top:{{p.bt}};background:{{p.bg}}">
+            <button onClick="{{p.pick}}" aria-label="Choisir {{p.t}}" style="flex:none;width:34px;height:34px;border:0;border-radius:12px;background:{{p.nb}};color:{{p.nf}};font:700 13px Inter,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center">{{p.i}}</button>
+            <span style="flex:1"><span style="display:block;font-size:14px;font-weight:600">{{p.t}}</span><span style="display:block;font-size:12px;color:var(--sub)">{{p.s}}</span></span>
+            <sc-if value="{{p.adj}}" hint-placeholder-val="{{false}}"><button class="sb" onClick="{{p.dn}}" aria-label="Moins de temps">−</button><span class="hd" style="width:46px;text-align:center;font-size:20px">{{p.v}}</span><button class="sb" onClick="{{p.up}}" aria-label="Plus de temps">+</button></sc-if>
+          </div>
+        </sc-for>
+      </div>
+      <div style="position:relative;font-size:12px;color:var(--sub);margin:10px 4px 0;line-height:1.4">Les infusions suivantes s'allongent. Touche un numéro pour choisir l'étape à chronométrer.</div>
+      </sc-if>
+    </div>
+
+    <div class="glass" style="position:absolute;left:12px;right:12px;bottom:14px;border-radius:30px;padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="flex:none;transform:rotate(-90deg)"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--s2)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--lil)" stroke-width="7" stroke-linecap="round" stroke-dasharray="169.6" stroke-dashoffset="{{ringOff}}"/></svg>
+        <div style="flex:1"><div style="font-size:12px;color:var(--sub)">{{curLbl}}</div><div class="hd" style="font-size:42px;line-height:1;font-variant-numeric:tabular-nums">{{clock}}</div></div>
+        <button class="press" onClick="{{toggle}}" style="flex:none;min-height:56px;padding:0 22px;border:0;border-radius:18px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--lil)">{{runLbl}}</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){ super(props); this.state={dark:false,solid:false,rm:false,expert:true,idx:0,rem:null,run:false,done:[],times:[15,20,25,30,40,50],gt:180}; }
+  componentWillUnmount(){ clearInterval(this._i); }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const total=s.expert?s.times[s.idx]*10:s.gt*10;
+    const rem=s.rem==null?total:s.rem;
+    const fmt=(t)=>{const sec=Math.ceil(t/10);const m=Math.floor(sec/60),r=sec%60;return m+':'+(r<10?'0':'')+r;};
+    const stop=()=>clearInterval(this._i);
+    const tick=()=>{ this._i=setInterval(()=>{ const st=this.state; const tot=st.expert?st.times[st.idx]*10:st.gt*10; const r=(st.rem==null?tot:st.rem)-1; if(r<=0){ clearInterval(this._i); const d=st.done.concat([st.idx]); const ni=Math.min(st.idx+1,st.times.length-1); this.setState(st.expert?{rem:null,run:false,done:d,idx:ni}:{rem:null,run:false}); } else this.setState({rem:r}); },100); };
+    const toggle=()=>{ if(s.run){stop();set({run:false});} else { stop(); set({run:true}); tick(); } };
+    const pick=(i)=>()=>{stop();set({idx:i,rem:null,run:false});};
+    const upd=(i,d)=>()=>{const a=s.times.slice();a[i]=Math.max(5,a[i]+d);set({times:a,rem:null});};
+    const names=['Première','Deuxième','Troisième','Quatrième','Cinquième','Sixième'];
+    const steps=[{i:'✓',t:'Chauffer l’eau à 90 °C',s:'Eau filtrée · bouilloire',bt:'0',bg:'transparent',nb:'var(--fil)',nf:'#07382C',adj:false,pick:()=>{}},{i:'✓',t:'Rincer les feuilles',s:'5 s, puis jeter',bt:'.5px solid var(--ln)',bg:'transparent',nb:'var(--fil)',nf:'#07382C',adj:false,pick:()=>{}}].concat(s.times.map((tm,i)=>{const d=s.done.indexOf(i)>=0,cur=i===s.idx;return {i:d?'✓':String(i+1),t:names[i]+' infusion',s:d?'Faite · ressenti à noter':(cur?'Prochaine':'À venir'),bt:'.5px solid var(--ln)',bg:cur?'rgba(142,107,255,.12)':'transparent',nb:d?'var(--fil)':(cur?'var(--ink)':'var(--s2)'),nf:d?'#07382C':(cur?'var(--inkt)':'var(--tx)'),adj:true,v:tm+' s',dn:upd(i,-5),up:upd(i,5),pick:pick(i)};}));
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--ink)':'transparent',fg:on?'var(--inkt)':'var(--sub)'});
+    return {
+      groups:[{name:'Thème',opts:[opt('Clair',!s.dark,()=>set({dark:false})),opt('Sombre',s.dark,()=>set({dark:true}))]},{name:'Verre',opts:[opt('Verre',!s.solid,()=>set({solid:false})),opt('Réduit',s.solid,()=>set({solid:true}))]},{name:'Mouvement',opts:[opt('Normal',!s.rm,()=>set({rm:false})),opt('Réduit',s.rm,()=>set({rm:true}))]}],
+      rootCls:'t-'+(s.dark?'dark':'light')+(s.rm?' rm':'')+(s.solid?' solid':''),
+      modeOpts:[seg('Guidé',!s.expert,()=>{stop();set({expert:false,rem:null,run:false});}),seg('Expert',s.expert,()=>{stop();set({expert:true,rem:null,run:false});})],
+      guided:!s.expert,expert:s.expert,
+      basics:[{k:'Quantité',v:'4 g',c:'var(--lil-t)'},{k:'Température',v:'90 °C',c:'var(--lil-t)'},{k:'Temps',v:'3 min',c:'var(--lil-t)'}],
+      tips:[{i:1,t:'4 g pour 200 ml',s:'Un peu moins si les feuilles sont roulées en boules.',bt:'0'},{i:2,t:'90 °C, pas plus',s:'Une eau trop chaude rend l’oolong amer.',bt:'.5px solid var(--ln)'},{i:3,t:'Réinfuse',s:'Cet oolong donne plusieurs infusions : passe en Expert pour les suivre.',bt:'.5px solid var(--ln)'}],
+      gear:[{k:'Ustensile',v:'Gaiwan 120 ml'},{k:'Quantité',v:'6 g · 5 g / 100 ml'},{k:'Eau',v:'Filtrée · 90 °C'},{k:'Infusions',v:'6 prévues'}],
+      steps,
+      ringOff:Math.round(169.6*(1-(total-rem)/total)*10)/10,
+      clock:fmt(rem),curLbl:s.expert?names[s.idx]+' infusion':'Infusion',
+      runLbl:s.run?'Pause':(s.rem!=null?'Reprendre':'Démarrer'),toggle
+    };
+  }
+}
+</script>
+</body>
+</html>

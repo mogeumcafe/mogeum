@@ -1,0 +1,116 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { db, now, prepareOpen, settings, updateSettings, useLive } from '../../state';
+import { resolveContext } from '../../domain/context';
+import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
+import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
+import { saveEntry } from '../../db/ops';
+import { Segmented, Switch } from '../../components/Controls';
+import type { Pick } from '../../domain/contexts';
+
+const PASTRIES = ['Croissant', 'Cookie', 'Cheesecake', 'Gâteau', 'Donut'];
+
+export function PrepareSheet() {
+  const req = prepareOpen.value;
+  const open = req !== null;
+  const date = new Date(now.value);
+  const { ctx } = useMemo(() => resolveContext(date, settings.value), [Math.floor(now.value / 60000), settings.value.forcedContext]);
+  const beans = useLive(() => db.beans.toArray()) ?? [];
+  const syrups = useLive(() => db.syrups.toArray()) ?? [];
+  const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
+  const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk));
+  const [saved, setSaved] = useState(false);
+  const expert = settings.value.level === 'expert';
+
+  useEffect(() => { if (open) { setSt(initialPrepare(pick, settings.value.defaultMilk)); setSaved(false); } }, [open, req?.pick, ctx.key]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  const close = () => { prepareOpen.value = null; };
+  const set = (p: Partial<PrepareState>) => setSt((s) => ({ ...s, ...p }));
+  const isLatte = st.pick.cat === 'latte';
+  const syrup = findSyrup(syrups, st.pick.syrup);
+  const bean = defaultBean(beans);
+  const mi = milkInfo(st.milk);
+
+  async function save() {
+    await saveEntry(db, buildEntry(st, bean, syrup, Date.now()));
+    setSaved(true);
+    const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;
+    setTimeout(() => { close(); setSaved(false); }, delay);
+  }
+
+  const stepper = (k: 'dose' | 'yieldG' | 'grind', label: string, step: number, min: number, max: number, fmt: (v: number) => string) => (
+    <div class="stepper">
+      <div class="muted tiny">{label}</div><div class="hd step-v">{fmt(st[k])}</div>
+      <div class="step-btns">
+        <button aria-label={`Diminuer ${label}`} onClick={() => set({ [k]: Math.max(min, +(st[k] - step).toFixed(1)) } as Partial<PrepareState>)}>−</button>
+        <button aria-label={`Augmenter ${label}`} onClick={() => set({ [k]: Math.min(max, +(st[k] + step).toFixed(1)) } as Partial<PrepareState>)}>+</button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <button class={`scrim ${open ? 'on' : ''}`} aria-label="Fermer" tabIndex={open ? 0 : -1} onClick={close} />
+      <div class={`sheet glass strong ${open ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label="Préparer" aria-hidden={!open}>
+        <div class="grab" />
+        <div class="sheet-head">
+          <div><div class="muted small">Préparer · Bambino Plus</div><div class="hd sheet-title">{st.pick.name}</div></div>
+          <Segmented small value={settings.value.level} onChange={(v) => updateSettings({ level: v as 'guide' | 'expert' })} options={[['guide', 'Guidé'], ['expert', 'Expert']]} />
+        </div>
+        <p class="muted small" style="margin:6px 0 12px">{expert ? 'Tous les réglages sont à toi.' : 'Je te guide : valeurs conseillées pour ce café.'}</p>
+
+        <Segmented value={st.iced ? 'ice' : 'hot'} onChange={(v) => set({ iced: v === 'ice' })} options={[['ice', 'Glacé'], ['hot', 'Chaud']]} />
+
+        {isLatte && (
+          <>
+            <div class="muted small label">Lait · {st.iced ? 'froid, sans vapeur' : st.auto ? 'vapeur automatique' : 'vapeur à la main'}</div>
+            <div class="hscroll scr chips">
+              {[...MILKS.map((m) => m.name), NO_MILK].map((m) => <button class="chip" aria-pressed={st.milk === m} onClick={() => set({ milk: m })}>{m}</button>)}
+            </div>
+            {st.milk !== NO_MILK && mi && !st.iced && <p class="muted small" style="margin:0 0 8px">{mi.tempC} °C · texture {mi.texture} · niveau {mi.level} — {mi.note}</p>}
+            {!st.iced && st.milk !== NO_MILK && <Segmented value={st.auto ? 'auto' : 'manuel'} onChange={(v) => set({ auto: v === 'auto' })} options={[['auto', 'Auto'], ['manuel', 'Manuel']]} />}
+          </>
+        )}
+
+        {expert && st.pick.cat !== 'autre' && (
+          <>
+            <div class="steppers">
+              {stepper('dose', 'Dose', 0.5, 14, 22, (v) => `${v.toString().replace('.', ',')} g`)}
+              {stepper('yieldG', 'Sortie', 1, 20, 60, (v) => `${v} g`)}
+              {stepper('grind', 'Mouture', 1, 1, 30, (v) => String(v))}
+            </div>
+            <div class="muted small ratio">Ratio <b>1 : {ratioOf(st.dose, st.yieldG).toString().replace('.', ',')}</b> · Temps cible <b>25 – 30 s</b></div>
+          </>
+        )}
+
+        {syrup && (
+          <div class="syrup-row">
+            <span class="syrup-dot" style={`background:${syrup.color}`} />
+            <span class="grow"><b>{st.syrupOn ? `Sirop ${syrup.name.toLowerCase()} · ${syrup.doseMl} ml` : 'Sans sirop'}</b><span class="muted small">{st.syrupOn ? 'Touche pour le retirer' : 'Touche pour le remettre'}</span></span>
+            <Switch checked={st.syrupOn} onChange={(v) => set({ syrupOn: v })} label="Sirop" />
+          </div>
+        )}
+
+        <div class="muted small label">Avec une pâtisserie</div>
+        <div class="hscroll scr chips">
+          {['Aucune', ...PASTRIES].map((p) => <button class="chip" aria-pressed={(st.pastry ?? 'Aucune') === p} onClick={() => set({ pastry: p === 'Aucune' ? null : p })}>{p}</button>)}
+        </div>
+
+        <div class="sheet-actions">
+          <button class="btn btn-secondary" onClick={close}>Annuler</button>
+          <button class="btn btn-primary grow" onClick={save}>Enregistrer</button>
+        </div>
+
+        <div class={`done glass strong ${saved ? 'on' : ''}`} aria-live="polite">
+          <svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="var(--fil)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle class="ring-draw check-ring" cx="32" cy="32" r="27" stroke-dasharray="170" style="--c:170" /><path d="M20 33l9 9 16-18" /></svg>
+          <div class="hd" style="font-size:26px">Enregistré</div>
+          <div class="muted small">Carnet, stock et semaine mis à jour</div>
+        </div>
+      </div>
+    </>
+  );
+}

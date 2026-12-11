@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tendances</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--sh:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--ac:#FF6A3D;--on:#1C1A24;--lat:#FF8A5C;--esp:#E8456B;--fil:#1FBF9B;--ice:#3D9BFF;--lil:#8E6BFF;--cut:#B3400F;--lat-t:#C4501A;--esp-t:#C42A55;--fil-t:#0B8468;--ce:#1FBF9B;--d1:#FF8A5C;--d2:#E8456B;--d3:#1FBF9B;--d4:#BDB8CE;--h1:#E4DAFF;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.16)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--sh:#38383E;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--ac:#FF8A5C;--on:#1C1A24;--lat:#F0723C;--esp:#D63A74;--fil:#1DB794;--ice:#3A8CEB;--lil:#A98BFF;--cut:#FF9E78;--lat-t:#FF9A6A;--esp-t:#FF7C9C;--fil-t:#3DD9B3;--ce:#1DB794;--d1:#F0723C;--d2:#D63A74;--d3:#1DB794;--d4:#4A4558;--h1:#25232E;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.22);--sd:rgba(0,0,0,.6)}
+.f-a,.f-b,.f-c{--ui:'Inter','Noto Sans KR';--hd:'Jua','Noto Sans KR';--hw:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 22px rgba(255,255,255,.16),0 14px 34px var(--sd)}
+.t-dark .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%),var(--gl);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px var(--sd)}
+.solid .glass{background:var(--s)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.press{transition:transform .15s}.press:active{transform:scale(.95)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.seg{transition:height .5s cubic-bezier(.2,.9,.2,1)}
+.rm .seg{transition:none}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:11px;color:#4A433C">{{g.name}}</span>
+        <div style="display:flex;background:rgba(0,0,0,.09);border-radius:999px;padding:2px">
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2">
+            <button onClick="{{o.fn}}" style="border:0;border-radius:20px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--ui),system-ui,sans-serif;box-shadow:0 30px 60px rgba(40,25,10,.3),0 0 0 8px #1b1917">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:100px 16px 140px"><div style="position:absolute;left:0;right:0;top:0;height:420px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <h1 style="margin:0 0 12px 4px;font-size:40px;line-height:1.1;font-weight:var(--hw);font-family:var(--hd);position:relative">Tendances</h1>
+
+      <div class="glass" style="position:sticky;top:6px;z-index:3;display:flex;border-radius:26px;padding:4px;margin-bottom:12px">
+        <sc-for list="{{periods}}" as="p" hint-placeholder-count="3"><button onClick="{{p.fn}}" style="flex:1;min-height:44px;border:0;border-radius:16px;font:600 14px var(--ui),sans-serif;cursor:pointer;background:{{p.bg}};color:{{p.fg}};box-shadow:{{p.sh}}">{{p.t}}</button></sc-for>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <sc-for list="{{locs}}" as="l" hint-placeholder-count="3"><button onClick="{{l.fn}}" style="min-height:44px;padding:0 16px;border-radius:16px;border:.5px solid var(--ln);font:600 14px var(--ui),sans-serif;cursor:pointer;background:{{l.bg}};color:{{l.fg}}">{{l.t}}</button></sc-for>
+      </div>
+
+      <section style="background:var(--s);box-shadow:0 8px 20px var(--sd);border-radius:30px;padding:18px 16px 16px;margin-bottom:14px">
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 4px">
+          <div><div style="font-size:12px;color:var(--sub)">Boissons {{perLabel}}</div><div style="font-size:52px;line-height:1;font-weight:var(--hw);font-family:var(--hd)">{{total}}</div></div>
+          <div style="text-align:right;font-size:13px;color:var(--sub);line-height:1.5"><div><b style="color:var(--tx);font-size:16px">{{pct}} %</b> de lattes</div><div><b style="color:var(--tx);font-size:16px">{{grams}}</b> de grains maison</div></div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:flex-end;height:132px;margin-top:16px;padding:0 2px;border-bottom:.5px solid var(--ln)">
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="7">
+            <button onClick="{{c.fn}}" aria-label="{{c.aria}}" style="flex:1;min-width:0;height:100%;border:0;border-radius:10px;background:{{c.bg}};padding:0 1px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px">
+              <sc-if value="{{c.hasO}}" hint-placeholder-val="{{true}}"><div class="seg" style="height:{{c.oh}}px;background:var(--d4);border-radius:5px 5px 2px 2px"></div></sc-if>
+              <sc-if value="{{c.hasH}}" hint-placeholder-val="{{true}}"><div class="seg" style="height:{{c.hh}}px;background:var(--lil);border-radius:{{c.hr}}"></div></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:6px;padding:6px 2px 0">
+          <sc-for list="{{cols}}" as="c" hint-placeholder-count="7"><span style="flex:1;text-align:center;font-size:11px;color:{{c.lc}};font-weight:{{c.lw}}">{{c.l}}</span></sc-for>
+        </div>
+        <div style="display:flex;gap:16px;font-size:12px;color:var(--sub);margin-top:12px;padding:0 4px">
+          <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--lil)"></i>Maison</span>
+          <span style="display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:var(--d4)"></i>Extérieur</span>
+          <span style="margin-left:auto">{{unit}}</span>
+        </div>
+      </section>
+
+      <section style="background:var(--sh);border:.5px solid var(--ln);border-radius:26px;padding:16px 18px;margin-bottom:14px">
+        <div style="font-size:12px;color:var(--sub)">{{selHead}}</div>
+        <div style="font-size:20px;font-weight:var(--hw);font-family:var(--hd);margin:2px 0 8px">{{selTitle}}</div>
+        <sc-for list="{{entries}}" as="e" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;min-height:52px;border-top:.5px solid var(--ln)">
+            <span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{e.dot}}"></span>
+            <span style="flex:1"><span style="display:block;font-size:15px;font-weight:600">{{e.n}}</span><span style="display:block;font-size:12px;color:var(--sub)">{{e.s}}</span></span>
+            <span style="font-size:13px;color:var(--sub)">{{e.t}}</span>
+          </div>
+        </sc-for>
+        <sc-if value="{{noEntries}}" hint-placeholder-val="{{false}}"><div style="border-top:.5px solid var(--ln);padding-top:12px;font-size:14px;color:var(--cut);font-weight:600;min-height:32px">{{moreLabel}} ›</div></sc-if>
+        <sc-if value="{{emptySel}}" hint-placeholder-val="{{false}}"><div style="border-top:.5px solid var(--ln);padding-top:12px;font-size:14px;color:var(--sub)">Aucune boisson ce jour-là.</div></sc-if>
+      </section>
+
+      <section style="background:var(--s);box-shadow:0 8px 20px var(--sd);border-radius:30px;padding:18px 18px 16px;margin-bottom:14px">
+        <h2 style="margin:0 0 12px;font-size:24px;font-weight:var(--hw);font-family:var(--hd)">Répartition</h2>
+        <div style="display:flex;align-items:center;gap:18px">
+          <svg viewBox="0 0 120 120" width="150" height="150" aria-hidden="true" style="flex:none;transform:rotate(-90deg)">
+            <circle cx="60" cy="60" r="44" fill="none" stroke="var(--s2)" stroke-width="18"/>
+            <sc-for list="{{cats}}" as="k" hint-placeholder-count="3"><circle cx="60" cy="60" r="44" fill="none" stroke="{{k.c}}" stroke-width="18" stroke-dasharray="{{k.da}}" stroke-dashoffset="{{k.dof}}" opacity="{{k.op}}" onClick="{{k.fn}}" style="cursor:pointer;transition:opacity .3s"/></sc-for>
+          </svg>
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{cats}}" as="k" hint-placeholder-count="3"><button onClick="{{k.fn}}" aria-label="{{k.aria}}" style="display:flex;align-items:center;gap:10px;min-height:46px;border:0;border-radius:16px;background:var(--bg);padding:0 14px;cursor:pointer;color:var(--tx);font-family:inherit;opacity:{{k.op}}"><i style="width:12px;height:12px;border-radius:50%;background:{{k.c}}"></i><span style="flex:1;text-align:left;font-size:14px;font-weight:600">{{k.l}}</span><b style="font-family:var(--hd);font-weight:var(--hw);font-size:24px;color:{{k.tc}}">{{k.n}}</b></button></sc-for>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding:12px 14px;border-radius:18px;background:var(--bg);display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45">
+          <span style="flex:none;width:6px;align-self:stretch;border-radius:3px;background:var(--ce)"></span><span>{{fact}}</span>
+        </div>
+      </section>
+
+      <section style="background:var(--s);box-shadow:0 8px 20px var(--sd);border-radius:30px;padding:18px 16px 16px;margin-bottom:14px;position:relative"><svg viewBox="0 0 70 40" width="56" height="32" aria-hidden="true" style="position:absolute;right:26px;top:-24px"><circle cx="14" cy="14" r="9" fill="#C9C3D8"/><circle cx="56" cy="14" r="9" fill="#C9C3D8"/><ellipse cx="35" cy="30" rx="26" ry="20" fill="#FFF6EA"/><rect x="16" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(14 22 26)"/><rect x="41" y="18" width="13" height="17" rx="6" fill="#3B3247" transform="rotate(-14 48 26)"/><circle cx="23" cy="27" r="4.2" fill="#FFB020"/><circle cx="47" cy="27" r="4.2" fill="#FFB020"/><circle cx="23" cy="27" r="2.2" fill="#1C1A24"/><circle cx="47" cy="27" r="2.2" fill="#1C1A24"/></svg>
+        <h2 style="margin:0 0 2px 2px;font-size:24px;font-weight:var(--hw);font-family:var(--hd)">Rythme sur 8 semaines</h2>
+        <div style="font-size:13px;color:var(--sub);margin:0 0 8px 2px;min-height:34px">{{tlabel}}</div>
+        <svg viewBox="0 0 330 118" width="100%" height="118" style="display:block">
+          <defs><linearGradient id="ta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E6BFF" stop-opacity=".35"/><stop offset="1" stop-color="#8E6BFF" stop-opacity="0"/></linearGradient></defs>
+          <path d="{{tArea}}" fill="url(#ta)"/><path d="{{tPath}}" fill="none" stroke="var(--lil)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <sc-for list="{{tdots}}" as="d" hint-placeholder-count="8"><circle cx="{{d.cx}}" cy="{{d.cy}}" r="{{d.r}}" fill="var(--s)" stroke="var(--lil)" stroke-width="3" onClick="{{d.fn}}" style="cursor:pointer;transition:r .3s"/></sc-for>
+        </svg>
+      </section>
+
+      <section style="background:var(--s);box-shadow:0 8px 20px var(--sd);border-radius:30px;padding:18px 18px 16px;margin-bottom:14px">
+        <h2 style="margin:0 0 2px;font-size:24px;font-weight:var(--hw);font-family:var(--hd)">Lattes</h2>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:12px">{{lattes}} lattes {{perLabel}} · maison et extérieur</div>
+        <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;gap:2px"><div style="width:{{icedPct}}%;background:var(--ice);min-width:4px"></div><div style="flex:1;background:var(--lat)"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin:8px 0 14px"><span>Glacé · <b>{{iced}}</b></span><span>Chaud · <b>{{hot}}</b></span></div>
+        <div style="display:flex;gap:10px;font-size:13px;color:var(--sub)"><span style="flex:1;padding:10px 12px;border-radius:16px;background:var(--bg)"><b style="display:block;color:var(--tx);font-size:15px">Vanille · {{vanilla}}</b>sirop le plus utilisé</span><span style="flex:1;padding:10px 12px;border-radius:16px;background:var(--bg)"><b style="display:block;color:var(--tx);font-size:15px">18 g → 36 g</b>proportions habituelles</span></div>
+        <p style="margin:12px 0 0;font-size:13px;color:var(--sub);line-height:1.4">Note de dégustation récente : « Vanille douce, finale caramel. »</p>
+      </section>
+
+      <section style="background:var(--s);box-shadow:0 8px 20px var(--sd);border-radius:30px;padding:18px 18px 18px;margin-bottom:10px">
+        <h2 style="margin:0 0 2px;font-size:24px;font-weight:var(--hw);font-family:var(--hd)">Comparer deux shots</h2>
+        <div style="font-size:12px;color:var(--sub);margin-bottom:12px">Ethiopia Guji · même moulin</div>
+        <div style="display:grid;grid-template-columns:90px 1fr 1fr;row-gap:0;font-size:14px">
+          <div></div><div style="font-weight:600;padding-bottom:8px">Mar. 8 déc.</div><div style="font-weight:600;padding-bottom:8px">Ven. 11 déc.</div>
+          <sc-for list="{{shots}}" as="r" hint-placeholder-count="5">
+            <div style="color:var(--sub);padding:9px 0;border-top:.5px solid var(--ln)">{{r.k}}</div><div style="padding:9px 0;border-top:.5px solid var(--ln)">{{r.a}}</div><div style="padding:9px 0;border-top:.5px solid var(--ln)">{{r.b}}</div>
+          </sc-for>
+        </div>
+        <p style="margin:10px 0 0;font-size:12px;color:var(--sub);line-height:1.4">Deux essais : valeurs réelles affichées, sans conclusion.</p>
+      </section>
+    </div>
+
+    <div style="position:absolute;left:0;right:0;bottom:0;height:130px;background:linear-gradient(transparent,var(--bg) 70%);pointer-events:none"></div>
+    <nav style="position:absolute;left:16px;right:16px;bottom:18px;display:flex;gap:12px;align-items:center">
+      <div class="glass" style="flex:1;display:flex;border-radius:34px;padding:4px;height:64px;box-sizing:border-box">
+        <button style="flex:1;border:0;background:transparent;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 10.5px var(--ui),sans-serif;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>Aujourd'hui</button>
+        <button style="flex:1;border:0;background:transparent;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 10.5px var(--ui),sans-serif;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1z"/><path d="M9 8h6M9 12h6"/></svg>Carnet</button>
+        <button style="flex:1;border:0;border-radius:20px;background:rgba(255,255,255,.55);color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 10.5px var(--ui),sans-serif;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Tendances</button>
+        <button style="flex:1;border:0;background:transparent;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:500 10.5px var(--ui),sans-serif;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Adresses</button>
+      </div>
+      <button class="glass press" aria-label="Préparer" style="flex:none;width:64px;height:64px;border-radius:20px%;cursor:pointer;color:var(--inkt);background:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3"/></svg></button>
+    </nav>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state={dark:false,f:'A',solid:false,rm:false,per:'week',loc:'all',sel:{week:4,month:3,year:11},cat:null};
+  }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const P={
+      week:{lab:['L','M','M','J','V','S','D'],full:['Lundi 7 déc.','Mardi 8 déc.','Mercredi 9 déc.','Jeudi 10 déc.','Vendredi 11 déc.','Samedi 12 déc.','Dimanche 13 déc.'],h:[1,1,2,1,1,0,0],o:[1,0,0,1,0,0,0],ch:{latte:5,espresso:1,filtre:0},co:{latte:0,espresso:1,filtre:1},per:'cette semaine',unit:'par jour',iced:1,vanilla:3,today:4,head:'Jour'},
+      month:{lab:['S47','S48','S49','S50'],full:['Semaine 47','Semaine 48','Semaine 49','Semaine 50 (en cours)'],h:[5,7,4,6],o:[2,1,3,2],ch:{latte:17,espresso:4,filtre:1},co:{latte:2,espresso:4,filtre:2},per:'ces 30 jours',unit:'par semaine',iced:5,vanilla:9,today:3,head:'Semaine'},
+      year:{lab:['J','F','M','A','M','J','J','A','S','O','N','D'],full:['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre (en cours)'],h:[14,18,21,19,24,26,25,23,20,22,24,17],o:[5,6,4,7,6,8,9,7,5,6,5,3],ch:{latte:160,espresso:70,filtre:23},co:{latte:28,espresso:24,filtre:19},per:'cette année',unit:'par mois',iced:71,vanilla:96,today:11,head:'Mois'}
+    }[s.per];
+    const loc=s.loc, i0=s.sel[s.per];
+    const showH=loc!=='out', showO=loc!=='home';
+    const tot=(a)=>a.reduce((x,y)=>x+y,0);
+    const hN=tot(P.h), oN=tot(P.o);
+    const sum=(k)=>(showH?P.ch[k]:0)+(showO?P.co[k]:0);
+    const total=(showH?hN:0)+(showO?oN:0);
+    const lat=sum('latte'), esp=sum('espresso'), fil=sum('filtre');
+    const maxv=Math.max(...P.h.map((v,i)=>(showH?v:0)+(showO?P.o[i]:0)),1);
+    const k=104/maxv;
+    const cols=P.lab.map((l,i)=>{
+      const hv=showH?P.h[i]:0, ov=showO?P.o[i]:0, on=i===i0;
+      const hh=hv?Math.max(Math.round(hv*k),4):0, oh=ov?Math.max(Math.round(ov*k),4):0;
+      return {l,lc:on?'var(--tx)':'var(--sub)',lw:on?700:400,bg:on?'rgba(130,95,60,.16)':'transparent',
+        hasH:hv>0,hasO:ov>0,hh,oh,hr:ov?'2px':'5px 5px 2px 2px',
+        aria:P.full[i]+' : '+(hv+ov)+' boissons',fn:()=>set({sel:Object.assign({},s.sel,{[s.per]:i}),cat:null})};
+    });
+    const E=[
+      {d:0,t:'8 h 12',n:'Latte vanille',s:'Maison · Ethiopia Guji · chaud',w:'h',c:'latte'},
+      {d:0,t:'15 h 40',n:'Espresso',s:'Café Yeonhui · extérieur',w:'o',c:'espresso'},
+      {d:1,t:'8 h 25',n:'Latte nature',s:'Maison · Ethiopia Guji · chaud',w:'h',c:'latte'},
+      {d:2,t:'8 h 05',n:'Latte glacé vanille',s:'Maison · Ethiopia Guji · glacé',w:'h',c:'latte'},
+      {d:2,t:'16 h 20',n:'Latte nature',s:'Maison · Colombia Huila · chaud',w:'h',c:'latte'},
+      {d:3,t:'8 h 30',n:'Espresso',s:'Maison · Ethiopia Guji · 18 g → 36 g',w:'h',c:'espresso'},
+      {d:3,t:'13 h 10',n:'Filtre',s:'Torréfacteur Mangwon · extérieur',w:'o',c:'filtre'},
+      {d:4,t:'8 h 42',n:'Latte vanille',s:'Maison · Ethiopia Guji · chaud',w:'h',c:'latte'}];
+    const catCol={latte:'var(--d1)',espresso:'var(--d2)',filtre:'var(--d3)'};
+    const catName={latte:'Lattes',espresso:'Espressos',filtre:'Filtres'};
+    const okLoc=e=>(e.w==='h'&&showH)||(e.w==='o'&&showO);
+    let list=[],selHead,selTitle;
+    const isWeek=s.per==='week';
+    if(s.cat){
+      selHead='Catégorie'; selTitle=catName[s.cat]+' '+P.per;
+      list=E.filter(e=>e.c===s.cat&&okLoc(e));
+    } else { selHead=P.head; selTitle=P.full[i0]; list=E.filter(e=>e.d===i0&&okLoc(e)); }
+    const dayN=(showH?P.h[i0]:0)+(showO?P.o[i0]:0);
+    const cn=s.cat?sum(s.cat):dayN;
+    const entries=isWeek?list.map(e=>({n:e.n,s:e.s,t:e.t,dot:catCol[e.c]})):[];
+    const CC=276.46, sumC=Math.max(lat+esp+fil,1); let acc=0;
+    const tcol={latte:'var(--lat-t)',espresso:'var(--esp-t)',filtre:'var(--fil-t)'};
+    const cats=[['latte',lat],['espresso',esp],['filtre',fil]].map(a=>{
+      const len=CC*a[1]/sumC, o=-acc; acc+=len;
+      return {c:catCol[a[0]],tc:tcol[a[0]],n:a[1],l:catName[a[0]],aria:catName[a[0]]+' : '+a[1],da:Math.max(len-3,0).toFixed(1)+' '+(CC-Math.max(len-3,0)).toFixed(1),dof:o.toFixed(1),
+      op:(s.cat&&s.cat!==a[0])?.3:1,fn:()=>set({cat:s.cat===a[0]?null:a[0]})};});
+    const WK=[6,7,5,8,7,8,7,8], tsel=s.ts==null?7:s.ts;
+    const px=i=>14+i*(302/7), py=v=>96-(v-4)*16;
+    let tp='M'+px(0)+' '+py(WK[0]); for(let i=1;i<WK.length;i++){const x0=px(i-1),y0=py(WK[i-1]),x1=px(i),y1=py(WK[i]),mx=(x0+x1)/2;tp+=' C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;}
+    const tdots=WK.map((v,i)=>({cx:px(i),cy:py(v),r:i===tsel?7:4.5,fn:()=>set({ts:i}),aria:'Semaine '+(43+i)+' : '+v+' boissons'}));
+    const tdelta=WK[tsel]-(tsel?WK[tsel-1]:WK[0]);
+    const tlabel='Semaine '+(43+tsel)+' : '+WK[tsel]+' boissons'+(tsel?(tdelta===0?' · autant que la semaine précédente':' · '+(tdelta>0?'+':'−')+Math.abs(tdelta)+' par rapport à la semaine précédente'):'');
+    const where=loc==='all'?'boissons':(loc==='home'?'boissons maison':'boissons à l’extérieur');
+    let fact;
+    if(!total) fact='Pas encore de données pour ce filtre.';
+    else if(!lat) fact='Aucune de tes '+total+' '+where+' '+P.per+' n’était un latte.';
+    else fact=lat+' de tes '+total+' '+where+' '+P.per+' '+(lat>1?'étaient':'était')+' des lattes.';
+    const grs=showH?hN*18:0;
+    const grams=grs>=1000?(grs/1000).toFixed(1).replace('.',',')+' kg':grs+' g';
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--sh)':'transparent',fg:on?'var(--tx)':'var(--sub)',sh:on?'0 1px 4px var(--sd)':'none'});
+    const chip=(t,on,fn)=>({t,fn,bg:on?'var(--ink)':'var(--s)',fg:on?'var(--inkt)':'var(--tx)'});
+    return {
+      groups:[
+        {name:'Thème',opts:[opt('Clair',!s.dark,()=>set({dark:false})),opt('Sombre',s.dark,()=>set({dark:true}))]},
+        {name:'Verre',opts:[opt('Verre',!s.solid,()=>set({solid:false})),opt('Réduit',s.solid,()=>set({solid:true}))]},
+        {name:'Mouvement',opts:[opt('Normal',!s.rm,()=>set({rm:false})),opt('Réduit',s.rm,()=>set({rm:true}))]}],
+      rootCls:'t-'+(s.dark?'dark':'light')+' f-'+s.f.toLowerCase()+(s.rm?' rm':'')+(s.solid?' solid':''),
+      periods:[['week','Semaine'],['month','Mois'],['year','Année']].map(q=>seg(q[1],s.per===q[0],()=>set({per:q[0],cat:null}))),
+      locs:[['all','Tout'],['home','Maison'],['out','Extérieur']].map(q=>chip(q[1],loc===q[0],()=>set({loc:q[0],cat:null}))),
+      cols,total,pct:total?Math.round(100*lat/Math.max(lat+esp+fil,1)):0,grams:grams,perLabel:P.per,unit:P.unit,
+      selHead,selTitle:selTitle+(isWeek||s.cat?'':''),entries,
+      noEntries:!isWeek&&cn>0,emptySel:isWeek&&!list.length,
+      moreLabel:'Ouvrir les '+cn+' entrées',
+      cats,fact,tPath:tp,tArea:tp+' L'+px(7)+' 110 L'+px(0)+' 110 Z',tdots,tlabel,tx:px(tsel),
+      lattes:P.ch.latte+P.co.latte,iced:P.iced,hot:(P.ch.latte+P.co.latte)-P.iced,icedPct:Math.round(100*P.iced/(P.ch.latte+P.co.latte)),vanilla:P.vanilla,
+      shots:[{k:'Dose',a:'18,0 g',b:'18,0 g'},{k:'En tasse',a:'36,4 g',b:'38,1 g'},{k:'Temps',a:'28 s',b:'31 s'},{k:'Réglage',a:'14',b:'13'},{k:'Ressenti',a:'Vif, acide',b:'Équilibré'}]
+    };
+  }
+}
+</script>
+</body>
+</html>

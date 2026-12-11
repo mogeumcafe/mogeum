@@ -1,0 +1,79 @@
+export type Cat = 'latte' | 'espresso' | 'filtre' | 'autre';
+export type Where = 'home' | 'out';
+export type Level = 'guide' | 'expert';
+export type Theme = 'auto' | 'light' | 'dark';
+
+export interface Entry {
+  id?: number;
+  at: number; // ms
+  drink: string;
+  cat: Cat;
+  iced?: boolean;
+  where: Where;
+  place?: string;
+  beanId?: number;
+  doseG?: number;
+  yieldG?: number;
+  timeS?: number;
+  grind?: number;
+  milkType?: string;
+  milkAuto?: boolean;
+  syrupId?: number;
+  syrupMl?: number;
+  pastry?: string;
+  price?: number;
+  note?: string;
+  rating?: number;
+}
+
+export interface Bean {
+  id?: number;
+  family: 'cafe' | 'the';
+  name: string;
+  origin: string;
+  roaster: string;
+  price: number;
+  weightG: number;
+  remainingG: number;
+  doseG: number;
+  roastedOn?: string;
+  openedOn?: string;
+  color: string;
+}
+
+export interface Syrup {
+  id?: number;
+  name: string;
+  brand: string;
+  price: number;
+  volumeMl: number;
+  remainingMl: number;
+  doseMl: number;
+  color: string;
+}
+
+export interface MaintTask {
+  id?: number;
+  key: string;
+  title: string;
+  where: string;
+  everyDays: number;
+  lastDoneAt: number;
+}
+
+export interface Settings {
+  key: 'main';
+  theme: Theme;
+  solid: boolean;
+  reduceMotion: boolean;
+  level: Level;
+  presence: 'sobre' | 'normal' | 'farceur';
+  defaultMilk: string;
+  forcedContext?: string; // démo / test
+  ramadanOffset: number;
+  eidOffset: number;
+  birthdays: { d: number; m: number }[]; // m = 0..11
+  firstRun: boolean;
+}
+
+export type MaintMood = 'happy' | 'ok' | 'worry' | 'angry';

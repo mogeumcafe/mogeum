@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--on:#1C1A24;--h1:#E4DAFF;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.16)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--on:#1C1A24;--h1:#25232E;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.22);--sd:rgba(0,0,0,.6)}
+.hd{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 14px 34px var(--sd)}
+.t-dark .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%),var(--gl);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px var(--sd)}
+.press{transition:transform .15s}.press:active{transform:scale(.96)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.card{background:var(--s);border-radius:28px;overflow:hidden;box-shadow:0 8px 20px var(--sd);margin-bottom:16px}
+.row{display:flex;align-items:center;gap:12px;min-height:58px;padding:0 16px;border-top:.5px solid var(--ln)}
+.row:first-child{border-top:0}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:4px 0 8px 6px}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,'Noto Sans KR',system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="2"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#3D3950">{{g.name}}</span><div style="display:flex;background:rgba(0,0,0,.09);border-radius:999px;padding:2px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="border:0;border-radius:20px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for></div></div></sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 30px 60px rgba(30,20,60,.35),0 0 0 8px #17151d">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+    <div class="scr" style="position:absolute;inset:0;overflow-y:auto;padding:100px 16px 60px">
+      <div style="position:absolute;left:0;right:0;top:0;height:340px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+      <div style="position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h1 class="hd" style="margin:0;font-size:40px">Réglages</h1><button class="glass press" aria-label="Fermer" style="width:48px;height:48px;border-radius:20px%;cursor:pointer;color:var(--tx);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+
+      <div style="position:relative;background:var(--s);border-radius:30px;padding:16px;margin-bottom:16px;box-shadow:0 8px 20px var(--sd)">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <svg viewBox="0 -12 150 142" width="64" height="60" aria-hidden="true"><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#F6EEE2" stroke-width="17" stroke-linecap="round"/><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#3B3247" stroke-width="17" stroke-dasharray="7 9" stroke-dashoffset="-3"/><ellipse cx="56" cy="106" rx="32" ry="22" fill="#C9C3D8"/><circle cx="28" cy="36" r="12" fill="#C9C3D8"/><circle cx="84" cy="36" r="12" fill="#C9C3D8"/><ellipse cx="56" cy="64" rx="37" ry="32" fill="#FFF6EA"/><rect x="32" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(14 42 63)"/><rect x="60" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(-14 70 63)"/><circle cx="43" cy="63" r="6" fill="#FFB020"/><circle cx="69" cy="63" r="6" fill="#FFB020"/><circle cx="43" cy="63" r="3.2" fill="#1C1A24"/><circle cx="69" cy="63" r="3.2" fill="#1C1A24"/><g transform="rotate(-8 56 28)"><ellipse cx="56" cy="30" rx="27" ry="6.5" fill="#2A2438"/><rect x="45" y="8" width="22" height="23" rx="8" fill="#2A2438"/></g></svg>
+          <div style="flex:1"><div class="hd" style="font-size:24px;line-height:1.1">Ton niveau</div><div style="font-size:13px;color:var(--sub);line-height:1.35">{{levelNote}}</div></div>
+        </div>
+        <div style="display:flex;background:var(--s2);border-radius:20px;padding:3px">
+          <sc-for list="{{levels}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="flex:1;min-height:48px;border:0;border-radius:16px;font:600 15px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for>
+        </div>
+      </div>
+
+      <div class="lbl" style="position:relative">Apparence</div>
+      <div class="card" style="position:relative">
+        <div class="row" style="padding-top:10px;padding-bottom:10px"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:#8E6BFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></span><span style="flex:1;font-size:16px;font-weight:600">Thème</span>
+          <div style="display:flex;background:var(--s2);border-radius:14px;padding:2px"><sc-for list="{{themes}}" as="o" hint-placeholder-count="3"><button onClick="{{o.fn}}" style="min-height:40px;padding:0 12px;border:0;border-radius:12px;font:600 13px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for></div></div>
+        <div class="row" style="padding-top:10px;padding-bottom:10px"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:{{ac}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg></span><span style="flex:1;font-size:16px;font-weight:600">Couleur d'accent</span>
+          <div style="display:flex;gap:2px"><sc-for list="{{accents}}" as="a" hint-placeholder-count="5"><button onClick="{{a.fn}}" aria-label="{{a.n}}" style="width:36px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center"><span style="width:26px;height:26px;border-radius:50%;background:{{a.c}};box-shadow:{{a.ring}};transition:box-shadow .25s"></span></button></sc-for></div></div>
+        <div class="row"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:#3D9BFF;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="4"/><path d="M8 9l3-1"/></svg></span><span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">Moins de transparence</span><span style="display:block;font-size:12px;color:var(--sub)">Surfaces pleines à la place du verre</span></span>
+          <button role="switch" aria-checked="{{solid}}" aria-label="Moins de transparence" onClick="{{togSolid}}" style="flex:none;width:56px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center"><span style="position:relative;display:block;width:50px;height:30px;border-radius:15px;background:{{solidBg}};transition:background .2s"><span style="position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transform:{{solidX}};transition:transform .25s cubic-bezier(.2,.9,.2,1)"></span></span></button></div>
+        <div class="row"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:#1FBF9B;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h4l3-7 3 14 3-7h3"/></svg></span><span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">Mouvements réduits</span><span style="display:block;font-size:12px;color:var(--sub)">Fondus simples, pas d'animations</span></span>
+          <button role="switch" aria-checked="{{rm}}" aria-label="Mouvements réduits" onClick="{{togRm}}" style="flex:none;width:56px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center"><span style="position:relative;display:block;width:50px;height:30px;border-radius:15px;background:{{rmBg}};transition:background .2s"><span style="position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transform:{{rmX}};transition:transform .25s cubic-bezier(.2,.9,.2,1)"></span></span></button></div>
+      </div>
+
+      <div class="lbl" style="position:relative">Lemur-nim</div>
+      <div class="card" style="position:relative;padding-bottom:14px">
+        <div class="row"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:#FF8A5C;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></span><span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">Costumes automatiques</span><span style="display:block;font-size:12px;color:var(--sub)">Météo, saison et fêtes</span></span>
+          <button role="switch" aria-checked="{{costumes}}" aria-label="Costumes automatiques" onClick="{{togCos}}" style="flex:none;width:56px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center"><span style="position:relative;display:block;width:50px;height:30px;border-radius:15px;background:{{cosBg}};transition:background .2s"><span style="position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transform:{{cosX}};transition:transform .25s cubic-bezier(.2,.9,.2,1)"></span></span></button></div>
+        <div class="row" style="padding-top:10px;padding-bottom:10px"><span style="flex:1;font-size:16px;font-weight:600">Présence</span>
+          <div style="display:flex;background:var(--s2);border-radius:14px;padding:2px"><sc-for list="{{freqs}}" as="o" hint-placeholder-count="3"><button onClick="{{o.fn}}" style="min-height:40px;padding:0 12px;border:0;border-radius:12px;font:600 13px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for></div></div>
+        <div style="padding:10px 16px 0;border-top:.5px solid var(--ln)"><div style="font-size:12px;color:var(--sub);margin-bottom:8px">Fêtes à célébrer</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{fetes}}" as="f" hint-placeholder-count="6"><button onClick="{{f.fn}}" aria-pressed="{{f.on}}" style="min-height:44px;padding:0 16px;border-radius:16px;border:.5px solid var(--ln);font:600 14px Inter,sans-serif;cursor:pointer;background:{{f.bg}};color:{{f.fg}};transition:background .25s,transform .15s">{{f.t}}</button></sc-for></div></div>
+      </div>
+
+      <div class="lbl" style="position:relative">Dates à ta façon</div>
+      <div class="card" style="position:relative;padding-bottom:14px">
+        <sc-for list="{{dates}}" as="d" hint-placeholder-count="2"><div class="row"><span style="flex:1"><span style="display:block;font-size:16px;font-weight:600">{{d.t}}</span><span style="display:block;font-size:13px;color:var(--sub)">{{d.v}}</span></span><button onClick="{{d.dn}}" aria-label="Un jour plus tôt" style="width:44px;height:44px;border:0;border-radius:14px;background:var(--s2);color:var(--tx);font:600 18px Inter,sans-serif;cursor:pointer">−</button><button onClick="{{d.up}}" aria-label="Un jour plus tard" style="width:44px;height:44px;border:0;border-radius:14px;background:var(--s2);color:var(--tx);font:600 18px Inter,sans-serif;cursor:pointer">+</button></div></sc-for>
+        <div style="padding:6px 16px 0;font-size:12px;color:var(--sub)">Dates indicatives, à ajuster selon ton pays. Le mode Ramadan démarre et s'arrête avec elles.</div>
+        <div style="padding:12px 16px 0;border-top:.5px solid var(--ln);margin-top:10px"><div style="font-size:12px;color:var(--sub);margin-bottom:8px">Anniversaires (mode gâteau)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{bds}}" as="b" hint-placeholder-count="3"><button onClick="{{b.fn}}" aria-label="Retirer {{b.t}}" style="min-height:44px;padding:0 14px;border-radius:14px;border:.5px solid var(--ln);background:var(--s2);color:var(--tx);font:600 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px">{{b.t}}<span style="color:var(--sub)">×</span></button></sc-for><button style="min-height:44px;padding:0 14px;border-radius:14px;border:.5px dashed var(--sub);background:transparent;color:var(--sub);font:600 14px Inter,sans-serif;cursor:pointer">+ Ajouter</button></div></div>
+      </div>
+
+      <div class="lbl" style="position:relative">Matériel et unités</div>
+      <div class="card" style="position:relative">
+        <sc-for list="{{gear}}" as="r" hint-placeholder-count="4"><div class="row"><span style="flex:none;width:34px;height:34px;border-radius:11px;background:{{r.c}};display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.i}}"/></svg></span><span style="flex:1;font-size:16px;font-weight:600">{{r.t}}</span><span style="font-size:14px;color:var(--sub)">{{r.v}}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--sub)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></div></sc-for>
+      </div>
+
+      <button class="press" style="position:relative;width:100%;min-height:56px;border:0;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)">Exporter mon carnet</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state={theme:'Clair',solid:false,rm:false,expert:false,acc:0,costumes:true,freq:'Sobre',fete:{halloween:true,paques:true,aid:true,ramadan:true,noel:true,valentin:true,black:true,scolaires:true,anniv:true},ram:0,eid:0,bd:['21 mars','28 mars','6 septembre']};
+  }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const dark=s.theme==='Sombre';
+    const ACC=[['Pêche','#FF6A3D'],['Cerise','#E8456B'],['Menthe','#1FBF9B'],['Ciel','#3D9BFF'],['Lilas','#8E6BFF']];
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--s)':'transparent',fg:on?'var(--tx)':'var(--sub)',sh:on?'0 2px 6px var(--sd)':'none'});
+    const sw=(on)=>({bg:on?ACC[s.acc][1]:'var(--ln)',x:on?'translateX(20px)':'translateX(0)'});
+    const a=sw(s.solid), b=sw(s.rm), c=sw(s.costumes);
+    const F=[['anniv','Anniversaires'],['noel','Noël'],['valentin','Saint-Valentin'],['paques','Pâques'],['halloween','Halloween'],['black','Black Friday'],['scolaires','Vacances scolaires'],['ramadan','Ramadan'],['aid','Aïd']];
+    const fmtD=(m,d)=>new Date(2027,m,d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+    const stp=(k,max)=>({dn:()=>set({[k]:s[k]-1}),up:()=>set({[k]:s[k]+1})});
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    return {
+      groups:[{name:'Aperçu',opts:[opt('Réglages',true,()=>{})]}],
+      rootCls:'t-'+(dark?'dark':'light'),
+      ac:ACC[s.acc][1],
+      levels:[seg('Guidé',!s.expert,()=>set({expert:false})),seg('Expert',s.expert,()=>set({expert:true}))],
+      levelNote:s.expert?'Tous les champs, ratios et notes libres. Aucune aide à l’écran.':'Pas à pas, valeurs conseillées et explications à chaque étape.',
+      themes:['Clair','Sombre','Auto'].map(t=>seg(t,s.theme===t,()=>set({theme:t}))),
+      accents:ACC.map((q,i)=>({n:q[0],c:q[1],fn:()=>set({acc:i}),ring:i===s.acc?'0 0 0 3px var(--s),0 0 0 5px '+q[1]:'none'})),
+      solid:s.solid,solidBg:a.bg,solidX:a.x,togSolid:()=>set({solid:!s.solid}),
+      rm:s.rm,rmBg:b.bg,rmX:b.x,togRm:()=>set({rm:!s.rm}),
+      costumes:s.costumes,cosBg:c.bg,cosX:c.x,togCos:()=>set({costumes:!s.costumes}),
+      freqs:['Sobre','Normal','Farceur'].map(t=>seg(t,s.freq===t,()=>set({freq:t}))),
+      fetes:F.map(f=>{const on=!!s.fete[f[0]];return {t:f[1],on,bg:on?ACC[s.acc][1]:'var(--s2)',fg:on?'#1C1A24':'var(--tx)',fn:()=>set({fete:Object.assign({},s.fete,{[f[0]]:!on})})};}),
+      gear:[{t:'Machine',v:'Bambino Plus',c:'#E8456B',i:'M5 8h14v10H5zM8 8V5h8v3M9 18v2M15 18v2'},{t:'Moulin',v:'Réglage 14',c:'#FF8A5C',i:'M8 4h8l-1 6H9zM9 10l-2 10h10l-2-10'},{t:'Dose de référence',v:'18 g',c:'#1FBF9B',i:'M4 18h16M7 18l2-9h6l2 9M12 9V5'},{t:'Unités',v:'g · °C',c:'#3D9BFF',i:'M5 12h14M12 5v14'}],
+      dates:[{t:'Début du Ramadan',v:fmtD(1,8+s.ram),dn:stp('ram').dn,up:stp('ram').up},{t:'Aïd al-Fitr',v:fmtD(2,10+s.eid),dn:stp('eid').dn,up:stp('eid').up}],
+      bds:s.bd.map((d,i)=>({t:d,fn:()=>set({bd:s.bd.filter((x,j)=>j!==i)})})),
+      groupsX:0
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sachets et sirops</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--ac:#FF6A3D;--lat-t:#C4501A;--fil-t:#0B8468;--esp-t:#C42A55;--lil-t:#6B45D6;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.16)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--ac:#FF8A5C;--lat-t:#FF9A6A;--fil-t:#3DD9B3;--esp-t:#FF7C9C;--lil-t:#B7A0FF;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.18);--sd:rgba(0,0,0,.6)}
+.hd{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 14px 34px var(--sd)}
+.t-dark .glass{background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 60%),var(--gl);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 34px var(--sd)}
+.solid .glass{background:var(--s)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.press{transition:transform .15s}.press:active{transform:scale(.97)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.fiche{position:absolute;inset:0;background:var(--bg);overflow-y:auto;opacity:0;pointer-events:none;transition:clip-path .65s cubic-bezier(.2,.9,.2,1),opacity .12s .5s}
+.on .fiche{opacity:1;pointer-events:auto;transition:clip-path .65s cubic-bezier(.2,.9,.2,1),opacity .05s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(2deg)}}
+.bobby{animation:bob 3s ease-in-out infinite}
+@keyframes grow{from{stroke-dashoffset:var(--c)}}
+.on .gr{animation:grow 1.1s cubic-bezier(.3,.8,.3,1) .45s both}
+.rm .fiche{transition:opacity .2s!important}.rm .bobby,.rm .gr{animation:none}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,'Noto Sans KR',system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#3D3950">{{g.name}}</span><div style="display:flex;background:rgba(0,0,0,.09);border-radius:12px;padding:2px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="border:0;border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for></div></div></sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 30px 60px rgba(30,20,60,.35),0 0 0 8px #17151d">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+    <div style="position:absolute;left:0;right:0;top:0;height:340px;background:{{pageBg}};opacity:.9;pointer-events:none"></div>
+    <div style="position:absolute;left:22px;right:22px;top:100px"><div style="font-size:13px;color:var(--sub)">{{count}}</div><h1 class="hd" style="margin:0;font-size:40px;line-height:1.1">{{title}}</h1></div>
+    <div class="glass" style="position:absolute;left:16px;right:16px;top:170px;display:flex;border-radius:18px;padding:3px">
+      <sc-for list="{{kinds}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="flex:1;min-height:46px;border:0;border-radius:15px;font:600 15px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for>
+    </div>
+    <div style="position:absolute;left:16px;right:16px;top:240px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+        <button class="press" onClick="{{c.fn}}" style="position:relative;height:230px;border:0;border-radius:24px;background:var(--s);padding:0;overflow:hidden;text-align:left;cursor:pointer;color:var(--tx);font-family:inherit;box-shadow:0 8px 20px var(--sd)">
+          <div style="position:relative;height:136px;background:{{c.bg}};display:flex;align-items:center;justify-content:center">
+            <sc-if value="{{c.bag}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 80 100" width="68" height="85" aria-hidden="true"><ellipse cx="40" cy="97" rx="30" ry="3" fill="rgba(40,20,80,.25)"/><path d="M14 8h52l4 14v68a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill="{{c.col}}"/><rect x="14" y="8" width="52" height="8" rx="2" fill="rgba(255,255,255,.35)"/><rect x="21" y="40" width="38" height="32" rx="6" fill="rgba(255,255,255,.95)"/><rect x="27" y="48" width="26" height="3.4" rx="1.7" fill="{{c.col}}"/><rect x="27" y="56" width="18" height="3.4" rx="1.7" fill="{{c.col}}"/></svg></sc-if>
+            <sc-if value="{{c.bottle}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 60 100" width="52" height="86" aria-hidden="true"><ellipse cx="30" cy="97" rx="22" ry="3" fill="rgba(40,20,80,.25)"/><rect x="22" y="4" width="16" height="10" rx="3" fill="#1C1A24"/><path d="M23 14h14v10l9 10v54a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V34l9-10z" fill="{{c.col}}"/><rect x="18" y="52" width="24" height="28" rx="5" fill="rgba(255,255,255,.95)"/><rect x="22" y="60" width="16" height="3.4" rx="1.7" fill="{{c.col}}"/><rect x="22" y="68" width="10" height="3.4" rx="1.7" fill="{{c.col}}"/></svg></sc-if>
+            <span style="position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:11px;background:rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1C1A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"/></svg></span>
+          </div>
+          <div style="padding:12px 14px"><div style="font-size:15px;font-weight:600">{{c.n}}</div><div style="display:flex;align-items:baseline;gap:6px;margin-top:2px"><span class="hd" style="font-size:26px;color:{{c.tc}}">{{c.g}}</span><span style="font-size:12px;color:var(--sub)">{{c.sub}}</span></div></div>
+        </button>
+      </sc-for>
+    </div>
+
+    <div class="{{ovCls}}"><div class="fiche" style="clip-path:{{clip}}">
+      <div style="position:relative;height:340px;background:{{hero}};overflow:hidden">
+        <sc-if value="{{photo}}" hint-placeholder-val="{{false}}"><div data-picture-slot style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.45),rgba(0,0,0,.08)),{{hero}};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#3D3950">Dépose la photo ici</div></sc-if>
+        <sc-if value="{{illus}}" hint-placeholder-val="{{true}}">
+        <sc-if value="{{isCafe}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 80 100" width="190" height="238" style="position:absolute;left:100px;top:96px" aria-hidden="true"><ellipse cx="40" cy="97" rx="32" ry="3.4" fill="rgba(40,20,80,.25)"/><path d="M14 8h52l4 14v68a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6V22z" fill="{{col}}"/><rect x="14" y="8" width="52" height="8" rx="2" fill="rgba(255,255,255,.35)"/><rect x="21" y="40" width="38" height="32" rx="6" fill="rgba(255,255,255,.95)"/><rect x="27" y="48" width="26" height="3.4" rx="1.7" fill="{{col}}"/><rect x="27" y="56" width="18" height="3.4" rx="1.7" fill="{{col}}"/></svg></sc-if>
+        <sc-if value="{{isSyrup}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 60 100" width="140" height="233" style="position:absolute;left:125px;top:96px" aria-hidden="true"><ellipse cx="30" cy="97" rx="22" ry="3" fill="rgba(40,20,80,.25)"/><rect x="22" y="4" width="16" height="10" rx="3" fill="#1C1A24"/><path d="M23 14h14v10l9 10v54a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V34l9-10z" fill="{{col}}"/><rect x="18" y="52" width="24" height="28" rx="5" fill="rgba(255,255,255,.95)"/><rect x="22" y="60" width="16" height="3.4" rx="1.7" fill="{{col}}"/><rect x="22" y="68" width="10" height="3.4" rx="1.7" fill="{{col}}"/></svg></sc-if>
+        <svg class="bobby" viewBox="0 -12 150 142" width="92" height="87" style="position:absolute;left:236px;top:104px" aria-label="Lemur-nim"><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#F6EEE2" stroke-width="17" stroke-linecap="round"/><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#3B3247" stroke-width="17" stroke-dasharray="7 9" stroke-dashoffset="-3"/><ellipse cx="56" cy="106" rx="32" ry="22" fill="#C9C3D8"/><circle cx="28" cy="36" r="12" fill="#C9C3D8"/><circle cx="84" cy="36" r="12" fill="#C9C3D8"/><ellipse cx="56" cy="64" rx="37" ry="32" fill="#FFF6EA"/><rect x="32" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(14 42 63)"/><rect x="60" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(-14 70 63)"/><circle cx="43" cy="63" r="6.2" fill="#FFB020"/><circle cx="69" cy="63" r="6.2" fill="#FFB020"/><circle cx="43" cy="63" r="3.4" fill="#1C1A24"/><circle cx="69" cy="63" r="3.4" fill="#1C1A24"/><circle cx="44.8" cy="61" r="1.7" fill="#fff"/><circle cx="70.8" cy="61" r="1.7" fill="#fff"/><ellipse cx="56" cy="77" rx="5" ry="3.6" fill="#3B3247"/><g transform="rotate(-8 56 28)"><ellipse cx="56" cy="30" rx="27" ry="6.5" fill="#2A2438"/><rect x="45" y="8" width="22" height="23" rx="8" fill="#2A2438"/></g></svg>
+        </sc-if>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--bg))"></div>
+        <button class="glass press" onClick="{{close}}" aria-label="Fermer" style="position:absolute;left:16px;top:96px;width:48px;height:48px;border-radius:16px;cursor:pointer;color:var(--tx);display:flex;align-items:center;justify-content:center;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button class="glass press" onClick="{{togPhoto}}" style="position:absolute;right:16px;bottom:34px;min-height:44px;padding:0 14px;border-radius:14px;cursor:pointer;color:var(--tx);display:flex;align-items:center;gap:8px;font:600 13px Inter,sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"/></svg>{{photoLbl}}</button>
+      </div>
+      <div style="padding:0 22px 40px;margin-top:-20px;position:relative">
+        <div style="font-size:13px;color:var(--sub)">{{origin}}</div>
+        <h2 class="hd" style="margin:0 0 14px;font-size:40px;line-height:1.1">{{name}}</h2>
+        <div style="display:flex;align-items:center;gap:20px;margin-bottom:18px">
+          <svg viewBox="0 0 120 120" width="128" height="128" aria-hidden="true" style="flex:none;transform:rotate(-90deg)"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--s2)" stroke-width="12"/><circle class="gr" cx="60" cy="60" r="52" fill="none" stroke="{{col}}" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="{{off}}" style="--c:326.7"/></svg>
+          <div><div class="hd" style="font-size:50px;line-height:1;color:{{tc}}">{{amount}}</div><div style="font-size:14px;color:var(--sub);margin-top:4px">{{ofTotal}}<br>≈ <b style="color:var(--tx)">{{doses}}</b></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub)">{{levelLbl}}</div><span style="font-size:12px;color:var(--sub)">{{editHint}}</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+          <sc-for list="{{facts}}" as="f" hint-placeholder-count="6"><div style="background:var(--s);border:{{f.bd}};border-radius:18px;padding:10px 14px;box-shadow:0 6px 16px var(--sd)"><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--sub)"><span>{{f.k}}</span><span>{{f.pen}}</span></div><div style="font-size:15px;font-weight:600;margin-top:2px">{{f.v}}</div></div></sc-for>
+        </div>
+        <div style="background:var(--s);border-radius:22px;padding:6px 16px;margin-bottom:16px;box-shadow:0 6px 16px var(--sd)">
+          <div style="font-size:12px;color:var(--sub);padding:10px 0 2px">{{histTitle}}</div>
+          <sc-for list="{{hist}}" as="h" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;min-height:46px;align-items:center;border-top:.5px solid var(--ln);font-size:14px"><span>{{h.a}}</span><span style="color:var(--sub)">{{h.b}}</span></div></sc-for>
+        </div>
+        <button class="press" style="width:100%;min-height:58px;border:0;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--ac),0 10px 22px var(--sd)">{{cta}}</button>
+      </div>
+    </div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){ super(props); this.state={dark:false,solid:false,rm:false,kind:'cafe',expert:false,photo:false,sel:0,open:false}; }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const fmt=(n)=>n.toFixed(2).replace('.',',')+' €';
+    const CAFE=[
+      {n:'Ethiopia Guji',o:'Éthiopie · Guji',amt:142,tot:250,col:'#FF8A5C',tc:'var(--lat-t)',bg:'linear-gradient(160deg,#FFE9DA,#FFD0DC)',hero:'linear-gradient(170deg,#FFD9C2,#FFC7D6)',roaster:'Torréfacteur Mangwon',price:14.9,alt:'1 900 m',variety:'Heirloom',opened:'27 nov.',roast:'24 nov.',f:[['Process','Lavé'],['Torréfié le','24 nov.'],['Notes','Jasmin, agrume'],['Dose de réf.','18 g']],sh:[['Ven. 11 déc. · Latte','36 g · 28 s'],['Jeu. 10 déc. · Espresso','38,1 g · 31 s'],['Mar. 8 déc. · Latte','36,4 g · 28 s']]},
+      {n:'Colombia Huila',o:'Colombie · Huila',amt:96,tot:250,col:'#1FBF9B',tc:'var(--fil-t)',bg:'linear-gradient(160deg,#D8F6EC,#CFE6FF)',hero:'linear-gradient(170deg,#C9F2E4,#C4DDFB)',roaster:'Maison du grain',price:13.5,alt:'1 700 m',variety:'Caturra',opened:'1 déc.',roast:'30 nov.',f:[['Process','Lavé'],['Torréfié le','30 nov.'],['Notes','Caramel, noisette'],['Dose de réf.','18 g']],sh:[['Mer. 9 déc. · Latte','35,8 g · 27 s'],['Dim. 6 déc. · Filtre','15 g · 3 min']]},
+      {n:'Brazil Fazenda',o:'Brésil · Mogiana',amt:24,tot:250,col:'#8E6BFF',tc:'var(--lil-t)',bg:'linear-gradient(160deg,#E7DEFF,#FFD9E8)',hero:'linear-gradient(170deg,#DDD0FF,#FFCFE0)',roaster:'Torréfacteur Mangwon',price:12.4,alt:'1 100 m',variety:'Bourbon',opened:'12 nov.',roast:'2 nov.',f:[['Process','Naturel'],['Torréfié le','2 nov.'],['Notes','Chocolat, cacahuète'],['Dose de réf.','18 g']],sh:[['Sam. 5 déc. · Espresso','37 g · 29 s']]},
+      {n:'Kenya AA',o:'Kenya · Nyeri',amt:250,tot:250,col:'#E8456B',tc:'var(--esp-t)',bg:'linear-gradient(160deg,#FFD6E0,#FFE9C9)',hero:'linear-gradient(170deg,#FFCADA,#FFE3B8)',roaster:'Café Yeonhui',price:16.8,alt:'1 800 m',variety:'SL28',opened:'pas encore ouvert',roast:'5 déc.',f:[['Process','Lavé'],['Torréfié le','5 déc.'],['Notes','Cassis, pamplemousse'],['Dose de réf.','15 g']],sh:[['Jeu. 10 déc. · Filtre','15 g · 3 min']]}];
+    const TEA=[
+      {n:'Tieguanyin',o:'Chine · Anxi',type:'Oolong',temp:'90 °C',time:'3 min',infus:'6 infusions',dose:5,amt:62,tot:100,col:'#8E6BFF',tc:'var(--lil-t)',bg:'linear-gradient(160deg,#E7DEFF,#D6F0C8)',hero:'linear-gradient(170deg,#DDD0FF,#CFEFC0)',roaster:'Salon Hwa',price:18.5,alt:'900 m',variety:'Tieguanyin',opened:'2 nov.',roast:'printemps 2026',sh:[['Jeu. 10 déc. · Gaiwan','6 infusions'],['Dim. 6 déc. · Gaiwan','5 infusions']]},
+      {n:'Sencha',o:'Japon · Shizuoka',type:'Thé vert',temp:'75 °C',time:'1 min 30',infus:'3 infusions',dose:4,amt:84,tot:100,col:'#1FBF9B',tc:'var(--fil-t)',bg:'linear-gradient(160deg,#D8F6EC,#E4F8D6)',hero:'linear-gradient(170deg,#C9F2E4,#DDF3C8)',roaster:'Maison du thé',price:12.9,alt:'400 m',variety:'Yabukita',opened:'20 nov.',roast:'mai 2026',sh:[['Mer. 9 déc. · Théière','3 infusions']]},
+      {n:'Assam',o:'Inde · Assam',type:'Thé noir',temp:'95 °C',time:'4 min',infus:'2 infusions',dose:4,amt:40,tot:100,col:'#E8456B',tc:'var(--esp-t)',bg:'linear-gradient(160deg,#FFD6E0,#FFE9C9)',hero:'linear-gradient(170deg,#FFCADA,#FFE3B8)',roaster:'Maison du thé',price:9.9,alt:'100 m',variety:'Assamica',opened:'5 nov.',roast:'été 2026',sh:[['Lun. 7 déc. · Théière','2 infusions']]},
+      {n:'Matcha cérémonie',o:'Japon · Uji',type:'Matcha',temp:'78 °C',time:'fouetté',infus:'1 bol',dose:2,amt:30,tot:30,col:'#5CBF4A',tc:'var(--fil-t)',bg:'linear-gradient(160deg,#E4F8D6,#CFEFA8)',hero:'linear-gradient(170deg,#DDF3C8,#C4E8A0)',roaster:'Salon Hwa',price:24,alt:'—',variety:'Samidori',opened:'pas encore ouvert',roast:'avril 2026',sh:[]}];
+    const SIR=[
+      {n:'Vanille',o:'Atelier du Sirop · 700 ml',amt:60,tot:700,col:'#FFC857',tc:'var(--lat-t)',bg:'linear-gradient(160deg,#FFF3D6,#FFE0B0)',hero:'linear-gradient(170deg,#FFF0C8,#FFD9B0)',price:9.9,opened:'3 nov.',dlc:'mai 2027',sugar:'62 g / 100 ml',f:[['Marque','Atelier du Sirop'],['Parfum','Vanille'],['Dose','15 ml'],['Volume','700 ml']],sh:[['Ven. 11 déc. · Latte vanille','15 ml'],['Mer. 9 déc. · Latte glacé','15 ml']]},
+      {n:'Noisette',o:'Atelier du Sirop · 700 ml',amt:410,tot:700,col:'#C98259',tc:'var(--lat-t)',bg:'linear-gradient(160deg,#F5E3D2,#E9CDB2)',hero:'linear-gradient(170deg,#F2DCC6,#E6C7A8)',price:9.9,opened:'20 nov.',dlc:'mai 2027',sugar:'60 g / 100 ml',f:[['Marque','Atelier du Sirop'],['Parfum','Noisette'],['Dose','15 ml'],['Volume','700 ml']],sh:[['Mer. 9 déc. · Latte nature','15 ml']]},
+      {n:'Cannelle',o:'Atelier du Sirop · 700 ml',amt:520,tot:700,col:'#E8456B',tc:'var(--esp-t)',bg:'linear-gradient(160deg,#FFD6E0,#FFE2C9)',hero:'linear-gradient(170deg,#FFCADA,#FFDDB8)',price:10.5,opened:'1 déc.',dlc:'juin 2027',sugar:'58 g / 100 ml',f:[['Marque','Atelier du Sirop'],['Parfum','Cannelle'],['Dose','15 ml'],['Volume','700 ml']],sh:[['Lun. 7 déc. · Chai latte','10 ml']]},
+      {n:'Pain d’épices',o:'Atelier du Sirop · 700 ml',amt:700,tot:700,col:'#8E6BFF',tc:'var(--lil-t)',bg:'linear-gradient(160deg,#E7DEFF,#FFD9E8)',hero:'linear-gradient(170deg,#DDD0FF,#FFCFE0)',price:10.9,opened:'pas encore ouvert',dlc:'août 2027',sugar:'61 g / 100 ml',f:[['Marque','Atelier du Sirop'],['Parfum','Pain d’épices'],['Dose','15 ml'],['Volume','700 ml']],sh:[]}];
+    const tea=s.kind==='the', cafe=s.kind!=='sirop', LIST=s.kind==='cafe'?CAFE:(tea?TEA:SIR), cur=LIST[Math.min(s.sel,LIST.length-1)];
+    const unit=cafe?' g':' ml';
+    const X=[16,201], pos=i=>({l:X[i%2],t:240+Math.floor(i/2)*242});
+    const clipFor=(i)=>{const p=pos(i);return 'inset('+p.t+'px '+(390-p.l-173)+'px '+(844-p.t-230)+'px '+p.l+'px round 24px)';};
+    const dosesOf=(x)=>tea?(Math.floor(x.amt/x.dose)+' infusions de '+x.dose+' g'):(cafe?(Math.floor(x.amt/18)+' doses de 18 g'):(Math.floor(x.amt/15)+' boissons'));
+    const kg=cur.price/(cur.tot/1000);
+    const perDrink=tea?cur.price/(cur.tot/cur.dose):(cafe?cur.price/(cur.tot/18):cur.price/(cur.tot/15));
+    const E=(k,v)=>({k,v,bd:'1.5px dashed var(--ln)',pen:'modifier'});
+    const N=(k,v)=>({k,v,bd:'1.5px solid transparent',pen:''});
+    let facts;
+    if(tea){ facts=s.expert?[E('Fournisseur',cur.roaster),E('Prix',fmt(cur.price)),N('Prix aux 100 g',(cur.price/cur.tot*100).toFixed(2).replace('.',',')+' €'),N('Prix par infusion',fmt(perDrink)),E('Origine',cur.o),E('Cultivar',cur.variety),E('Altitude',cur.alt),E('Récolte',cur.roast),E('Ouvert le',cur.opened),E('Température',cur.temp),E('Temps',cur.time),E('Dose',cur.dose+' g')]:[N('Fournisseur',cur.roaster),N('Prix',fmt(cur.price)),N('Type',cur.type),N('Température',cur.temp),N('Temps',cur.time),N('Dose',cur.dose+' g')]; }
+    else if(cafe){ facts=s.expert?[E('Torréfacteur',cur.roaster),E('Prix du sachet',fmt(cur.price)),N('Prix au kg',kg.toFixed(2).replace('.',',')+' €/kg'),N('Prix par dose',fmt(perDrink)),E('Origine',cur.o),E('Variété',cur.variety),E('Altitude',cur.alt),E('Process',cur.f[0][1]),E('Torréfié le',cur.roast),E('Ouvert le',cur.opened),E('Dose de réf.',cur.f[3][1]),E('Notes',cur.f[2][1])]:[N('Torréfacteur',cur.roaster),N('Prix',fmt(cur.price)),N('Process',cur.f[0][1]),N('Torréfié le',cur.roast),N('Notes',cur.f[2][1]),N('Dose de réf.',cur.f[3][1])]; }
+    else { facts=s.expert?[E('Marque','Atelier du Sirop'),E('Prix',fmt(cur.price)),N('Prix par boisson',fmt(perDrink)),E('Dose','15 ml'),E('Ouvert le',cur.opened),E('À consommer avant',cur.dlc),E('Sucre',cur.sugar),E('Volume','700 ml')]:[N('Marque','Atelier du Sirop'),N('Prix',fmt(cur.price)),N('Dose','15 ml'),N('Volume','700 ml')]; }
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--s)':'transparent',fg:on?'var(--tx)':'var(--sub)',sh:on?'0 2px 6px var(--sd)':'none'});
+    return {
+      groups:[{name:'Thème',opts:[opt('Clair',!s.dark,()=>set({dark:false})),opt('Sombre',s.dark,()=>set({dark:true}))]},{name:'Niveau',opts:[opt('Guidé',!s.expert,()=>set({expert:false})),opt('Expert',s.expert,()=>set({expert:true}))]},{name:'Photo',opts:[opt('Illustration',!s.photo,()=>set({photo:false})),opt('Ma photo',s.photo,()=>set({photo:true}))]},{name:'Verre',opts:[opt('Verre',!s.solid,()=>set({solid:false})),opt('Réduit',s.solid,()=>set({solid:true}))]},{name:'Mouvement',opts:[opt('Normal',!s.rm,()=>set({rm:false})),opt('Réduit',s.rm,()=>set({rm:true}))]}],
+      rootCls:'t-'+(s.dark?'dark':'light')+(s.rm?' rm':'')+(s.solid?' solid':''),
+      ovCls:s.open?'on':'',
+      pageBg:tea?'linear-gradient(180deg,#E7DEFF,var(--bg))':(cafe?'linear-gradient(180deg,#FFE0D2,var(--bg))':'linear-gradient(180deg,#FFF0C8,var(--bg))'),
+      title:tea?'Thés':(cafe?'Sachets':'Sirops'),count:tea?'4 thés · 1 pas encore ouvert':(cafe?'4 cafés · 1 pas encore ouvert':'4 sirops · 1 pas encore ouvert'),
+      kinds:[seg('Cafés',s.kind==='cafe',()=>set({kind:'cafe',sel:0,open:false})),seg('Thés',tea,()=>set({kind:'the',sel:0,open:false})),seg('Sirops',s.kind==='sirop',()=>set({kind:'sirop',sel:0,open:false}))],
+      cards:LIST.map((d,i)=>({n:d.n,g:d.amt+unit,sub:d.amt===d.tot?'fermé':'≈ '+(tea?Math.floor(d.amt/d.dose)+' infusions':(cafe?Math.floor(d.amt/18)+' doses':Math.floor(d.amt/15)+' boissons')),col:d.col,tc:d.tc,bg:d.bg,bag:cafe,bottle:!cafe,fn:()=>set({sel:i,open:true})})),
+      clip:s.open?'inset(0px 0px 0px 0px round 0px)':clipFor(Math.min(s.sel,LIST.length-1)),
+      close:()=>set({open:false}),togPhoto:()=>set({photo:!s.photo}),photo:s.photo,illus:!s.photo,photoLbl:s.photo?'Illustration':'Ajouter une photo',
+      isCafe:cafe,isSyrup:!cafe,
+      name:cur.n,origin:cafe?cur.o+' · '+cur.roaster:cur.o,col:cur.col,tc:cur.tc,hero:cur.hero,
+      amount:cur.amt+unit,ofTotal:'restants sur '+cur.tot+unit,doses:dosesOf(cur),off:Math.round(326.7*(1-cur.amt/cur.tot)*10)/10,
+      levelLbl:s.expert?'Expert · tous les champs':'Essentiel',editHint:s.expert?'Touche un champ pour le modifier':'Passe en Expert pour tout éditer',
+      facts,histTitle:tea?'Dernières infusions de ce thé':(cafe?'Dernières préparations avec ce café':'Dernières utilisations'),
+      hist:cur.sh.length?cur.sh.map(h=>({a:h[0],b:h[1]})):[{a:'Pas encore utilisé',b:'—'}],
+      cta:tea?'Préparer ce thé':(cafe?'Préparer avec ce café':'Ajouter à une boisson')
+    };
+  }
+}
+</script>
+</body>
+</html>

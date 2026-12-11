@@ -1,0 +1,26 @@
+/* Tokens MOGEUM — voir CLAUDE.md §2.2 */
+:root {
+  --ink: #1c1a24; --inkt: #ffffff;
+  --bg: #f4f3f8; --s: #ffffff; --s2: #ecebf3; --ln: #dad7e4;
+  --tx: #1c1a24; --sub: #6a667a;
+  --ac: #ff6a3d;
+  --lat: #ff8a5c; --esp: #e8456b; --fil: #1fbf9b; --ice: #3d9bff; --lil: #8e6bff;
+  --lat-t: #c4501a; --esp-t: #c42a55; --fil-t: #0b8468; --ice-t: #1b6fd0; --lil-t: #6b45d6;
+  --gl: rgba(255, 255, 255, 0.42); --gn: rgba(255, 255, 255, 0.9); --sd: rgba(70, 50, 140, 0.18);
+  --font-ui: 'Inter', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-hd: 'Jua', system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --r-btn: 18px; --r-card: 28px; --r-sheet: 30px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --ink: #f5f5f7; --inkt: #111113;
+  --bg: #111113; --s: #1b1b1f; --s2: #27272c; --ln: #38383e;
+  --tx: #f5f5f7; --sub: #a3a3ad;
+  --ac: #ff8a5c;
+  --lat: #f0723c; --esp: #d63a74; --fil: #1db794; --ice: #3a8ceb; --lil: #a98bff;
+  --lat-t: #ff9a6a; --esp-t: #ff7c9c; --fil-t: #3dd9b3; --ice-t: #6cb6ff; --lil-t: #b7a0ff;
+  --gl: rgba(62, 62, 70, 0.46); --gn: rgba(255, 255, 255, 0.18); --sd: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}

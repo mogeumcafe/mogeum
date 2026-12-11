@@ -1,0 +1,72 @@
+import { signal, effect } from '@preact/signals';
+import { liveQuery } from 'dexie';
+import { useEffect, useState } from 'preact/hooks';
+import { MogeumDB, defaultSettings } from './db/schema';
+import { seedDemo, resetEmpty } from './db/seed';
+import type { Settings } from './domain/types';
+
+export const db = new MogeumDB();
+
+const bootTheme = ((): Settings['theme'] => { try { const q = new URLSearchParams(location.search).get('theme') || localStorage.getItem('mogeum-theme'); return q === 'dark' || q === 'light' ? q : 'auto'; } catch { return 'auto'; } })();
+const bootRm = (() => { try { return localStorage.getItem('mogeum-rm') === '1' || new URLSearchParams(location.search).get('rm') === '1'; } catch { return false; } })();
+const bootSolid = (() => { try { return localStorage.getItem('mogeum-solid') === '1'; } catch { return false; } })();
+export const settings = signal<Settings>({ ...defaultSettings, theme: bootTheme, reduceMotion: bootRm, solid: bootSolid });
+export const now = signal(Date.now());
+export const prepareOpen = signal<{ pick?: number } | null>(null);
+export const settingsOpen = signal(false);
+export const toast = signal<string | null>(null);
+/** Vrai pendant la création des données de démonstration (premier lancement). */
+export const seeding = signal(false);
+
+setInterval(() => { now.value = Date.now(); }, 60_000);
+
+/** Abonnement à une requête Dexie : l'écran se met à jour dès que la base change. */
+export function useLive<T>(fn: () => Promise<T> | T, deps: unknown[] = []): T | undefined {
+  const [v, setV] = useState<T | undefined>(undefined);
+  useEffect(() => {
+    const sub = liveQuery(fn).subscribe({ next: setV, error: (e) => console.error(e) });
+    return () => sub.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return v;
+}
+
+export async function updateSettings(patch: Partial<Settings>) {
+  const next = { ...settings.value, ...patch };
+  settings.value = next;
+  await db.settings.put(next);
+}
+
+export async function loadDemo() { await seedDemo(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
+export async function loadEmpty() { await resetEmpty(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
+
+/** Paramètres d'URL utiles à la démo et aux tests : ?demo=1 ?empty=1 ?ctx=halloween ?theme=dark */
+export async function bootstrap() {
+  const q = new URLSearchParams(location.search);
+  const firstRun = (await db.entries.count()) === 0 && !(await db.settings.get('main'));
+  if (q.get('empty')) await resetEmpty(db);
+  else if (q.get('demo') || firstRun) { seeding.value = true; try { await seedDemo(db); } finally { seeding.value = false; } }
+  const s = (await db.settings.get('main')) ?? defaultSettings;
+  const patch: Partial<Settings> = {};
+  if (q.get('ctx')) patch.forcedContext = q.get('ctx') ?? undefined;
+  if (q.get('theme')) patch.theme = q.get('theme') as Settings['theme'];
+  if (q.get('rm')) patch.reduceMotion = q.get('rm') === '1';
+  settings.value = { ...s, ...patch };
+  try { await navigator.storage?.persist?.(); } catch { /* ignoré */ }
+}
+
+/** Applique thème, transparence et mouvement sur <html>. */
+export function applyPrefs() {
+  const html = document.documentElement;
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const run = () => {
+    const s = settings.value;
+    const dark = s.theme === 'dark' || (s.theme === 'auto' && mq.matches);
+    html.dataset.theme = dark ? 'dark' : 'light';
+    html.classList.toggle('solid', s.solid);
+    html.classList.toggle('rm', s.reduceMotion);
+    try { localStorage.setItem('mogeum-theme', s.theme); localStorage.setItem('mogeum-rm', s.reduceMotion ? '1' : '0'); localStorage.setItem('mogeum-solid', s.solid ? '1' : '0'); } catch { /* ignoré */ }
+  };
+  effect(run);
+  mq.addEventListener('change', run);
+}

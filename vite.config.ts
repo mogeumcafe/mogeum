@@ -1,0 +1,33 @@
+import { defineConfig } from 'vite';
+import preact from '@preact/preset-vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// Pour GitHub Pages : VITE_BASE=/nom-du-depot/ npm run build
+const base = process.env.VITE_BASE ?? '/';
+
+export default defineConfig({
+  base,
+  plugins: [
+    preact(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icon-white.svg', 'icon-black.svg'],
+      manifest: {
+        name: 'MOGEUM',
+        short_name: 'MOGEUM',
+        description: 'Carnet café personnel : préparer, suivre, partager.',
+        lang: 'fr',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        background_color: '#F4F3F8',
+        theme_color: '#F4F3F8',
+        icons: [
+          { src: 'icon-white.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-black.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
+        ]
+      },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2,png}'], navigateFallback: 'index.html' }
+    })
+  ],
+});

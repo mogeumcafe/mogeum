@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Studio de partage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+.t-light{--ink:#1C1A24;--inkt:#FFFFFF;--bg:#F4F3F8;--s:#FFFFFF;--s2:#ECEAF3;--ln:#DAD7E4;--tx:#1C1A24;--sub:#6A667A;--ac:#FF6A3D;--on:#1C1A24;--h1:#E4DAFF;--gl:rgba(255,255,255,.42);--gn:rgba(255,255,255,.9);--sd:rgba(70,50,140,.2)}
+.t-dark{--ink:#F5F5F7;--inkt:#111113;--bg:#111113;--s:#1B1B1F;--s2:#27272C;--ln:#38383E;--tx:#F5F5F7;--sub:#A3A3AD;--ac:#FF8A5C;--on:#1C1A24;--h1:#25232E;--gl:rgba(62,62,70,.46);--gn:rgba(255,255,255,.22);--sd:rgba(0,0,0,.6)}
+.hd{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 60%),var(--gl);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);border:.5px solid var(--gn);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 14px 34px var(--sd)}
+.t-dark .glass{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%),var(--gl);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 34px var(--sd)}
+.solid .glass{background:var(--s)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+.tg{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 60%),rgba(255,255,255,.3);backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);border:.5px solid rgba(255,255,255,.85);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 8px 18px rgba(40,20,80,.22);color:#1C1A24;transition:opacity .4s,transform .5s cubic-bezier(.2,1.3,.4,1)}
+.solid .tg{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.press{transition:transform .15s}.press:active{transform:scale(.96)}
+.scr::-webkit-scrollbar{display:none}.scr{scrollbar-width:none}
+.pv{transition:width .55s cubic-bezier(.2,.9,.2,1),height .55s cubic-bezier(.2,.9,.2,1)}
+.rm .pv,.rm .tg{transition:none}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-4px) rotate(-3deg)}}
+.bobby{animation:bob 3s ease-in-out infinite}.rm .bobby{animation:none}
+</style>
+</helmet>
+<div style="width:450px;height:1040px;box-sizing:border-box;padding:14px 0;background:#CFCBDC;display:flex;flex-direction:column;align-items:center;gap:12px;font-family:Inter,'Noto Sans KR',system-ui,sans-serif">
+  <div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;padding:0 12px">
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:11px;color:#3D3950">{{g.name}}</span><div style="display:flex;background:rgba(0,0,0,.09);border-radius:999px;padding:2px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button onClick="{{o.fn}}" style="border:0;border-radius:20px;padding:6px 10px;font-size:12px;cursor:pointer;min-height:28px;background:{{o.bg}};color:{{o.fg}}">{{o.t}}</button></sc-for></div></div></sc-for>
+  </div>
+
+  <div class="{{rootCls}}" style="position:relative;width:390px;height:844px;flex:none;border-radius:48px;overflow:hidden;background:var(--bg);color:var(--tx);font-family:Inter,'Noto Sans KR',system-ui,sans-serif;box-shadow:0 30px 60px rgba(30,20,60,.35),0 0 0 8px #17151d">
+    <div style="position:absolute;left:20px;top:52px;z-index:30;display:flex;align-items:center;gap:8px;pointer-events:none;color:var(--tx)"><svg viewBox="0 0 160 150" width="40" height="38" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/><path d="M108 98h4a9 9 0 0 1 0 18h-5"/></svg><span style="font:700 11px Inter,sans-serif;letter-spacing:.34em">MOGEUM</span></div>
+    <div style="position:absolute;left:0;right:0;top:0;height:380px;background:linear-gradient(180deg,var(--h1),var(--bg));pointer-events:none"></div>
+    <div style="position:absolute;left:22px;right:22px;top:100px;display:flex;justify-content:space-between;align-items:center"><h1 class="hd" style="margin:0;font-size:36px">Studio</h1><span style="font-size:13px;color:var(--sub)">Aucun logo imposé</span></div>
+
+    <div style="position:absolute;left:0;right:0;top:140px;height:372px;display:flex;justify-content:center;align-items:center">
+      <div class="pv" style="position:relative;width:{{pw}}px;height:{{ph}}px;border-radius:28px;overflow:hidden;background:{{bg}};box-shadow:0 22px 44px var(--sd)">
+        <div style="position:absolute;inset:0;background:radial-gradient(110% 70% at 80% 0%,rgba(255,255,255,.6),transparent 60%)"></div>
+        <sc-if value="{{photo}}" hint-placeholder-val="{{false}}"><div data-picture-slot style="position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.4),rgba(0,0,0,.12)),#D9CFC4;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#3D3950">Dépose ta photo ici</div></sc-if>
+        <sc-if value="{{illus}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 200 230" style="position:absolute;left:50%;top:10px;width:230px;height:264px;margin-left:-115px" aria-hidden="true">
+          <defs><clipPath id="gs"><path d="M50 40 L150 40 L140 198 Q139 207 130 207 L70 207 Q61 207 60 198 Z"/></clipPath><linearGradient id="ls" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A3F26"/><stop offset=".38" stop-color="#E0A07A"/><stop offset=".7" stop-color="#FFD9BF"/><stop offset="1" stop-color="#FFEBDA"/></linearGradient></defs>
+          <ellipse cx="104" cy="213" rx="62" ry="8" fill="rgba(40,20,80,.28)"/>
+          <g clip-path="url(#gs)"><rect x="40" y="62" width="120" height="150" fill="url(#ls)"/><rect x="62" y="74" width="32" height="30" rx="9" fill="rgba(255,255,255,.5)" transform="rotate(-12 78 89)"/><rect x="100" y="86" width="34" height="32" rx="9" fill="rgba(255,255,255,.42)" transform="rotate(10 117 102)"/><rect x="70" y="128" width="32" height="30" rx="9" fill="rgba(255,255,255,.36)" transform="rotate(8 86 143)"/></g>
+          <path d="M50 40 L150 40 L140 198 Q139 207 130 207 L70 207 Q61 207 60 198 Z" fill="rgba(255,255,255,.2)" stroke="rgba(255,255,255,.95)" stroke-width="2"/><path d="M59 54 L66 190" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-linecap="round"/><path d="M114 6 L126 120" stroke="#1FBF9B" stroke-width="7" stroke-linecap="round"/>
+        </svg></sc-if>
+
+        <sc-if value="{{lemur}}" hint-placeholder-val="{{false}}">
+        <svg class="bobby" viewBox="0 -12 150 142" width="88" height="83" style="{{lemStyle}}" aria-label="Lemur-nim"><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#F6EEE2" stroke-width="17" stroke-linecap="round"/><path d="M84 112C128 112 126 52 98 44" fill="none" stroke="#3B3247" stroke-width="17" stroke-dasharray="7 9" stroke-dashoffset="-3"/><ellipse cx="56" cy="106" rx="32" ry="22" fill="#C9C3D8"/><circle cx="28" cy="36" r="12" fill="#C9C3D8"/><circle cx="84" cy="36" r="12" fill="#C9C3D8"/><ellipse cx="56" cy="64" rx="37" ry="32" fill="#FFF6EA"/><rect x="32" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(14 42 63)"/><rect x="60" y="50" width="20" height="26" rx="9" fill="#3B3247" transform="rotate(-14 70 63)"/><circle cx="43" cy="63" r="6.2" fill="#FFB020"/><circle cx="69" cy="63" r="6.2" fill="#FFB020"/><circle cx="43" cy="63" r="3.4" fill="#1C1A24"/><circle cx="69" cy="63" r="3.4" fill="#1C1A24"/><circle cx="44.8" cy="61" r="1.7" fill="#fff"/><circle cx="70.8" cy="61" r="1.7" fill="#fff"/><circle cx="28" cy="78" r="5.5" fill="#FF8FA3"/><circle cx="84" cy="78" r="5.5" fill="#FF8FA3"/><ellipse cx="56" cy="77" rx="5" ry="3.6" fill="#3B3247"/><g transform="rotate(-8 56 28)"><ellipse cx="56" cy="30" rx="27" ry="6.5" fill="#2A2438"/><rect x="45" y="8" width="22" height="23" rx="8" fill="#2A2438"/></g></svg>
+        </sc-if>
+
+        <sc-if value="{{logoOn}}" hint-placeholder-val="{{false}}"><div style="{{logoStyle}}"><svg viewBox="0 0 160 150" width="34" height="32" fill="none" stroke="#1C1A24" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" aria-label="모금"><g transform="translate(8 0)"><rect x="14" y="6" width="38" height="26" rx="9"/><path d="M33 42v9M12 63h42"/><path d="M92 8h36v16M88 38h44"/><rect x="96" y="46" width="28" height="20" rx="7"/></g><path d="M52 92h56v16a24 24 0 0 1-24 24h-8a24 24 0 0 1-24-24z"/><ellipse cx="80" cy="95" rx="24" ry="4.5" fill="#FF8A5C" stroke="none"/></svg></div></sc-if>
+
+        <sc-if value="{{isSign}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;left:18px;right:18px;bottom:16px;color:#1C1A24"><div class="hd" style="font-size:24px;line-height:1.1">Latte glacé vanille</div><div style="font-size:12px;opacity:.7;margin-top:2px">11 déc. · à la maison</div></div>
+        </sc-if>
+        <div style="position:absolute;left:14px;right:14px;bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:flex-start">
+          <sc-for list="{{tagsOut}}" as="t" hint-placeholder-count="4"><span class="tg" style="border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;opacity:{{t.op}};transform:{{t.tf}};transition-delay:{{t.dl}}">{{t.t}}</span></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div class="scr" style="position:absolute;left:0;right:0;top:526px;bottom:0;overflow-y:auto;padding:0 16px 24px">
+      <div class="glass" style="display:flex;border-radius:24px;padding:3px;margin-bottom:10px">
+        <sc-for list="{{modes}}" as="o" hint-placeholder-count="3"><button onClick="{{o.fn}}" style="flex:1;min-height:48px;border:0;border-radius:16px;font:700 13.5px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for>
+      </div>
+      <div class="scr" style="display:flex;gap:8px;overflow-x:auto;margin:0 -16px 10px;padding:0 16px">
+        <sc-for list="{{tagOpts}}" as="t" hint-placeholder-count="5"><button onClick="{{t.fn}}" aria-pressed="{{t.on}}" style="flex:none;min-height:44px;padding:0 16px;border-radius:16px;border:.5px solid var(--ln);font:600 13px Inter,sans-serif;cursor:pointer;background:{{t.bg}};color:{{t.fg}}">{{t.t}}</button></sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="display:flex;background:var(--s2);border-radius:16px;padding:2px"><sc-for list="{{fmts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.fn}}" style="min-height:44px;padding:0 12px;border:0;border-radius:14px;font:600 13px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};box-shadow:{{o.sh}}">{{o.t}}</button></sc-for></div>
+        <div style="display:flex;gap:2px;flex:1;justify-content:flex-end"><sc-for list="{{bgs}}" as="b" hint-placeholder-count="4"><button onClick="{{b.fn}}" aria-label="{{b.n}}" style="width:38px;height:44px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center"><span style="width:28px;height:28px;border-radius:50%;background:{{b.g}};box-shadow:{{b.ring}};transition:box-shadow .25s"></span></button></sc-for>
+          <button onClick="{{togPhoto}}" aria-pressed="{{photo}}" aria-label="Ajouter une photo" style="width:44px;height:44px;border:0;border-radius:14px;background:{{phBg}};color:{{phFg}};cursor:pointer;display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 11a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z"/></svg></button>
+          </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span style="width:74px;font-size:12px;color:var(--sub)">Lemur-nim</span><div style="flex:1;display:flex;background:var(--s2);border-radius:14px;padding:2px"><sc-for list="{{lemOpts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.fn}}" style="flex:1;min-height:44px;border:0;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};padding:0">{{o.t}}</button></sc-for></div></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px"><span style="width:74px;font-size:12px;color:var(--sub)">Logo MOGEUM</span><div style="flex:1;display:flex;background:var(--s2);border-radius:14px;padding:2px"><sc-for list="{{logoOpts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.fn}}" style="flex:1;min-height:44px;border:0;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;background:{{o.bg}};color:{{o.fg}};padding:0">{{o.t}}</button></sc-for></div></div>
+      <button class="press" style="width:100%;min-height:58px;border:0;border-radius:20px;font:600 15px Inter,sans-serif;cursor:pointer;color:var(--inkt);background:var(--ink);box-shadow:inset 0 -3px 0 var(--ac),0 8px 18px var(--sd)">Partager</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":450,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(props){ super(props); this.state={lemPos:-1,logoPos:-1,dark:false,solid:false,rm:false,mode:'tags',fmt:'p',bg:0,lemur:false,photo:false,tags:{n:true,c:true,d:true,t:false,m:false}}; }
+  renderVals(){
+    const s=this.state, set=(o)=>this.setState(o);
+    const BG=[['Pêche','linear-gradient(160deg,#FFE0C7,#FFC7D6)'],['Ciel','linear-gradient(160deg,#BFE0FF,#D3F3E7)'],['Lilas','linear-gradient(160deg,#E3D4FF,#FFD0E0)'],['Nuit','linear-gradient(160deg,#4A3A8A,#C2487A)']];
+    const POS=(p,sz,tags,small)=>{ if(p<0) return 'display:none'; const off=(p>=2&&tags)?(small?58:66):(small?12:8); const v=p<2?'top:'+(small?12:8)+'px':'bottom:'+off+'px'; const h=(p%2===0)?'left:'+(small?12:8)+'px':'right:'+(small?12:8)+'px'; return v+';'+h; };
+    const SZ={p:[280,350],c:[280,280],s:[197,350]}[s.fmt];
+    const T=[['n','Latte glacé vanille'],['c','Ethiopia Guji'],['d','18 g → 36 g'],['t','28 s'],['m','31 °C']];
+    const tagsOut=T.map((t,i)=>{const on=s.mode==='tags'&&s.tags[t[0]];return {t:t[1],op:on?1:0,tf:on?'translateY(0) scale(1)':'translateY(14px) scale(.7)',dl:(i*60)+'ms'};}).filter((x,i)=>true);
+    const seg=(t,on,fn)=>({t,fn,bg:on?'var(--s)':'transparent',fg:on?'var(--tx)':'var(--sub)',sh:on?'0 2px 6px var(--sd)':'none'});
+    const opt=(t,on,fn)=>({t,fn,bg:on?'#1C1A24':'transparent',fg:on?'#F4F3F8':'#2E2A3A'});
+    return {
+      groups:[{name:'Thème',opts:[opt('Clair',!s.dark,()=>set({dark:false})),opt('Sombre',s.dark,()=>set({dark:true}))]},{name:'Fond',opts:[opt('Illustration',!s.photo,()=>set({photo:false})),opt('Ma photo',s.photo,()=>set({photo:true}))]},{name:'Verre',opts:[opt('Verre',!s.solid,()=>set({solid:false})),opt('Réduit',s.solid,()=>set({solid:true}))]},{name:'Mouvement',opts:[opt('Normal',!s.rm,()=>set({rm:false})),opt('Réduit',s.rm,()=>set({rm:true}))]}],
+      rootCls:'t-'+(s.dark?'dark':'light')+(s.rm?' rm':'')+(s.solid?' solid':''),
+      pw:SZ[0],ph:SZ[1],bg:BG[s.bg][1],
+      isSign:s.mode==='sign',lemur:s.lemur,
+      tagsOut:tagsOut.map(x=>({t:x.t,op:x.op,tf:x.tf,dl:x.dl})),
+      modes:[seg('Photo seule',s.mode==='photo',()=>set({mode:'photo'})),seg('Signature',s.mode==='sign',()=>set({mode:'sign'})),seg('Tags verre',s.mode==='tags',()=>set({mode:'tags'}))],
+      tagOpts:T.map(t=>{const on=!!s.tags[t[0]];return {t:t[1],on,bg:on?'var(--ink)':'var(--s)',fg:on?'var(--inkt)':'var(--tx)',fn:()=>set({mode:'tags',tags:Object.assign({},s.tags,{[t[0]]:!on})})};}),
+      fmts:[['p','Portrait'],['c','Carré'],['s','Story']].map(q=>seg(q[1],s.fmt===q[0],()=>set({fmt:q[0]}))),
+      bgs:BG.map((b,i)=>({n:b[0],g:b[1],fn:()=>set({bg:i}),ring:i===s.bg?'0 0 0 3px var(--bg),0 0 0 5px var(--tx)':'none'})),
+      photo:s.photo,illus:!s.photo,togPhoto:()=>set({photo:!s.photo}),phBg:s.photo?'var(--ink)':'var(--s2)',phFg:s.photo?'var(--inkt)':'var(--tx)',
+      lemur:s.lemPos>=0,logoOn:s.logoPos>=0,lemStyle:'position:absolute;'+POS(s.lemPos,88,s.mode==='tags'),logoStyle:'position:absolute;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.7);'+POS(s.logoPos,0,s.mode==='tags',true),
+      lemOpts:['Non','↖','↗','↙','↘'].map((t,i)=>({t,fn:()=>set({lemPos:i-1}),bg:s.lemPos===i-1?'var(--ink)':'var(--s2)',fg:s.lemPos===i-1?'var(--inkt)':'var(--tx)'})),
+      logoOpts:['Non','↖','↗','↙','↘'].map((t,i)=>({t,fn:()=>set({logoPos:i-1}),bg:s.logoPos===i-1?'var(--ink)':'var(--s2)',fg:s.logoPos===i-1?'var(--inkt)':'var(--tx)'})),
+      togLemur:()=>set({lemPos:s.lemPos>=0?-1:1}),lemBg:s.lemur?'var(--ac)':'var(--s2)'
+    };
+  }
+}
+</script>
+</body>
+</html>

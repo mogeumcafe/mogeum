@@ -1,0 +1,73 @@
+import { useState } from 'preact/hooks';
+import { db, useLive } from '../../state';
+import { DrinkTile } from '../../components/DrinkIcon';
+import type { Cat, Entry } from '../../domain/types';
+import { deleteEntry } from '../../db/ops';
+
+const CAT_COLOR: Record<Cat, string> = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' };
+const dayLabel = (t: number) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const hour = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
+
+export function Journal({ initialDay }: { initialDay?: number }) {
+  const [where, setWhere] = useState<'all' | 'home' | 'out'>('all');
+  const [cat, setCat] = useState<Cat | null>(null);
+  const [open, setOpen] = useState<number | null>(null);
+  const [limit, setLimit] = useState(40);
+  const all = useLive(() => db.entries.orderBy('at').reverse().toArray()) ?? [];
+  const list = all.filter((e) => (where === 'all' || e.where === where) && (!cat || e.cat === cat) && (!initialDay || (e.at >= initialDay && e.at < initialDay + 86_400_000)));
+  const shown = list.slice(0, limit);
+  const groups: { h: string; items: Entry[] }[] = [];
+  for (const e of shown) {
+    const h = dayLabel(e.at);
+    const g = groups[groups.length - 1];
+    if (g && g.h === h) g.items.push(e); else groups.push({ h, items: [e] });
+  }
+  const chip = (label: string, on: boolean, fn: () => void) => <button class="chip" aria-pressed={on} onClick={fn}>{label}</button>;
+
+  return (
+    <div class="screen scr journal">
+      <div class="page-head"><div><div class="muted small">{all.length} boissons dans le carnet</div><h1>Carnet</h1></div></div>
+      <div class="hscroll scr chips">
+        {chip('Tout', where === 'all' && !cat, () => { setWhere('all'); setCat(null); })}
+        {chip('Maison', where === 'home', () => setWhere(where === 'home' ? 'all' : 'home'))}
+        {chip('Extérieur', where === 'out', () => setWhere(where === 'out' ? 'all' : 'out'))}
+        {chip('Latte', cat === 'latte', () => setCat(cat === 'latte' ? null : 'latte'))}
+        {chip('Espresso', cat === 'espresso', () => setCat(cat === 'espresso' ? null : 'espresso'))}
+        {chip('Filtre', cat === 'filtre', () => setCat(cat === 'filtre' ? null : 'filtre'))}
+      </div>
+      {groups.map((g) => (
+        <section class="day-group">
+          <div class="day-h">{g.h}</div>
+          <div class="card list">
+            {g.items.map((e) => {
+              const isOpen = open === e.id;
+              return (
+                <div class="entry">
+                  <button class="entry-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : e.id!)}>
+                    <DrinkTile iced={!!e.iced} color={CAT_COLOR[e.cat]} />
+                    <span class="grow"><span class="hd entry-name">{e.drink}</span><span class="muted small">{e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span>
+                    <span class="muted small">{hour(e.at)}</span>
+                  </button>
+                  {isOpen && (
+                    <div class="entry-detail">
+                      <div class="vals">
+                        {e.doseG != null && <div><span class="muted tiny">Dose</span><b class="hd">{e.doseG} g</b></div>}
+                        {e.yieldG != null && <div><span class="muted tiny">Tasse</span><b class="hd">{e.yieldG} g</b></div>}
+                        {e.timeS != null && <div><span class="muted tiny">Temps</span><b class="hd">{e.timeS} s</b></div>}
+                        {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}
+                      </div>
+                      {e.rating != null && <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} aria-label={`${e.rating} sur 5`}>{'★'.repeat(e.rating)}{'☆'.repeat(5 - e.rating)}</div>}
+                      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+      {list.length === 0 && <div class="empty-note">Aucune boisson ici… sauf Lemur-nim, qui se cache.</div>}
+      {list.length > limit && <button class="btn btn-secondary" style="margin:8px auto;display:flex" onClick={() => setLimit(limit + 40)}>Voir plus</button>}
+    </div>
+  );
+}
