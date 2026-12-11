@@ -17,6 +17,14 @@ export const settingsOpen = signal(false);
 export const toast = signal<string | null>(null);
 /** Vrai pendant la création des données de démonstration (premier lancement). */
 export const seeding = signal(false);
+export const weather = signal<import('./domain/context').Weather | undefined>(undefined);
+
+/** Charge la météo à la demande (chunk séparé) si l'utilisateur l'a activée. */
+export async function refreshWeather(ask = false) {
+  if (!settings.value.weather) { weather.value = undefined; return; }
+  const m = await import('./services/weather');
+  weather.value = m.readCache() ?? (ask ? await m.locateAndFetch() : undefined);
+}
 
 setInterval(() => { now.value = Date.now(); }, 60_000);
 

@@ -22,5 +22,5 @@ export class MogeumDB extends Dexie {
 
 export const defaultSettings: Settings = {
   key: 'main', theme: 'auto', solid: false, reduceMotion: false, level: 'guide', presence: 'sobre', defaultMilk: 'Entier',
-  ramadanOffset: 0, eidOffset: 0, birthdays: [{ d: 21, m: 2 }, { d: 28, m: 2 }, { d: 6, m: 8 }], firstRun: true
+  ramadanOffset: 0, eidOffset: 0, birthdays: [{ d: 21, m: 2 }, { d: 28, m: 2 }, { d: 6, m: 8 }], weather: false, firstRun: true
 };

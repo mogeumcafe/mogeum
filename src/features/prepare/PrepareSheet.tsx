@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { db, now, prepareOpen, settings, updateSettings, useLive } from '../../state';
+import { db, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
 import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
@@ -13,7 +13,7 @@ export function PrepareSheet() {
   const req = prepareOpen.value;
   const open = req !== null;
   const date = new Date(now.value);
-  const { ctx } = useMemo(() => resolveContext(date, settings.value), [Math.floor(now.value / 60000), settings.value.forcedContext]);
+  const { ctx } = useMemo(() => resolveContext(date, settings.value, weather.value), [Math.floor(now.value / 60000), settings.value.forcedContext, weather.value]);
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
   const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];

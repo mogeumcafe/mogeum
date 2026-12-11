@@ -8,9 +8,9 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
 import { App } from './app';
-import { applyPrefs, bootstrap } from './state';
+import { applyPrefs, bootstrap, refreshWeather } from './state';
 
 applyPrefs();
 // On affiche l'app tout de suite : un écran d'attente couvre la création des données de démonstration.
 render(<App />, document.getElementById('app')!);
-bootstrap();
+bootstrap().then(() => refreshWeather());

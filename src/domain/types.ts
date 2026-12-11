@@ -73,6 +73,7 @@ export interface Settings {
   ramadanOffset: number;
   eidOffset: number;
   birthdays: { d: number; m: number }[]; // m = 0..11
+  weather: boolean; // météo réelle (position arrondie, demandée une fois)
   firstRun: boolean;
 }
 

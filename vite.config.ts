@@ -11,7 +11,7 @@ export default defineConfig({
     preact(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon-white.svg', 'icon-black.svg'],
+      includeAssets: ['icon-white.svg', 'icon-black.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'MOGEUM',
         short_name: 'MOGEUM',
@@ -23,6 +23,8 @@ export default defineConfig({
         background_color: '#F4F3F8',
         theme_color: '#F4F3F8',
         icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-white.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           { src: 'icon-black.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
         ]

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { db, now, prepareOpen, settings, settingsOpen, useLive } from '../../state';
+import { db, now, prepareOpen, settings, settingsOpen, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
 import { buckets, startOfWeek, summarize, DAY_MS } from '../../domain/stats';
 import { taskStatus } from '../../domain/maintenance';
@@ -23,7 +23,7 @@ function useCountUp(target: number, key: unknown) {
 
 export function Today() {
   const date = new Date(now.value);
-  const { ctx, tag, greet } = useMemo(() => resolveContext(date, settings.value), [Math.floor(now.value / 60000), settings.value.forcedContext, settings.value.birthdays]);
+  const { ctx, tag, greet } = useMemo(() => resolveContext(date, settings.value, weather.value), [Math.floor(now.value / 60000), settings.value.forcedContext, settings.value.birthdays, weather.value]);
   const entries = useLive(() => db.entries.where('at').aboveOrEqual(startOfWeek(now.value)).toArray(), [Math.floor(startOfWeek(now.value) / DAY_MS)]) ?? [];
   const total = useLive(() => db.entries.count()) ?? 0;
   const beans = useLive(() => db.beans.toArray()) ?? [];
