@@ -50,7 +50,10 @@ export async function updateSettings(patch: Partial<Settings>) {
 }
 
 export async function loadDemo() { await seedDemo(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
-export async function loadEmpty() { await resetEmpty(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
+export async function loadEmpty() {
+  await resetEmpty(db);
+  try { for (const k of ['mogeum-share-id', 'mogeum-tea-id', 'mogeum-weather']) localStorage.removeItem(k); } catch { /* ignoré */ }
+  settings.value = (await db.settings.get('main')) ?? defaultSettings; }
 
 /** Paramètres d'URL utiles à la démo et aux tests : ?demo=1 ?empty=1 ?ctx=halloween ?theme=dark */
 export async function bootstrap() {

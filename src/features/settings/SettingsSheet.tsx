@@ -52,8 +52,8 @@ export function SettingsSheet() {
       </div>
       {msg && <p class="muted small" role="status" style="margin:8px 4px 0">{msg}</p>}
       <div class="set-actions">
-        <button class="btn btn-secondary grow" onClick={loadDemo}>Données de démo</button>
-        <button class="btn btn-secondary grow" onClick={loadEmpty}>Carnet vide</button>
+        <button class="btn btn-secondary grow" onClick={() => { if (confirm('Remplacer le carnet par des données de démonstration ?')) void loadDemo(); }}>Données de démo</button>
+        <button class="btn btn-secondary grow" onClick={() => { if (confirm('Tout effacer : carnet, stocks, matériel, fêtes perso et photos ? Pense à exporter avant.')) void loadEmpty(); }}>Carnet vide</button>
       </div>
       <button class="btn btn-primary" style="width:100%;margin-top:10px" onClick={close}>Terminé</button>
     </Sheet>

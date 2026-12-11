@@ -55,7 +55,7 @@ export function Today() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
           </button>
         </div>
-        <Lemur class="peek bobby hero-lemur" size={214} costume={ctx.costume} />
+        <Lemur class="bobby hero-lemur" size={214} costume={ctx.costume} />
         <div class="hero-bubble rise" style="animation-delay:.9s"><span class="glass">{empty ? 'Je suis Lemur-nim. Prépare ton premier latte !' : ctx.bubble}</span></div>
       </section>
 

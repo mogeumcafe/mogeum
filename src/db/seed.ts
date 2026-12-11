@@ -7,8 +7,9 @@ function rng(seed: number) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5
 
 /** Données de démonstration réalistes : ~6 mois de carnet, 3 cafés, 4 sirops, entretien. */
 export async function seedDemo(db: MogeumDB, now = Date.now(), days = 180) {
-  await db.transaction('rw', db.entries, db.beans, db.syrups, db.tasks, db.settings, async () => {
+  await db.transaction('rw', [db.entries, db.beans, db.syrups, db.tasks, db.settings, db.kv], async () => {
     await Promise.all([db.entries.clear(), db.beans.clear(), db.syrups.clear(), db.tasks.clear()]);
+    await db.kv.delete('identities'); // les identités pointent vers des ids de sachets qui n'existent plus
     const beanIds = await db.beans.bulkAdd([
       { family: 'cafe', name: 'Ethiopia Guji', origin: 'Éthiopie · Guji', roaster: 'Torréfacteur Mangwon', price: 14.9, weightG: 250, remainingG: 142, doseG: 18, roastedOn: '2026-11-24', openedOn: '2026-11-27', color: '#FF8A5C' },
       { family: 'cafe', name: 'Colombia Huila', origin: 'Colombie · Huila', roaster: 'Maison du grain', price: 13.5, weightG: 250, remainingG: 96, doseG: 18, roastedOn: '2026-11-30', openedOn: '2026-12-01', color: '#1FBF9B' },
@@ -67,9 +68,10 @@ export async function seedDemo(db: MogeumDB, now = Date.now(), days = 180) {
   });
 }
 
+/** Carnet vide. Efface aussi la table kv (matériel, identités, fêtes perso) : un reset est un vrai reset. */
 export async function resetEmpty(db: MogeumDB) {
-  await db.transaction('rw', db.entries, db.beans, db.syrups, db.tasks, db.settings, async () => {
-    await Promise.all([db.entries.clear(), db.beans.clear(), db.syrups.clear(), db.tasks.clear()]);
+  await db.transaction('rw', [db.entries, db.beans, db.syrups, db.tasks, db.settings, db.kv], async () => {
+    await Promise.all([db.entries.clear(), db.beans.clear(), db.syrups.clear(), db.tasks.clear(), db.kv.clear()]);
     await db.settings.put({ ...defaultSettings, firstRun: false });
   });
 }

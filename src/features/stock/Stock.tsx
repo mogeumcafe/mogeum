@@ -70,7 +70,7 @@ function Card({ item, onOpen }: { item: Item; onOpen: (el: HTMLElement) => void 
   return (
     <button class="card stock-card" onClick={(e) => onOpen(e.currentTarget as HTMLElement)}>
       <span class="stock-photo" style={`background:${photo ? `center/cover url(${photo})` : heroBg(item.color)}`}>{!photo && <Illustration kind={item.kind} color={item.color} />}</span>
-      <span class="stock-body"><b>{item.name}</b><span class="hd stock-amt" style={`color:${item.color}`}>{amount} {sy ? 'ml' : 'g'}</span><span class="muted small">{amount === total ? 'fermé' : `≈ ${Math.floor(amount / dose)} ${item.kind === 'the' ? 'infusions' : item.kind === 'sirop' ? 'boissons' : 'doses'}`}</span></span>
+      <span class="stock-body"><b>{item.name}</b><span class="hd stock-amt" style={`color:${item.color}`}>{amount} {sy ? 'ml' : 'g'}</span><span class="muted small">{amount === total ? 'fermé' : !(dose > 0) ? '' : `≈ ${Math.floor(amount / dose)} ${item.kind === 'the' ? 'infusions' : item.kind === 'sirop' ? 'boissons' : 'doses'}`}</span></span>
     </button>
   );
 }
