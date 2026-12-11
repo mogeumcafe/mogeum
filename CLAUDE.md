@@ -228,7 +228,7 @@ Quatre onglets.
 
 Carte chargée à la demande (squelette de chargement), épingles colorées, fiche du lieu (visites, prix moyen,
 ton choix habituel), filtres favoris/torréfacteurs. **État** : la liste et les fiches sont livrées ; la carte
-(fond de carte en ligne) reste à faire, car elle envoie la zone affichée à un serveur de tuiles.
+(fond de carte en ligne) reste à décider, car elle enverrait la zone affichée à un serveur de tuiles. En attendant, chaque fiche propose « Ouvrir dans Plans » (lien, rien n'est envoyé tant qu'on ne le touche pas).
 
 ### 4.8 Studio de partage
 

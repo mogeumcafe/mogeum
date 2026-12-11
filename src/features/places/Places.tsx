@@ -35,6 +35,7 @@ export function Places() {
                   <div><span class="muted tiny">Prix moyen</span><b class="hd">{p.avgPrice != null ? euro(p.avgPrice) : '—'}</b></div>
                   <div><span class="muted tiny">Ton choix</span><b class="hd">{p.usual}</b></div>
                 </div>
+                <a class="btn btn-secondary small-btn" href={`https://maps.apple.com/?q=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer">Ouvrir dans Plans</a>
                 {p.avgPrice == null && <p class="muted small">Ajoute un prix lors de ta prochaine visite pour voir la moyenne.</p>}
               </div>
             )}
