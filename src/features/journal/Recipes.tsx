@@ -1,0 +1,42 @@
+import { useState } from 'preact/hooks';
+import { useKv } from '../../db/kv';
+import { defaultGear, GEAR_CATS, type GearState } from '../../data/gear';
+import { RECIPES, recipeStatus } from '../../data/recipes';
+import { Switch } from '../../components/Controls';
+
+const toolName = (() => { const m = new Map<string, string>(); for (const c of GEAR_CATS) for (const i of c.items) m.set(i.id, i.name); return (id: string) => m.get(id) ?? id; })();
+
+export function Recipes() {
+  const [g] = useKv<GearState>('gear', defaultGear());
+  const [only, setOnly] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [fam, setFam] = useState<'cafe' | 'the'>('cafe');
+  const rows = RECIPES.filter((r) => r.family === fam).map((r) => ({ r, s: recipeStatus(r, g.own) })).filter((x) => !only || x.s.can);
+  return (
+    <>
+      <div class="hscroll scr chips">
+        <button class="chip" aria-pressed={fam === 'cafe'} onClick={() => setFam('cafe')}>Café</button>
+        <button class="chip" aria-pressed={fam === 'the'} onClick={() => setFam('the')}>Chai et thé</button>
+      </div>
+      <div class="syrup-row"><span class="grow"><b>Seulement ce que je peux faire</b><span class="muted small">Selon ton matériel</span></span><Switch checked={only} onChange={setOnly} label="Seulement ce que je peux faire" /></div>
+      <div class="card list">
+        {rows.map(({ r, s }) => (
+          <div class="entry">
+            <button class="entry-row" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
+              <span class="recipe-dot" style={`background:var(${r.color})`} />
+              <span class="grow"><span class="hd entry-name">{r.name}</span><span class="muted small">{r.summary}</span></span>
+              <span class={`recipe-flag ${s.can ? 'ok' : ''}`}>{s.can ? 'Possible' : 'Manque ' + toolName(s.missing[0])}</span>
+            </button>
+            {open === r.id && (
+              <div class="entry-detail">
+                <ol class="recipe-steps">{r.steps.map((t) => <li>{t}</li>)}</ol>
+                <div class="muted small">À côté : <b style="color:var(--tx)">{r.pastry}</b></div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      {rows.length === 0 && <div class="empty-note">Rien de faisable avec ce matériel. Coche des outils dans Matériel.</div>}
+    </>
+  );
+}

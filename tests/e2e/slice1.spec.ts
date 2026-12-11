@@ -160,3 +160,16 @@ test('Thé : protocole gongfu, infusions puis enregistrement', async ({ page }) 
   await page.getByRole('button', { name: 'Enregistrer au carnet' }).click();
   await expect(page.getByText('Le stock de Tieguanyin est à jour')).toBeVisible();
 });
+
+test('Recettes : filtre selon le matériel', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#journal');
+  await expect(page.getByRole('heading', { name: 'Carnet' })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Recettes' }).click();
+  await expect(page.locator('.entry-name', { hasText: 'Chemex' })).toBeVisible();
+  await page.getByRole('switch', { name: /Seulement ce que je peux faire/ }).click();
+  await expect(page.locator('.entry-name', { hasText: 'Chemex' })).toHaveCount(0);
+  await expect(page.locator('.entry-name', { hasText: 'Espresso' })).toBeVisible();
+  await page.locator('.entry-name', { hasText: 'V60' }).click();
+  await expect(page.getByText('Rince le filtre.')).toBeVisible();
+  await page.screenshot({ path: 'test-results/recipes.png' });
+});

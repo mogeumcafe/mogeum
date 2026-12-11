@@ -228,3 +228,9 @@ html.rm .focus { animation: none; }
 .tea-facts b { font-size: 22px; font-weight: 400; }
 .tea-timer { text-align: center; margin-top: 12px; }
 .tea-clock { font-size: 72px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--lil-t); }
+
+/* Recettes */
+.recipe-dot { width: 38px; height: 38px; border-radius: 14px; flex: none; }
+.recipe-flag { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; max-width: 110px; line-height: 1.2; }
+.recipe-flag.ok { color: var(--fil-t); }
+.recipe-steps { margin: 4px 0 10px; padding-left: 20px; line-height: 1.5; }
