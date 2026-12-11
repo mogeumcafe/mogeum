@@ -39,6 +39,10 @@ export interface Bean {
   roastedOn?: string;
   openedOn?: string;
   color: string;
+  // thé
+  type?: string; tempC?: number; timeS?: number; infusions?: number;
+  altitude?: string; variety?: string; harvest?: string;
+  photo?: Blob;
 }
 
 export interface Syrup {
@@ -50,6 +54,7 @@ export interface Syrup {
   remainingMl: number;
   doseMl: number;
   color: string;
+  photo?: Blob;
 }
 
 export interface MaintTask {

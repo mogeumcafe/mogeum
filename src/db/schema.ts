@@ -7,6 +7,7 @@ export class MogeumDB extends Dexie {
   syrups!: Table<Syrup, number>;
   tasks!: Table<MaintTask, number>;
   settings!: Table<Settings, string>;
+  kv!: Table<{ key: string; value: unknown }, string>;
 
   constructor(name = 'mogeum') {
     super(name);
@@ -17,6 +18,7 @@ export class MogeumDB extends Dexie {
       tasks: '++id, &key',
       settings: '&key'
     });
+    this.version(2).stores({ entries: '++id, at, cat, where', beans: '++id, family', syrups: '++id', tasks: '++id, &key', settings: '&key', kv: '&key' });
   }
 }
 
