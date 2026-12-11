@@ -6,5 +6,3 @@ test-results
 playwright-report
 .env
 
-# Données personnelles (jamais publiées : le dépôt est public)
-perso/

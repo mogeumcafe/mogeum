@@ -1,0 +1,144 @@
+{
+  "app": "mogeum",
+  "version": 1,
+  "exportedAt": "2026-12-11T15:41:35.891Z",
+  "media": false,
+  "entries": [],
+  "beans": [],
+  "syrups": [],
+  "tasks": [
+    {
+      "key": "rin",
+      "title": "Rinçage de la tête de groupe",
+      "where": "Bambino Plus · après chaque jour d’usage",
+      "everyDays": 1,
+      "lastDoneAt": 1797003695891
+    },
+    {
+      "key": "pf",
+      "title": "Porte-filtre et paniers",
+      "where": "Bambino Plus · chaque semaine",
+      "everyDays": 7,
+      "lastDoneAt": 1797003695891
+    },
+    {
+      "key": "det",
+      "title": "Détartrage",
+      "where": "Bambino Plus · tous les 2 à 3 mois",
+      "everyDays": 75,
+      "lastDoneAt": 1797003695891
+    },
+    {
+      "key": "eau",
+      "title": "Filtre à eau",
+      "where": "À remplacer tous les 3 mois",
+      "everyDays": 90,
+      "lastDoneAt": 1797003695891
+    },
+    {
+      "key": "meu",
+      "title": "Nettoyage des meules",
+      "where": "Timemore C5s ESP Pro · chaque mois",
+      "everyDays": 30,
+      "lastDoneAt": 1797003695891
+    }
+  ],
+  "settings": [
+    {
+      "key": "main",
+      "theme": "auto",
+      "solid": false,
+      "reduceMotion": false,
+      "level": "guide",
+      "presence": "sobre",
+      "defaultMilk": "Entier",
+      "ramadanOffset": 0,
+      "eidOffset": 0,
+      "birthdays": [
+        {
+          "d": 21,
+          "m": 2
+        },
+        {
+          "d": 28,
+          "m": 2
+        },
+        {
+          "d": 6,
+          "m": 8
+        }
+      ],
+      "weather": false,
+      "firstRun": false
+    }
+  ],
+  "kv": [
+    {
+      "key": "gear",
+      "value": {
+        "own": {
+          "bambino": true,
+          "pdn": true,
+          "pdp": true,
+          "psn": true,
+          "psp": true,
+          "moka": true,
+          "v60k": true,
+          "tamper": true,
+          "balance": true,
+          "pichet": true,
+          "brosse": true,
+          "filtres": true
+        },
+        "grinder": 0,
+        "basket": "dn",
+        "baskets": {
+          "dn": [
+            18,
+            36
+          ],
+          "dp": [
+            16,
+            32
+          ],
+          "sn": [
+            9,
+            18
+          ],
+          "sp": [
+            8,
+            16
+          ]
+        },
+        "autoTemp": 1,
+        "autoTex": 1,
+        "grind": {
+          "esp": 9,
+          "moka": 14,
+          "v60": 22,
+          "piston": 28,
+          "aero": 16,
+          "chemex": 26,
+          "cold": 30
+        },
+        "temps": {
+          "filtre": 93,
+          "vert": 80,
+          "blanc": 85,
+          "oolong": 90,
+          "noir": 95,
+          "pu": 98,
+          "matcha": 78
+        },
+        "doses": {
+          "v60": 15,
+          "moka": 15,
+          "piston": 30,
+          "aero": 15,
+          "chemex": 30,
+          "cold": 60
+        }
+      }
+    }
+  ]
+}
