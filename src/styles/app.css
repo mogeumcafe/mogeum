@@ -221,3 +221,10 @@ html.rm .focus { animation: none; }
 .focus-actions { flex-wrap: wrap; }
 .focus-actions .grow { flex: 1 1 100%; order: -1; }
 .focus-actions .btn-secondary { flex: 1 1 0; }
+
+/* Thé */
+.tea-facts { display: flex; gap: 10px; margin: 10px 0; }
+.tea-facts > div { flex: 1; background: var(--s2); border-radius: 18px; padding: 8px; text-align: center; display: flex; flex-direction: column; }
+.tea-facts b { font-size: 22px; font-weight: 400; }
+.tea-timer { text-align: center; margin-top: 12px; }
+.tea-clock { font-size: 72px; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--lil-t); }

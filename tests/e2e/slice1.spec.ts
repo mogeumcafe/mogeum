@@ -146,3 +146,17 @@ test('Extraction : chrono en mode focus puis enregistrement du temps', async ({ 
   await focus.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(focus).toBeHidden({ timeout: 8000 });
 });
+
+test('Thé : protocole gongfu, infusions puis enregistrement', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#tea');
+  await expect(page.getByRole('heading', { name: 'Tieguanyin' })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: /Expert/ }).click();
+  await expect(page.getByText('Infusion 1 sur 6')).toBeVisible();
+  await page.getByRole('button', { name: 'Lancer' }).click();
+  await page.getByRole('button', { name: 'Passer' }).click();
+  await expect(page.getByText('Infusion 2 sur 6')).toBeVisible();
+  await page.screenshot({ path: 'test-results/tea.png' });
+  for (let i = 0; i < 5; i++) { await page.getByRole('button', { name: 'Lancer' }).click(); await page.getByRole('button', { name: 'Passer' }).click(); }
+  await page.getByRole('button', { name: 'Enregistrer au carnet' }).click();
+  await expect(page.getByText('Le stock de Tieguanyin est à jour')).toBeVisible();
+});
