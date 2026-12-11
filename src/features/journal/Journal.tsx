@@ -62,7 +62,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                         {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}
                       </div>
                       {e.rating != null && <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} aria-label={`${e.rating} sur 5`}>{'★'.repeat(e.rating)}{'☆'.repeat(5 - e.rating)}</div>}
-                      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
+                      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
                     </div>
                   )}
                 </div>

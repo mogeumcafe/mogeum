@@ -189,3 +189,26 @@ test('Mes fêtes : catalogue, nouvelle fête, désactivation, persistance', asyn
   await expect(page.locator('.linkbtn', { hasText: 'Pot de départ' })).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole('switch', { name: 'Noël' })).not.toBeChecked();
 });
+
+test('Studio : carte de partage depuis une entrée, Lemur-nim et logo en option', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#journal');
+  await expect(page.locator('.entry-row').first()).toBeVisible({ timeout: 40_000 });
+  await page.locator('.entry-row').first().click();
+  await page.getByRole('button', { name: 'Partager' }).click();
+  await expect(page.getByRole('heading', { name: 'Studio' })).toBeVisible({ timeout: 15_000 });
+  const canvas = page.getByLabel('Aperçu de la carte');
+  await expect(canvas).toBeVisible();
+  await page.getByRole('button', { name: 'Tags verre' }).click();
+  await page.getByRole('switch', { name: 'Lemur-nim' }).click();
+  await page.getByRole('switch', { name: 'Logo MOGEUM' }).click();
+  await page.waitForTimeout(800);
+  const dims = await canvas.evaluate((c: HTMLCanvasElement) => [c.width, c.height]);
+  expect(dims).toEqual([1080, 1350]);
+  await page.getByRole('button', { name: 'Story' }).click();
+  await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.height)).toBe(1920);
+  await page.getByRole('button', { name: 'Portrait' }).click();
+  await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.height)).toBe(1350);
+  await page.waitForTimeout(500);
+  const url = await canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL('image/png'));
+  (await import('node:fs')).writeFileSync('test-results/studio-card.png', Buffer.from(url.split(',')[1], 'base64'));
+});

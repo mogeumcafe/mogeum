@@ -244,3 +244,11 @@ html.rm .focus { animation: none; }
 .fete-preview { border-radius: 22px; display: flex; justify-content: center; padding: 8px; margin-bottom: 8px; }
 .linkbtn { background: none; border: 0; text-align: left; color: var(--tx); display: flex; flex-direction: column; font: inherit; padding: 0; }
 .hscroll .chip { white-space: nowrap; flex: none; }
+
+/* Studio */
+.studio-preview { display: flex; justify-content: center; margin: 8px 0 12px; }
+.studio-preview canvas { max-width: 78%; max-height: 52vh; border-radius: 22px; box-shadow: 0 14px 34px var(--sd); }
+.studio select { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 6px 8px; }
+.skeleton { color: var(--sub); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .5; } }
+html.rm .skeleton { animation: none; }

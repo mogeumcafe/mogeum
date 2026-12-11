@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentType } from 'preact';
 import { LogoBar } from './components/Logo';
 import { TabBar, type Tab } from './components/TabBar';
 import { Today } from './features/today/Today';
@@ -14,10 +15,17 @@ import { Stock } from './features/stock/Stock';
 import { Extraction } from './features/extract/Extraction';
 import { seeding } from './state';
 
-type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes';
-const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes'];
+type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio';
+const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio'];
 const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h) ? h : 'today'; };
-const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' ? 'today' : r);
+const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' ? 'today' : r);
+
+/** Charge un écran à la demande (studio, carte…) : il reste hors du cœur hors ligne initial. */
+function Lazy({ load }: { load: () => Promise<{ default: ComponentType }> }) {
+  const [C, setC] = useState<ComponentType | null>(null);
+  useEffect(() => { load().then((m) => setC(() => m.default)); }, []);
+  return C ? <C /> : <div class="screen scr"><div class="card pad skeleton" aria-busy="true">Chargement…</div></div>;
+}
 
 function Places() {
   return (
@@ -47,6 +55,7 @@ export function App() {
         {tab === 'stock' && <Stock />}
         {tab === 'tea' && <Tea />}
         {tab === 'fetes' && <Fetes />}
+        {tab === 'studio' && <Lazy load={() => import('./features/studio/Studio')} />}
       </main>
       <TabBar tab={barTab(tab)} />
       <PrepareSheet />
