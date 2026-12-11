@@ -38,6 +38,7 @@ export function SettingsSheet() {
           {ALL_CONTEXT_KEYS.map((k) => <option value={k}>{CONTEXTS[k].label}</option>)}
         </select>
       </div>
+      <a class="set-row" href="#gear" onClick={close}><span class="grow"><b>Matériel, réglages, lait et entretien</b><span class="muted small">Outils, mouture, températures, rappels</span></span><span class="muted">›</span></a>
       <div class="set-row"><span class="grow"><b>Sauvegarde</b><span class="muted small">Carnet, stocks, réglages et photos en un fichier JSON</span></span></div>
       <div class="set-actions" style="margin-top:0">
         <button class="btn btn-secondary grow" onClick={() => downloadBackup(db).then(() => setMsg('Sauvegarde exportée.'))}>Exporter</button>

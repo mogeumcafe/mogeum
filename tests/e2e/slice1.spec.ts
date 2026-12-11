@@ -92,3 +92,27 @@ test('sauvegarde : exporter, vider, puis réimporter le carnet', async ({ page }
   await page.goto('/#journal');
   await expect.poll(countText, { timeout: 15_000 }).toBe(before);
 });
+
+test('matériel : cocher un outil, régler la mouture, marquer un entretien fait', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#gear');
+  await expect(page.getByRole('heading', { name: 'Mon matériel' })).toBeVisible({ timeout: 40_000 });
+  const chemex = page.getByRole('button', { name: /Chemex/ });
+  await expect(chemex).toHaveAttribute('aria-pressed', 'false');
+  await chemex.click();
+  await expect(chemex).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /Bambino Plus/ })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByRole('button', { name: 'Augmenter Espresso' }).click();
+  await expect(page.locator('.step-row', { hasText: 'Espresso' }).locator('.step-val')).toHaveText('10');
+
+  await page.getByRole('button', { name: 'Entretien' }).click();
+  const row = page.locator('.watch-row', { hasText: 'Nettoyage des meules' });
+  await expect(row).toContainText(/En retard/);
+  await row.getByRole('button', { name: 'Fait' }).click();
+  await expect(row).toContainText(/Fait aujourd’hui/);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await expect(page.locator('.step-row', { hasText: 'Espresso' }).locator('.step-val')).toHaveText('10');
+});

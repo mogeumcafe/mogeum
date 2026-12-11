@@ -25,3 +25,26 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     </>
   );
 }
+
+export function StepRow({ label, sub, value, onDec, onUp, wide }: { label: string; sub?: string; value: string; onDec: () => void; onUp: () => void; wide?: boolean }) {
+  return (
+    <div class="step-row">
+      <span class="grow"><b>{label}</b>{sub && <span class="muted small">{sub}</span>}</span>
+      <button class="sb" aria-label={`Diminuer ${label}`} onClick={onDec}>−</button>
+      <span class="hd step-val" style={wide ? 'width:70px' : ''}>{value}</span>
+      <button class="sb" aria-label={`Augmenter ${label}`} onClick={onUp}>+</button>
+    </div>
+  );
+}
+
+export function PageHead({ title, sub, back }: { title: string; sub?: string; back?: { href: string; label: string } }) {
+  return (
+    <div class="page-head sub-head">
+      <div>
+        {back && <a class="back-link" href={back.href}>‹ {back.label}</a>}
+        {sub && <div class="muted small">{sub}</div>}
+        <h1>{title}</h1>
+      </div>
+    </div>
+  );
+}

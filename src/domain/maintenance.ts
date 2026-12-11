@@ -7,7 +7,7 @@ export interface TaskStatus { task: MaintTask; mood: MaintMood; daysLeft: number
 export function taskStatus(t: MaintTask, now: number): TaskStatus {
   const due = t.lastDoneAt + t.everyDays * DAY_MS;
   const daysLeft = Math.ceil((due - now) / DAY_MS);
-  const doneToday = now - t.lastDoneAt < DAY_MS * 0.9 && t.lastDoneAt <= now;
+  const doneToday = now - t.lastDoneAt < DAY_MS * 0.9; // « Fait » juste après le dernier rafraîchissement de l’horloge : lastDoneAt peut être légèrement dans le futur
   if (doneToday) return { task: t, mood: 'happy', daysLeft, label: `Fait aujourd’hui · prochain dans ${Math.max(daysLeft, 0)} jour${daysLeft > 1 ? 's' : ''}` };
   if (daysLeft < 0) return { task: t, mood: 'angry', daysLeft, label: `En retard de ${-daysLeft} jour${daysLeft < -1 ? 's' : ''}` };
   const soon = Math.max(1, Math.min(3, Math.round(t.everyDays * 0.15)));

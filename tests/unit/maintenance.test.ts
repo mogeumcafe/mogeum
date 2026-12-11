@@ -14,3 +14,10 @@ describe('maintenance', () => {
     expect(worstMood([taskStatus(task(7, 9), now), taskStatus(task(75, 20), now)])).toBe('angry');
   });
 });
+
+describe('maintenance : horloge', () => {
+  it('« Fait » reste content même si l\u2019horloge affichée a quelques secondes de retard', () => {
+    const t = { key: 'k', title: 't', where: 'w', everyDays: 7, lastDoneAt: now + 30_000 };
+    expect(taskStatus(t, now).mood).toBe('happy');
+  });
+});

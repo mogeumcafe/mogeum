@@ -7,10 +7,13 @@ import { Trends } from './features/trends/Trends';
 import { PrepareSheet } from './features/prepare/PrepareSheet';
 import { SettingsSheet } from './features/settings/SettingsSheet';
 import { LemurFace } from './components/Lemur';
+import { Gear } from './features/gear/Gear';
 import { seeding } from './state';
 
-const TABS: Tab[] = ['today', 'journal', 'trends', 'places'];
-const readTab = (): Tab => { const h = location.hash.replace('#', '') as Tab; return TABS.includes(h) ? h : 'today'; };
+type Route = Tab | 'gear';
+const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear'];
+const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h) ? h : 'today'; };
+const barTab = (r: Route): Tab => (r === 'gear' ? 'today' : r);
 
 function Places() {
   return (
@@ -22,7 +25,7 @@ function Places() {
 }
 
 export function App() {
-  const [tab, setTab] = useState<Tab>(readTab());
+  const [tab, setTab] = useState<Route>(readTab());
   useEffect(() => {
     const on = () => { setTab(readTab()); document.querySelector('.screen')?.scrollTo({ top: 0 }); };
     window.addEventListener('hashchange', on); return () => window.removeEventListener('hashchange', on);
@@ -36,8 +39,9 @@ export function App() {
         {tab === 'journal' && <Journal />}
         {tab === 'trends' && <Trends />}
         {tab === 'places' && <Places />}
+        {tab === 'gear' && <Gear />}
       </main>
-      <TabBar tab={tab} />
+      <TabBar tab={barTab(tab)} />
       <PrepareSheet />
       <SettingsSheet />
     </div>
