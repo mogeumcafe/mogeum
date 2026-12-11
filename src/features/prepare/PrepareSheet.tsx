@@ -4,6 +4,7 @@ import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
 import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
 import { groupPlaces } from '../../domain/places';
+import { identities } from '../../domain/identity';
 import { saveEntry } from '../../db/ops';
 import { Segmented, Switch } from '../../components/Controls';
 import type { Pick } from '../../domain/contexts';
@@ -106,9 +107,13 @@ export function PrepareSheet() {
           </div>
         )}
 
+        {Object.values(identities.value).some((i) => i.kind === 'drink') && (<>
+          <div class="muted small label">Mes boissons</div>
+          <div class="hscroll scr chips">{Object.values(identities.value).filter((i) => i.kind === 'drink').map((i) => <button class="chip" aria-pressed={st.pick.name === i.name} onClick={() => set({ pick: { name: i.name, reason: 'Ma boisson', iced: false, color: ['lat', 'esp', 'fil', 'ice', 'lil'].includes(i.color) ? (i.color as Pick['color']) : 'lat', cat: i.cat } })}>{i.name}</button>)}</div>
+        </>)}
         <div class="muted small label">Avec une pâtisserie</div>
         <div class="hscroll scr chips">
-          {['Aucune', ...PASTRIES].map((p) => <button class="chip" aria-pressed={(st.pastry ?? 'Aucune') === p} onClick={() => set({ pastry: p === 'Aucune' ? null : p })}>{p}</button>)}
+          {['Aucune', ...PASTRIES, ...Object.values(identities.value).filter((i) => i.kind === 'pastry').map((i) => i.name)].map((p) => <button class="chip" aria-pressed={(st.pastry ?? 'Aucune') === p} onClick={() => set({ pastry: p === 'Aucune' ? null : p })}>{p}</button>)}
         </div>
 
         <div class="sheet-actions">

@@ -258,3 +258,13 @@ html.rm .skeleton { animation: none; }
 .out-row { display: flex; gap: 8px; margin-top: 8px; }
 .out-row input { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 10px 12px; min-width: 0; }
 .out-row input:first-child { flex: 1; } .out-row input:nth-child(2) { width: 84px; }
+
+/* Mes boissons */
+.custom input[type='text'], .custom .field input { width: 100%; font: inherit; font-weight: 600; color: var(--tx); background: transparent; border: 0; padding: 4px 0; }
+.color-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.swatch { width: 38px; height: 38px; border-radius: 14px; border: 3px solid transparent; }
+.swatch[aria-pressed='true'] { border-color: var(--tx); }
+.color-row input[type='color'] { width: 44px; height: 38px; border: 0; background: none; padding: 0; }
+.icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
+.icon-btn { font-size: 24px; background: var(--s2); border-radius: 14px; padding: 6px 0; border: 2px solid transparent; }
+.icon-btn[aria-pressed='true'] { border-color: var(--tx); }

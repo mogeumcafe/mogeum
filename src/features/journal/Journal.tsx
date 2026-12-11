@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { db, useLive } from '../../state';
-import { DrinkTile } from '../../components/DrinkIcon';
+import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
 import { deleteEntry } from '../../db/ops';
 import { Recipes } from './Recipes';
@@ -49,7 +49,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
               return (
                 <div class="entry">
                   <button class="entry-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : e.id!)}>
-                    <DrinkTile iced={!!e.iced} color={CAT_COLOR[e.cat]} />
+                    <IdentityTile name={e.drink} iced={!!e.iced} color={CAT_COLOR[e.cat]} />
                     <span class="grow"><span class="hd entry-name">{e.drink}</span><span class="muted small">{e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span>
                     <span class="muted small">{hour(e.at)}</span>
                   </button>

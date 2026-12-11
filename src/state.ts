@@ -1,4 +1,5 @@
 import { signal, effect } from '@preact/signals';
+import { startIdentities } from './domain/identity';
 import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'preact/hooks';
 import { MogeumDB, defaultSettings } from './db/schema';
@@ -51,6 +52,7 @@ export async function loadEmpty() { await resetEmpty(db); settings.value = (awai
 
 /** Paramètres d'URL utiles à la démo et aux tests : ?demo=1 ?empty=1 ?ctx=halloween ?theme=dark */
 export async function bootstrap() {
+  startIdentities(db);
   const q = new URLSearchParams(location.search);
   const firstRun = (await db.entries.count()) === 0 && !(await db.settings.get('main'));
   if (q.get('empty')) await resetEmpty(db);

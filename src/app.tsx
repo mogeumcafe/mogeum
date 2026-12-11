@@ -12,14 +12,15 @@ import { Gear } from './features/gear/Gear';
 import { Tea } from './features/tea/Tea';
 import { Fetes } from './features/holidays/Fetes';
 import { Places } from './features/places/Places';
+import { Custom } from './features/custom/Custom';
 import { Stock } from './features/stock/Stock';
 import { Extraction } from './features/extract/Extraction';
 import { seeding } from './state';
 
-type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio';
-const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio'];
+type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio' | 'custom';
+const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom'];
 const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h) ? h : 'today'; };
-const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' ? 'today' : r);
+const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' || r === 'custom' ? 'today' : r);
 
 /** Charge un écran à la demande (studio, carte…) : il reste hors du cœur hors ligne initial. */
 function Lazy({ load }: { load: () => Promise<{ default: ComponentType }> }) {
@@ -47,6 +48,7 @@ export function App() {
         {tab === 'stock' && <Stock />}
         {tab === 'tea' && <Tea />}
         {tab === 'fetes' && <Fetes />}
+        {tab === 'custom' && <Custom />}
         {tab === 'studio' && <Lazy load={() => import('./features/studio/Studio')} />}
       </main>
       <TabBar tab={barTab(tab)} />

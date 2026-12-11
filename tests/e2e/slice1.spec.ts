@@ -227,3 +227,22 @@ test('Adresses : une boisson prise à l’extérieur crée une adresse avec son 
   await page.locator('.entry-row', { hasText: 'Café Test' }).click();
   await expect(page.getByText('4,50 €')).toBeVisible();
 });
+
+test('Mes boissons : icône perso, utilisée dans Préparer puis affichée dans le carnet', async ({ page }) => {
+  await page.goto('/?empty=1&rm=1#custom');
+  await expect(page.getByRole('heading', { name: 'Mes boissons' })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: /Ajouter une boisson ou une pâtisserie/ }).click();
+  await page.getByPlaceholder(/Latte sakura/).fill('Latte sakura');
+  await page.getByRole('button', { name: 'Icône 🧋' }).click();
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('.entry-name', { hasText: 'Latte sakura' })).toBeVisible();
+  await page.goto('/?rm=1#today');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  const sheet = page.getByRole('dialog', { name: 'Préparer' });
+  await sheet.getByRole('button', { name: 'Latte sakura' }).click();
+  await sheet.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(sheet).toBeHidden({ timeout: 8000 });
+  await page.goto('/?rm=1#journal');
+  await expect(page.locator('.entry-row', { hasText: 'Latte sakura' }).getByRole('img', { name: 'Latte sakura' })).toHaveText('🧋');
+});
