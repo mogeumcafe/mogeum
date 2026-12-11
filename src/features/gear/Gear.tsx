@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Peek } from '../../components/Peek';
 import { db, now, settings, updateSettings, useLive } from '../../state';
 import { useKv } from '../../db/kv';
 import { applyProfile, BASKETS, defaultGear, GEAR_CATS, GRIND_METHODS, GRINDERS, parseProfile, TOOL_DOSES, WATER_TEMPS, type GearState } from '../../data/gear';
@@ -24,6 +25,7 @@ export function Gear() {
   return (
     <div class="screen scr gear">
       <div class="head-row"><PageHead title={title} sub={sub} back={{ href: '#today', label: 'Aujourd’hui' }} />{tab === 'maint' && <LemurFace mood={mood} size={56} class={mood === 'angry' ? 'shk' : ''} />}</div>
+      <Peek min="normal" side="left" />
       <div class="glass period-bar"><Segmented value={tab} onChange={(v) => setTab(v as Tab)} options={[['gear', 'Matériel'], ['set', 'Réglages'], ['milk', 'Lait'], ['maint', 'Entretien']]} /></div>
 
       {tab === 'gear' && (

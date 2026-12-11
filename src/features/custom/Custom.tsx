@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Peek } from '../../components/Peek';
 import { identities, ICONS, FAMILY_COLORS, idKey, toDataUrl, type Identity } from '../../domain/identity';
 import { setKv } from '../../db/kv';
 import { PageHead, Segmented, Switch } from '../../components/Controls';
@@ -59,6 +60,7 @@ export function Custom() {
   return (
     <div class="screen scr custom">
       <PageHead title="Mes boissons" sub="Photo, icône ou logo" back={{ href: '#today', label: 'Aujourd’hui' }} />
+      <Peek min="normal" />
       <div class="card list">
         {list.length === 0 && <div class="step-row pad-x muted small">Rien ici pour l’instant. Crée ta première boisson ou pâtisserie.</div>}
         {list.map((i) => (

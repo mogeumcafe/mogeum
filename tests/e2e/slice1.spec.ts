@@ -246,3 +246,22 @@ test('Mes boissons : icône perso, utilisée dans Préparer puis affichée dans 
   await page.goto('/?rm=1#journal');
   await expect(page.locator('.entry-row', { hasText: 'Latte sakura' }).getByRole('img', { name: 'Latte sakura' })).toHaveText('🧋');
 });
+
+test('Lemur-nim guette selon la présence choisie, jamais sur Tendances', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#journal');
+  await expect(page.locator('.entry-row').first()).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.peek')).toHaveCount(1);
+  await page.screenshot({ path: 'test-results/journal-peek.png' });
+  await page.goto('/?rm=1#gear');
+  await expect(page.getByRole('heading', { name: 'Mon matériel' })).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.peek')).toHaveCount(0);
+  await page.goto('/?rm=1#today');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByRole('button', { name: 'Farceur' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.goto('/?rm=1#gear');
+  await expect(page.locator('.peek')).toHaveCount(1, { timeout: 40_000 });
+  await page.goto('/?rm=1#trends');
+  await expect(page.locator('.screen')).toBeVisible();
+  await expect(page.locator('.peek')).toHaveCount(0);
+});

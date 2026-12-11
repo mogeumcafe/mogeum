@@ -4,6 +4,7 @@ import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
 import { deleteEntry } from '../../db/ops';
 import { Recipes } from './Recipes';
+import { Peek } from '../../components/Peek';
 import { Segmented } from '../../components/Controls';
 
 const CAT_COLOR: Record<Cat, string> = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' };
@@ -40,6 +41,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
         {chip('Espresso', cat === 'espresso', () => setCat(cat === 'espresso' ? null : 'espresso'))}
         {chip('Filtre', cat === 'filtre', () => setCat(cat === 'filtre' ? null : 'filtre'))}
       </div>
+      {groups.length > 0 && <Peek />}
       {groups.map((g) => (
         <section class="day-group">
           <div class="day-h">{g.h}</div>

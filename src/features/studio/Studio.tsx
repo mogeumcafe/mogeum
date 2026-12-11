@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Peek } from '../../components/Peek';
 import { db, useLive } from '../../state';
 import { PageHead, Segmented, Switch } from '../../components/Controls';
 import { Lemur } from '../../components/Lemur';
@@ -57,6 +58,7 @@ export default function Studio() {
       <PageHead title="Studio" sub="Carte de partage" back={{ href: '#journal', label: 'Carnet' }} />
       <div class="hscroll scr chips">{entries.slice(0, 12).map((e) => <button class="chip" aria-pressed={e.id === entry.id} onClick={() => { setSelId(e.id!); localStorage.setItem('mogeum-share-id', String(e.id)); }}>{e.drink}</button>)}</div>
       <div class="studio-preview"><canvas ref={cv} aria-label="Aperçu de la carte" /></div>
+      <Peek min="farceur" />
       <div class="card pad">
         <div class="lbl">Format</div>
         <Segmented value={fmt} onChange={(v) => setFmt(v as Fmt)} options={[['portrait', 'Portrait'], ['carre', 'Carré'], ['story', 'Story']]} />

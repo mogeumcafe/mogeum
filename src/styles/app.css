@@ -268,3 +268,10 @@ html.rm .skeleton { animation: none; }
 .icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 8px; }
 .icon-btn { font-size: 24px; background: var(--s2); border-radius: 14px; padding: 6px 0; border: 2px solid transparent; }
 .icon-btn[aria-pressed='true'] { border-color: var(--tx); }
+
+/* Lemur-nim guette par-dessus une carte */
+.peek { height: 30px; overflow: hidden; display: flex; margin: 0 26px -2px; pointer-events: none; }
+.peek.right { justify-content: flex-end; } .peek.left { justify-content: flex-start; }
+.peek svg { display: block; animation: peekUp .7s cubic-bezier(.2,.9,.2,1) .3s both; }
+@keyframes peekUp { from { transform: translateY(100%); } }
+html.rm .peek svg { animation: none; }

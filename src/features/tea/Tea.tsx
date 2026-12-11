@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Peek } from '../../components/Peek';
 import { db, settings, updateSettings, useLive } from '../../state';
 import { saveEntry } from '../../db/ops';
 import { gongfuTimes, teaTip, waterMl } from '../../domain/tea';
@@ -46,6 +47,7 @@ export function Tea() {
   return (
     <div class="screen scr tea">
       <PageHead title={tea.name} sub={`Thé · ${tea.type ?? ''}`} back={{ href: '#stock', label: 'Stock' }} />
+      <Peek min="normal" />
       <div class="card pad">
         <div class="hscroll scr chips">{teas.map((t) => <button class="chip" aria-pressed={t.id === tea.id} onClick={() => { setSelId(t.id!); localStorage.setItem('mogeum-tea-id', String(t.id)); }}>{t.name}</button>)}</div>
         <Segmented value={settings.value.level} onChange={(v) => updateSettings({ level: v as 'guide' | 'expert' })} options={[['guide', 'Guidé'], ['expert', 'Expert · gongfu']]} />

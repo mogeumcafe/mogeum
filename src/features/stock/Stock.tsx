@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Peek } from '../../components/Peek';
 import { db, now, settings, updateSettings, useLive } from '../../state';
 import { beanFacts, fmtEur, restDays, shrinkPhoto, syrupFacts, type StockKind } from '../../domain/stock';
 import type { Bean, Syrup } from '../../domain/types';
@@ -49,6 +50,7 @@ export function Stock() {
     <div class="screen scr stock" ref={rootRef}>
       <PageHead title={title} sub={`${items.length} ${kind === 'cafe' ? 'cafés' : kind === 'the' ? 'thés' : 'sirops'}`} back={{ href: '#today', label: 'Aujourd’hui' }} />
       <div class="glass period-bar"><Segmented value={kind} onChange={(v) => { setKind(v as StockKind); setSel(null); }} options={[['cafe', 'Cafés'], ['the', 'Thés'], ['sirop', 'Sirops']]} /></div>
+      <Peek />
       <div class="stock-grid">
         {items.map((it) => <Card item={it} onOpen={(el) => open(it, el)} />)}
         <button class="card stock-card add-card" onClick={addItem} disabled={adding} aria-label={`Ajouter ${kind === 'sirop' ? 'un sirop' : kind === 'the' ? 'un thé' : 'un sachet'}`}><span class="add-plus">+</span><b>Ajouter</b></button>
