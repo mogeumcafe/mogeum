@@ -1,11 +1,29 @@
 import { settings, settingsOpen, updateSettings, loadDemo, loadEmpty, refreshWeather } from '../../state';
 import { ALL_CONTEXT_KEYS, CONTEXTS } from '../../domain/contexts';
 import { Segmented, Sheet, Switch } from '../../components/Controls';
+import { useState } from 'preact/hooks';
+import { db } from '../../state';
+import { downloadBackup, importAll, validateBackup } from '../../db/backup';
+import { defaultSettings } from '../../db/schema';
 
 /** Réglages minimaux de la première livraison (CLAUDE.md §4.9). */
 export function SettingsSheet() {
   const s = settings.value;
   const close = () => { settingsOpen.value = false; };
+  const [msg, setMsg] = useState('');
+  async function onImport(e: Event) {
+    const input = e.target as HTMLInputElement; const f = input.files?.[0]; input.value = '';
+    if (!f) return;
+    try {
+      const v = validateBackup(JSON.parse(await f.text()));
+      if (!v.ok) { setMsg(v.error); return; }
+      if (!confirm(`Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
+      setMsg('Restauration en cours…');
+      await importAll(db, v.backup);
+      settings.value = (await db.settings.get('main')) ?? defaultSettings;
+      setMsg(`Sauvegarde restaurée : ${v.backup.entries.length} boissons.`);
+    } catch { setMsg('Fichier illisible.'); }
+  }
   return (
     <Sheet open={settingsOpen.value} onClose={close} title="Réglages">
       <div class="hd sheet-title" style="margin-bottom:12px">Réglages</div>
@@ -20,6 +38,12 @@ export function SettingsSheet() {
           {ALL_CONTEXT_KEYS.map((k) => <option value={k}>{CONTEXTS[k].label}</option>)}
         </select>
       </div>
+      <div class="set-row"><span class="grow"><b>Sauvegarde</b><span class="muted small">Carnet, stocks, réglages et photos en un fichier JSON</span></span></div>
+      <div class="set-actions" style="margin-top:0">
+        <button class="btn btn-secondary grow" onClick={() => downloadBackup(db).then(() => setMsg('Sauvegarde exportée.'))}>Exporter</button>
+        <label class="btn btn-secondary grow" style="cursor:pointer">Importer<input type="file" accept="application/json,.json" class="sr-only" onChange={onImport} /></label>
+      </div>
+      {msg && <p class="muted small" role="status" style="margin:8px 4px 0">{msg}</p>}
       <div class="set-actions">
         <button class="btn btn-secondary grow" onClick={loadDemo}>Données de démo</button>
         <button class="btn btn-secondary grow" onClick={loadEmpty}>Carnet vide</button>

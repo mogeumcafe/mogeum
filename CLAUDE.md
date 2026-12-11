@@ -255,9 +255,9 @@ matériel, unités, export du carnet.
   cause** (verre, flou, particules de météo, fond animé), simplifier l'effet en cause, sans supprimer le
   dashboard ni reporter le design.
   A verifier si ça fonctionne :
-- **GitLab Pages**, hébergement gratuit en HTTPS, sur un **compte GitLab dédié « mogeum »**.
+- **GitHub Pages** (dépôt public `mogeumcafe/mogeum`), hébergement gratuit en HTTPS, déploiement automatique à chaque push sur `main` (`.github/workflows/pages.yml`).
 - L'app est une PWA de fichiers statiques : aucun serveur, les données restent sur l'iPhone (IndexedDB).
-- Déploiement par `git push` avec un job `pages` dans `.gitlab-ci.yml`.
+- Déploiement par `git push` : le workflow construit avec `VITE_BASE=/mogeum/`.
 - L'app sera servie sous un **sous-chemin** (`/mogeum/`) : service worker, `manifest` (`start_url`,
   `scope`) et chemins de fichiers doivent être **relatifs**.
 - À vérifier au moment de l'implémentation : la visibilité de la page (le code serait public) et la

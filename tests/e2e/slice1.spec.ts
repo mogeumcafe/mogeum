@@ -63,3 +63,32 @@ test.describe('Première tranche verticale', () => {
     await expect(page.locator('html')).toHaveClass(/solid/);
   });
 });
+
+test('sauvegarde : exporter, vider, puis réimporter le carnet', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/?demo=1&rm=1');
+  await expect(page.locator('h1.hero-greet')).toBeVisible({ timeout: 30_000 });
+  await page.goto('/?rm=1#journal');
+  const countText = async () => (await page.locator('.page-head .muted').first().innerText()).replace(/\D+/g, '');
+  await expect.poll(countText, { timeout: 15_000 }).not.toBe('0');
+  const before = await countText();
+
+  await page.goto('/?rm=1');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter' }).click()]);
+  const path = await download.path();
+  expect(download.suggestedFilename()).toMatch(/^mogeum-\d{4}-\d{2}-\d{2}\.json$/);
+
+  await page.getByRole('button', { name: 'Carnet vide' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.goto('/#journal');
+  await expect.poll(countText, { timeout: 15_000 }).toBe('0');
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.locator('input[type=file]').setInputFiles(path!);
+  await expect(page.getByRole('status')).toContainText('Sauvegarde restaurée', { timeout: 40_000 });
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.goto('/#journal');
+  await expect.poll(countText, { timeout: 15_000 }).toBe(before);
+});
