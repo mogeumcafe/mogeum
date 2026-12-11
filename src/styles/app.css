@@ -275,3 +275,8 @@ html.rm .skeleton { animation: none; }
 .peek svg { display: block; animation: peekUp .7s cubic-bezier(.2,.9,.2,1) .3s both; }
 @keyframes peekUp { from { transform: translateY(100%); } }
 html.rm .peek svg { animation: none; }
+
+/* Comparaison de shots */
+.shot-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.shot-table th { text-align: left; color: var(--sub); font-weight: 600; font-size: 11px; padding: 4px 4px; }
+.shot-table td { padding: 8px 4px; border-top: 1px solid var(--ln); }

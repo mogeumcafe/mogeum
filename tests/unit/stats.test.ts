@@ -37,3 +37,16 @@ describe('stats', () => {
     expect(w[7].total).toBe(4);
   });
 });
+
+import { canConclude, shotsFor } from '../../src/domain/stats';
+describe('comparaison de shots', () => {
+  const mk = (at: number, o: Record<string, unknown> = {}) => ({ at, drink: 'Espresso', cat: 'espresso' as const, where: 'home' as const, beanId: 1, doseG: 18, yieldG: 36, ...o });
+  it('filtre par café, plus récent d’abord, ratio réel', () => {
+    const s = shotsFor([mk(1), mk(3, { yieldG: 40 }), mk(2, { beanId: 2 }), mk(4, { where: 'out' }), mk(5, { cat: 'filtre' })], 1);
+    expect(s.map((x) => x.at)).toEqual([3, 1]); expect(s[0].ratio).toBe(2.2);
+  });
+  it('pas de conclusion sous 3 essais', () => {
+    expect(canConclude(shotsFor([mk(1), mk(2)], 1))).toBe(false);
+    expect(canConclude(shotsFor([mk(1), mk(2), mk(3)], 1))).toBe(true);
+  });
+});

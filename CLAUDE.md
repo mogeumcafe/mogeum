@@ -227,7 +227,8 @@ Quatre onglets.
 ### 4.7 Adresses
 
 Carte chargée à la demande (squelette de chargement), épingles colorées, fiche du lieu (visites, prix moyen,
-ton choix habituel), filtres favoris/torréfacteurs.
+ton choix habituel), filtres favoris/torréfacteurs. **État** : la liste et les fiches sont livrées ; la carte
+(fond de carte en ligne) reste à faire, car elle envoie la zone affichée à un serveur de tuiles.
 
 ### 4.8 Studio de partage
 
@@ -284,3 +285,8 @@ rendu moins translucide fonctionnels.
 3. Livraison par tranches verticales ; chaque tranche est comparée au mockup, en clair et en sombre.
 4. Tests : Vitest (domaine : contextes, fêtes, stats, entretien, base) et Playwright WebKit (parcours
    iPhone). Mesurer avant de simplifier un effet (§6).
+5. **Écarts retenus à l'implémentation** : Adresses = liste groupée par lieu (pas encore de carte) ; identités perso
+   (photo, icône, logo) stockées en data URL dans la table `kv` pour voyager dans l'export JSON ; fêtes perso et
+   fêtes intégrées activables dans « Mes fêtes » ; le Studio et la météo sont chargés à la demande ; la comparaison de
+   shots n'énonce aucune conclusion avant 3 essais ; Lemur-nim guette par-dessus les cartes selon le réglage de
+   présence (jamais sur un graphique ni pendant l'extraction).

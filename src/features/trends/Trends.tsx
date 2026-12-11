@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { db, now, useLive } from '../../state';
-import { buckets, filterEntries, summarize, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
+import { buckets, canConclude, filterEntries, shotsFor, summarize, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
 import { Segmented } from '../../components/Controls';
 import { DrinkTile } from '../../components/DrinkIcon';
 import type { Cat, Entry } from '../../domain/types';
@@ -16,6 +16,8 @@ export function Trends() {
   const [sel, setSel] = useState<number | null>(null);
   const [cat, setCat] = useState<Cat | null>(null);
   const [wk, setWk] = useState<number | null>(null);
+  const [beanSel, setBeanSel] = useState<number | null>(null);
+  const coffees = (useLive(() => db.beans.where('family').equals('cafe').toArray()) ?? []);
   const all = useLive(() => db.entries.toArray()) ?? [];
   const t = now.value;
   const bs = useMemo(() => buckets(all, period, t), [all, period, Math.floor(t / 3_600_000)]);
@@ -37,6 +39,8 @@ export function Trends() {
   const sx = (i: number) => 14 + i * (302 / 7), sy = (v: number) => 96 - (v - Math.min(...weeks.map((w) => w.total))) * (60 / Math.max(1, Math.max(...weeks.map((w) => w.total)) - Math.min(...weeks.map((w) => w.total)))) ;
   let path = `M${sx(0)} ${sy(weeks[0].total)}`;
   for (let i = 1; i < weeks.length; i++) { const mx = (sx(i - 1) + sx(i)) / 2; path += ` C${mx} ${sy(weeks[i - 1].total)} ${mx} ${sy(weeks[i].total)} ${sx(i)} ${sy(weeks[i].total)}`; }
+  const bean = coffees.find((b) => b.id === beanSel) ?? coffees[0];
+  const shots = bean ? shotsFor(all, bean.id!) : [];
   const delta = wsel ? weeks[wsel].total - weeks[wsel - 1].total : 0;
 
   return (
@@ -99,6 +103,19 @@ export function Trends() {
           {weeks.map((w, i) => <circle cx={sx(i)} cy={sy(w.total)} r={i === wsel ? 7 : 4.5} fill="var(--s)" stroke="var(--lil)" stroke-width="3" onClick={() => setWk(i)} style="cursor:pointer" role="button" aria-label={`Semaine ${w.week} : ${w.total} boissons`} />)}
         </svg>
       </section>
+
+      {bean && (
+        <section class="card pad shots">
+          <h2>Comparer des shots</h2>
+          <div class="muted small" style="margin:2px 0 8px">Même café, mêmes réglages de moulin : valeurs réelles.</div>
+          <div class="hscroll scr chips">{coffees.map((b) => <button class="chip" aria-pressed={b.id === bean.id} onClick={() => setBeanSel(b.id!)}>{b.name}</button>)}</div>
+          {shots.length === 0 ? <p class="muted small">Aucun shot maison enregistré avec ce café.</p> : (
+            <table class="shot-table"><thead><tr><th>Date</th><th>Dose</th><th>Sortie</th><th>Ratio</th><th>Temps</th><th>Mouture</th></tr></thead>
+              <tbody>{shots.map((x) => <tr><td>{new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</td><td>{x.doseG} g</td><td>{x.yieldG} g</td><td>1 : {String(x.ratio).replace('.', ',')}</td><td>{x.timeS != null ? x.timeS + ' s' : '—'}</td><td>{x.grind ?? '—'}</td></tr>)}</tbody></table>
+          )}
+          <p class="muted small">{canConclude(shots) ? 'Compare surtout le temps et le ratio d’un essai à l’autre.' : shots.length ? 'Il faut au moins 3 essais avant de tirer une conclusion.' : ''}</p>
+        </section>
+      )}
     </div>
   );
 }

@@ -265,3 +265,10 @@ test('Lemur-nim guette selon la présence choisie, jamais sur Tendances', async 
   await expect(page.locator('.screen')).toBeVisible();
   await expect(page.locator('.peek')).toHaveCount(0);
 });
+
+test('Tendances : comparaison de shots avec valeurs réelles', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#trends');
+  await expect(page.getByRole('heading', { name: 'Comparer des shots' })).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.shot-table tbody tr').first()).toBeVisible();
+  await expect(page.locator('.shot-table')).toContainText(/1 : \d/);
+});

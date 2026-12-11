@@ -74,3 +74,16 @@ export function weeklyTotals(entries: Entry[], now: number, weeks = 8): { week: 
     return { week: isoWeek(from), total: entries.filter((e) => e.at >= from && e.at < from + 7 * DAY_MS).length };
   });
 }
+
+export interface Shot { at: number; doseG: number; yieldG: number; timeS?: number; grind?: number; ratio: number }
+
+/** Shots maison d'un même café, du plus récent au plus ancien (valeurs réelles uniquement). */
+export function shotsFor(entries: Entry[], beanId: number, limit = 6): Shot[] {
+  return entries
+    .filter((e) => e.where === 'home' && e.beanId === beanId && e.doseG != null && e.yieldG != null && (e.cat === 'espresso' || e.cat === 'latte'))
+    .sort((a, b) => b.at - a.at).slice(0, limit)
+    .map((e) => ({ at: e.at, doseG: e.doseG!, yieldG: e.yieldG!, timeS: e.timeS, grind: e.grind, ratio: Math.round((e.yieldG! / e.doseG!) * 10) / 10 }));
+}
+
+/** Une conclusion n'est permise qu'à partir de 3 essais ; sinon on montre seulement les valeurs. */
+export const canConclude = (shots: Shot[]): boolean => shots.length >= 3;
