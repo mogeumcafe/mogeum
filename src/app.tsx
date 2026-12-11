@@ -9,14 +9,15 @@ import { SettingsSheet } from './features/settings/SettingsSheet';
 import { LemurFace } from './components/Lemur';
 import { Gear } from './features/gear/Gear';
 import { Tea } from './features/tea/Tea';
+import { Fetes } from './features/holidays/Fetes';
 import { Stock } from './features/stock/Stock';
 import { Extraction } from './features/extract/Extraction';
 import { seeding } from './state';
 
-type Route = Tab | 'gear' | 'stock' | 'tea';
-const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea'];
+type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes';
+const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes'];
 const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h) ? h : 'today'; };
-const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' ? 'today' : r);
+const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' ? 'today' : r);
 
 function Places() {
   return (
@@ -45,6 +46,7 @@ export function App() {
         {tab === 'gear' && <Gear />}
         {tab === 'stock' && <Stock />}
         {tab === 'tea' && <Tea />}
+        {tab === 'fetes' && <Fetes />}
       </main>
       <TabBar tab={barTab(tab)} />
       <PrepareSheet />

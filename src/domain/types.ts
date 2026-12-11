@@ -80,6 +80,22 @@ export interface Settings {
   birthdays: { d: number; m: number }[]; // m = 0..11
   weather: boolean; // météo réelle (position arrondie, demandée une fois)
   firstRun: boolean;
+  customFetes?: CustomFete[];
+  fetesOff?: string[]; // fêtes intégrées désactivées
+}
+
+export interface CustomFete {
+  id: string;
+  name: string;
+  /** fixed : chaque année à une date ; range : période annuelle ; weekday : « dernier vendredi de novembre ». */
+  kind: 'fixed' | 'range' | 'weekday';
+  month: number; day: number;
+  endMonth?: number; endDay?: number;
+  nth?: number; weekday?: number;
+  lead: number; // jours d’avance
+  costume: string; fx: string; bg: number; // index de fond
+  picks: string[];
+  enabled: boolean;
 }
 
 export type MaintMood = 'happy' | 'ok' | 'worry' | 'angry';

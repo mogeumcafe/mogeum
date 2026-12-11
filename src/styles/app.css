@@ -234,3 +234,13 @@ html.rm .focus { animation: none; }
 .recipe-flag { font-size: 12px; font-weight: 600; color: var(--sub); text-align: right; max-width: 110px; line-height: 1.2; }
 .recipe-flag.ok { color: var(--fil-t); }
 .recipe-steps { margin: 4px 0 10px; padding-left: 20px; line-height: 1.5; }
+
+/* Mes fêtes */
+.fetes input, .fetes select { font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 8px 10px; }
+.fetes .field input { width: 100%; background: transparent; border: 0; padding: 4px 0; font-weight: 600; }
+.date-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.date-row input[type='number'], .mini-num { width: 64px; }
+.full-select { width: 100%; margin-bottom: 8px; }
+.fete-preview { border-radius: 22px; display: flex; justify-content: center; padding: 8px; margin-bottom: 8px; }
+.linkbtn { background: none; border: 0; text-align: left; color: var(--tx); display: flex; flex-direction: column; font: inherit; padding: 0; }
+.hscroll .chip { white-space: nowrap; flex: none; }

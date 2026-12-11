@@ -75,6 +75,27 @@ export function activeFetes(date: Date, opts: { birthdays: { d: number; m: numbe
   return out;
 }
 
+import type { CustomFete } from './types';
+
+/** Une fête personnalisée est-elle active ce jour-là ? daysUntil = jours avant la date (0 le jour même). */
+export function customFeteState(f: CustomFete, date: Date): { active: boolean; daysUntil: number } {
+  if (!f.enabled) return { active: false, daysUntil: 0 };
+  const y = date.getFullYear();
+  if (f.kind === 'range') {
+    for (const yy of [y - 1, y]) {
+      const s = new Date(yy, f.month, f.day);
+      let e = new Date(yy, f.endMonth ?? f.month, f.endDay ?? f.day);
+      if (e < s) e = new Date(yy + 1, e.getMonth(), e.getDate());
+      const n = daysBetween(date, s);
+      if (n <= f.lead && daysBetween(date, e) >= 0) return { active: true, daysUntil: Math.max(0, n) };
+    }
+    return { active: false, daysUntil: 0 };
+  }
+  const target = f.kind === 'weekday' ? nthWeekday(y, f.month, f.weekday ?? 0, f.nth ?? 1) : new Date(y, f.month, f.day);
+  const n = daysBetween(date, target);
+  return n <= f.lead && n >= 0 ? { active: true, daysUntil: n } : { active: false, daysUntil: 0 };
+}
+
 export function season(date: Date): 'printemps' | 'ete' | 'automne' | 'hiver' {
   const m = date.getMonth();
   if (m >= 2 && m <= 4) return 'printemps';

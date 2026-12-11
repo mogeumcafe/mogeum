@@ -173,3 +173,19 @@ test('Recettes : filtre selon le matériel', async ({ page }) => {
   await expect(page.getByText('Rince le filtre.')).toBeVisible();
   await page.screenshot({ path: 'test-results/recipes.png' });
 });
+
+test('Mes fêtes : catalogue, nouvelle fête, désactivation, persistance', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#fetes');
+  await expect(page.getByRole('heading', { name: 'Mes fêtes' })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: '+ Thanksgiving' }).click();
+  await expect(page.locator('.linkbtn', { hasText: 'Thanksgiving' })).toContainText('4e jeudi de novembre');
+  await page.getByRole('button', { name: 'Ajouter une fête' }).click();
+  await page.getByPlaceholder(/Anniversaire de Léa/).fill('Pot de départ');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(page.locator('.linkbtn', { hasText: 'Pot de départ' })).toBeVisible();
+  await page.getByRole('switch', { name: 'Noël' }).click();
+  await page.screenshot({ path: 'test-results/fetes.png', fullPage: false });
+  await page.goto('/?rm=1#fetes');
+  await expect(page.locator('.linkbtn', { hasText: 'Pot de départ' })).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByRole('switch', { name: 'Noël' })).not.toBeChecked();
+});
