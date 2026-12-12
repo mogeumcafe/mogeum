@@ -4,6 +4,7 @@ import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
 import { deleteEntry, updateEntry } from '../../db/ops';
 import { Recipes } from './Recipes';
+import { TASTES, buildPrompt, dialIn } from '../../domain/advice';
 import { Peek } from '../../components/Peek';
 import { Segmented } from '../../components/Controls';
 
@@ -65,6 +66,14 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                         {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}
                       </div>
                       <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} role="group" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button class="star" aria-label={`${n} sur 5`} aria-pressed={(e.rating ?? 0) >= n} onClick={() => db.entries.update(e.id!, { rating: e.rating === n ? undefined : n })}>{(e.rating ?? 0) >= n ? '★' : '☆'}</button>)}</div>
+                      {(e.cat === 'espresso' || e.cat === 'latte') && (
+                        <div class="bilan">
+                          <div class="muted small">Ressenti</div>
+                          <div class="hscroll scr chips">{TASTES.map((t) => { const on = !!e.taste?.includes(t); return <button class="chip" aria-pressed={on} onClick={() => db.entries.update(e.id!, { taste: on ? (e.taste ?? []).filter((x) => x !== t) : [...(e.taste ?? []), t] })}>{t}</button>; })}</div>
+                          {(() => { const a = dialIn(e); return a ? <div class="advice"><b>Prochain essai : {a.change}</b><span class="muted small">{a.why} Un seul paramètre à la fois.</span></div> : null; })()}
+                          <button class="btn btn-secondary small-btn" onClick={() => navigator.clipboard?.writeText(buildPrompt(e))}>Copier un prompt pour mon IA</button>
+                        </div>
+                      )}
                       <textarea class="note-input" aria-label="Note" placeholder="Une note sur cette boisson…" defaultValue={e.note ?? ''} onBlur={(ev) => db.entries.update(e.id!, { note: (ev.target as HTMLTextAreaElement).value.trim() || undefined })} />
                       <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => setEdit(edit?.id === e.id ? null : { ...e })}>Modifier</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
                       {edit && edit.id === e.id && <EditEntry value={edit} onChange={setEdit} onSave={async () => { await updateEntry(db, e.id!, edit); setEdit(null); }} onCancel={() => setEdit(null)} />}

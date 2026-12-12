@@ -313,3 +313,6 @@ html.rm .peek svg { animation: none; }
 .focus.pour { position: fixed; }
 .big-add { font-size: 64px; line-height: 1; }
 .btn-giant { flex: 1; min-height: 88px; font-size: 22px; }
+
+.bilan { display: grid; gap: 8px; margin: 8px 0; }
+.advice { display: grid; gap: 2px; padding: 10px 12px; border-radius: 16px; background: var(--s2); border-left: 3px solid var(--ac); }

@@ -27,6 +27,8 @@ export interface Entry {
   price?: number;
   note?: string;
   rating?: number;
+  /** Ressenti en bouche (puces du bilan). */
+  taste?: string[];
 }
 
 export interface Bean {
