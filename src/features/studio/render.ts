@@ -5,8 +5,17 @@ export type Style = 'photo' | 'signature' | 'tags';
 export type Corner = 'tl' | 'tr' | 'bl' | 'br';
 export const SIZES: Record<Fmt, [number, number]> = { portrait: [1080, 1350], carre: [1080, 1080], story: [1080, 1920] };
 
+/** Cadrage d'une photo dans la carte : zoom ≥ 1 et décalage −1…1 (la photo ne laisse jamais de vide). */
+export function photoRect(pw: number, ph: number, W: number, H: number, zoom = 1, ox = 0, oy = 0) {
+  const z = Math.max(1, Math.min(3, zoom));
+  const s = Math.max(W / pw, H / ph) * z; const w = pw * s, h = ph * s;
+  const mx = (w - W) / 2, my = (h - H) / 2;
+  const cl = (v: number) => Math.max(-1, Math.min(1, v));
+  return { x: -mx + cl(ox) * mx, y: -my + cl(oy) * my, w, h };
+}
+
 export interface CardOpts {
-  entry: Entry; fmt: Fmt; style: Style; bg: [string, string]; photo?: CanvasImageSource & { width: number; height: number };
+  entry: Entry; fmt: Fmt; style: Style; bg: [string, string]; photo?: CanvasImageSource & { width: number; height: number }; zoom?: number; offX?: number; offY?: number;
   lemur?: { img: CanvasImageSource; corner: Corner } | null; logo?: { img: CanvasImageSource; corner: Corner } | null; dark?: boolean;
 }
 
@@ -29,7 +38,7 @@ export function drawCard(canvas: HTMLCanvasElement, o: CardOpts) {
   const c = canvas.getContext('2d')!;
   const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, o.bg[0]); g.addColorStop(1, o.bg[1]);
   c.fillStyle = g; c.fillRect(0, 0, W, H);
-  if (o.photo) { const s = Math.max(W / o.photo.width, H / o.photo.height); const w = o.photo.width * s, h = o.photo.height * s; c.drawImage(o.photo, (W - w) / 2, (H - h) / 2, w, h); }
+  if (o.photo) { const p = photoRect(o.photo.width, o.photo.height, W, H, o.zoom, o.offX, o.offY); c.drawImage(o.photo, p.x, p.y, p.w, p.h); }
   const e = o.entry;
   const when = new Date(e.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const pad = 56;
