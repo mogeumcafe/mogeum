@@ -3,12 +3,12 @@ import { useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
 import { db, now, settings, updateSettings, useLive } from '../../state';
 import { useKv } from '../../db/kv';
-import { applyProfile, BASKETS, defaultGear, GEAR_CATS, GRIND_METHODS, GRINDERS, migrateGear, parseProfile, TOOL_DOSES, WATER_TEMPS, type GearState } from '../../data/gear';
+import { addCustomTool, CUSTOM_CATS, grinderLabel, removeCustomTool, switchGrinder, applyProfile, BASKETS, defaultGear, GEAR_CATS, GRIND_METHODS, GRINDERS, migrateGear, parseProfile, TOOL_DOSES, WATER_TEMPS, type GearState } from '../../data/gear';
 import { MILKS } from '../../domain/milk';
 import { taskStatus, worstMood } from '../../domain/maintenance';
 import { markTask } from '../../db/ops';
 import { LemurFace } from '../../components/Lemur';
-import { PageHead, Segmented, StepRow } from '../../components/Controls';
+import { PageHead, Segmented, StepRow, Switch } from '../../components/Controls';
 
 type Tab = 'gear' | 'set' | 'milk' | 'maint';
 
@@ -21,7 +21,7 @@ export function Gear() {
   const mood = worstMood(statuses);
   const late = statuses.filter((s) => s.mood === 'angry').length;
   const own = Object.values(g.own).filter(Boolean).length;
-  const sub = { gear: `${own} outils · ${GRINDERS[g.grinder][0]}`, set: 'Préréglés pour ton matériel', milk: `${settings.value.defaultMilk} par défaut`, maint: late ? `${late} en retard` : 'Tout est à jour' }[tab];
+  const sub = { gear: `${own} outils · ${grinderLabel(g)}`, set: 'Préréglés pour ton matériel', milk: `${settings.value.defaultMilk} par défaut`, maint: late ? `${late} en retard` : 'Tout est à jour' }[tab];
   const title = { gear: 'Mon matériel', set: 'Réglages', milk: 'Lait', maint: 'Entretien' }[tab];
   const upd = (p: Partial<GearState>) => setG({ ...g, ...p });
   return (
@@ -51,12 +51,17 @@ export function Gear() {
           <div class="lbl">Mon moulin</div>
           <div class="card list">
             {GRINDERS.map(([n, s], i) => (
-              <button class="radio-row" role="radio" aria-checked={g.grinder === i} onClick={() => upd({ grinder: i })}>
+              <button class="radio-row" role="radio" aria-checked={g.grinder === i} onClick={() => setG(switchGrinder(g, i))}>
                 <span class={`radio ${g.grinder === i ? 'on' : ''}`} /><span class="grow">{n}</span><span class="muted small">{s}</span>
               </button>
             ))}
           </div>
-          <p class="muted small note">Choisis un modèle : l’onglet Réglages se préremplit avec des valeurs de départ, que tu corriges ensuite.</p>
+          {GRINDERS[g.grinder]?.[0] === 'Autre moulin…' && <input class="my-input" aria-label="Nom de mon moulin" placeholder="Nom de ton moulin" value={g.grinderName ?? ''} onInput={(e) => upd({ grinderName: (e.target as HTMLInputElement).value })} />}
+          <p class="muted small note">Les clics sont mémorisés par moulin. Chaque moulin démarre sur des valeurs de départ génériques : les plages ne sont pas propres à un modèle, règle-les à ton goût.</p>
+          <div class="lbl">Ma machine</div>
+          <input class="my-input" aria-label="Nom de ma machine" placeholder="Sage Bambino Plus" value={g.machineName ?? ''} onInput={(e) => upd({ machineName: (e.target as HTMLInputElement).value })} />
+          <p class="muted small note">Change le nom si tu as une autre machine. Les paniers, doses et sorties se règlent dans Réglages.</p>
+          <CustomTools g={g} upd={upd} setG={setG} />
         </>
       )}
 
@@ -104,11 +109,11 @@ function Presets({ g, upd }: { g: GearState; upd: (p: Partial<GearState>) => voi
   const setB = (i: 0 | 1, d: number) => { const a: [number, number] = [...bv]; a[i] = Math.max(4, Math.min(60, +(a[i] + d).toFixed(1))); upd({ baskets: { ...g.baskets, [g.basket]: a } }); };
   async function fromFile(e: Event) { const i = e.target as HTMLInputElement; const f = i.files?.[0]; i.value = ''; if (f) setTxt(await f.text()); }
   function apply() { const r = parseProfile(txt); if (!r.ok) { setMsg(r.error); return; } upd(applyProfile(g, r.profile)); setMsg(`Profil « ${r.profile.modele} » appliqué.`); }
-  const exportProfile = () => JSON.stringify({ outil: 'moulin', modele: GRINDERS[g.grinder][0], reglages: Object.fromEntries(Object.entries(g.grind).map(([k, v]) => [k === 'esp' ? 'espresso' : k, v])), unite: 'clics' }, null, 2);
+  const exportProfile = () => JSON.stringify({ outil: 'moulin', modele: grinderLabel(g), reglages: Object.fromEntries(Object.entries(g.grind).map(([k, v]) => [k === 'esp' ? 'espresso' : k, v])), unite: 'clics' }, null, 2);
   return (
     <>
       <div class="card pad">
-        <div class="row-between"><div><div class="hd h3">Sage Bambino Plus</div><div class="muted small">Eau 93 °C · pression 9 bars (fixes)</div></div><span class="badge">Préréglé</span></div>
+        <div class="row-between"><div><div class="hd h3">{g.machineName?.trim() || 'Sage Bambino Plus'}</div><div class="muted small">Eau 93 °C · pression 9 bars (fixes)</div></div><span class="badge">Préréglé</span></div>
         <div class="muted small label">Panier</div>
         <div class="basket-grid">{BASKETS.map((b) => <button class="chip" aria-pressed={g.basket === b.id} onClick={() => upd({ basket: b.id })}>{b.name}</button>)}</div>
         <StepRow label="Dose" value={`${bv[0]} g`} onDec={() => setB(0, -0.5)} onUp={() => setB(0, 0.5)} />
@@ -118,7 +123,7 @@ function Presets({ g, upd }: { g: GearState; upd: (p: Partial<GearState>) => voi
       </div>
 
       <div class="card pad">
-        <div class="row-between"><div><div class="hd h3">{GRINDERS[g.grinder][0]}</div><div class="muted small">Mouture par méthode, en clics</div></div><span class="badge muted">À affiner</span></div>
+        <div class="row-between"><div><div class="hd h3">{grinderLabel(g)}</div><div class="muted small">Mouture par méthode, en clics</div></div><span class="badge muted">À affiner</span></div>
         {GRIND_METHODS.map((m) => <StepRow label={m.name} sub={`plage ${m.range} clics`} value={String(g.grind[m.id])} onDec={() => upd({ grind: { ...g.grind, [m.id]: Math.max(1, g.grind[m.id] - 1) } })} onUp={() => upd({ grind: { ...g.grind, [m.id]: g.grind[m.id] + 1 } })} />)}
       </div>
 
@@ -142,5 +147,23 @@ function Presets({ g, upd }: { g: GearState; upd: (p: Partial<GearState>) => voi
       </div>
       <p class="muted small note">Valeurs de départ indicatives : ajuste-les à ton goût. Jamais de conclusion automatique avec deux essais.</p>
     </>
+  );
+}
+
+/** Matériel hors catalogue : tout ce qui sort du cadre (siphon, balance connectée, second moulin…). */
+function CustomTools({ g, upd, setG }: { g: GearState; upd: (p: Partial<GearState>) => void; setG: (g: GearState) => void }) {
+  const [name, setName] = useState(''); const [cat, setCat] = useState(CUSTOM_CATS[4]);
+  return (
+    <section>
+      <div class="lbl">Mon matériel hors catalogue</div>
+      {(g.custom ?? []).length > 0 && <div class="card list">{(g.custom ?? []).map((c) => (
+        <div class="entry"><div class="entry-row"><span class="grow"><span class="hd entry-name">{c.name}</span><span class="muted small">{c.cat}</span></span>
+          <Switch checked={!!g.own[c.id]} onChange={(v) => upd({ own: { ...g.own, [c.id]: v } })} label={`Je possède ${c.name}`} />
+          <button class="btn btn-secondary small-btn" aria-label={`Retirer ${c.name}`} onClick={() => setG(removeCustomTool(g, c.id))}>Retirer</button></div></div>
+      ))}</div>}
+      <div class="out-row"><input aria-label="Nouvel outil" placeholder="Ex. Siphon, Fellow Stagg…" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        <select aria-label="Catégorie de l’outil" value={cat} onChange={(e) => setCat((e.target as HTMLSelectElement).value)}>{CUSTOM_CATS.map((c) => <option value={c}>{c}</option>)}</select></div>
+      <button class="btn btn-secondary small-btn" disabled={!name.trim()} onClick={() => { setG(addCustomTool(g, name, cat)); setName(''); }}>Ajouter cet outil</button>
+    </section>
   );
 }

@@ -45,6 +45,21 @@ export function nextInVisit(s: PrepareState, visitId: string): PrepareState {
   return { ...s, visitId, price: '', pastry: null, pastryPrice: '' };
 }
 
+/** Boissons de « Servir vite » : une touche, les réglages du matériel, rien à choisir. */
+export const QUICK_DRINKS: Pick[] = [
+  { name: 'Espresso', reason: '', iced: false, color: 'esp', cat: 'espresso' },
+  { name: 'Cortado', reason: '', iced: false, color: 'lat', cat: 'latte' },
+  { name: 'Cappuccino', reason: '', iced: false, color: 'lat', cat: 'latte' },
+  { name: 'Flat white', reason: '', iced: false, color: 'lat', cat: 'latte' },
+  { name: 'Latte', reason: '', iced: false, color: 'lat', cat: 'latte' }
+];
+
+/** Entrée « servie vite » : dose et sortie du panier choisi, mouture du matériel, sans sirop. L'invité décompte le stock mais pas mes habitudes. */
+export function quickEntry(pick: Pick, bean: Bean | undefined, defaultMilk: string, grind: number, basket: [number, number] | undefined, guest: boolean, at: number): Entry {
+  const e = buildEntry(initialPrepare({ ...pick, syrup: undefined }, defaultMilk, grind, basket), bean, undefined, at);
+  return guest ? { ...e, guest: true } : e;
+}
+
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
 export function defaultBean(beans: Bean[]): Bean | undefined {
   return beans.filter((b) => b.family === 'cafe' && b.remainingG >= 18).sort((a, b) => a.remainingG - b.remainingG)[0] ?? beans.find((b) => b.family === 'cafe');

@@ -2,6 +2,8 @@ import { settings, settingsOpen, updateSettings, loadDemo, loadEmpty, refreshWea
 import { ALL_CONTEXT_KEYS, CONTEXTS } from '../../domain/contexts';
 import { Segmented, Sheet, Switch } from '../../components/Controls';
 import { useState } from 'preact/hooks';
+import { experimental, setExperimental } from '../../services/experimental';
+import { nowPlayingEnabled, setNowPlayingEnabled } from '../../services/nowplaying';
 import { db } from '../../state';
 import { downloadBackup, importAll, validateBackup } from '../../db/backup';
 import { defaultSettings } from '../../db/schema';
@@ -11,6 +13,7 @@ export function SettingsSheet() {
   const s = settings.value;
   const close = () => { settingsOpen.value = false; };
   const [msg, setMsg] = useState('');
+  const [npOn, setNpOn] = useState(nowPlayingEnabled());
   async function onImport(e: Event) {
     const input = e.target as HTMLInputElement; const f = input.files?.[0]; input.value = '';
     if (!f) return;
@@ -33,6 +36,10 @@ export function SettingsSheet() {
       <div class="set-row"><span class="grow"><b>Présence de Lemur-nim</b><span class="muted small">Sobre, normal ou farceur</span></span><Segmented small value={s.presence} onChange={(v) => updateSettings({ presence: v as typeof s.presence })} options={[['sobre', 'Sobre'], ['normal', 'Normal'], ['farceur', 'Farceur']]} /></div>
       <div class="set-row"><span class="grow"><b>Couleur d’accent</b><span class="muted small">Liseré des boutons et icônes</span></span><input type="color" aria-label="Couleur d’accent" class="accent-input" value={s.accent ?? '#ff6a3d'} onInput={(e) => updateSettings({ accent: (e.target as HTMLInputElement).value })} />{s.accent && <button class="btn btn-secondary small-btn" onClick={() => updateSettings({ accent: undefined })}>Par défaut</button>}</div>
       <div class="set-row"><span class="grow"><b>Unité de température</b></span><Segmented small value={s.tempUnit ?? 'c'} onChange={(v) => updateSettings({ tempUnit: v as 'c' | 'f' })} options={[['c', '°C'], ['f', '°F']]} /></div>
+      <div class="lbl" style="margin-top:12px">Expérimental (désactivé par défaut)</div>
+      <div class="set-row"><span class="grow"><b>Pilule d’état en haut</b><span class="muted small">Minuteur en cours (cold brew…) visible sur tous les écrans, tant que l’app est ouverte.</span></span><Switch checked={experimental.value.pill} onChange={(v) => setExperimental('pill', v)} label="Pilule d’état" /></div>
+      <div class="set-row"><span class="grow"><b>Queue de Lemur-nim</b><span class="muted small">Elle passe de temps en temps à l’accueil.</span></span><Switch checked={experimental.value.tail} onChange={(v) => setExperimental('tail', v)} label="Queue de Lemur-nim" /></div>
+      <div class="set-row"><span class="grow"><b>Chrono sur l’écran verrouillé</b><span class="muted small">Pendant un chrono, le temps s’affiche dans le lecteur « En lecture » (écran verrouillé, parfois l’îlot). Un son silencieux tourne : il remplace ta musique le temps du chrono. À tester sur ton iPhone.</span></span><Switch checked={npOn} onChange={(v) => { setNowPlayingEnabled(v); setNpOn(v); }} label="Chrono sur l’écran verrouillé" /></div>
       <div class="set-row"><span class="grow"><b>Niveau</b></span><Segmented small value={s.level} onChange={(v) => updateSettings({ level: v as typeof s.level })} options={[['guide', 'Guidé'], ['expert', 'Expert']]} /></div>
       <div class="set-row"><span class="grow"><b>Météo réelle</b><span class="muted small">Position arrondie à ~10 km, demandée une fois</span></span><Switch checked={s.weather} onChange={async (v) => { await updateSettings({ weather: v }); refreshWeather(true); }} label="Météo réelle" /></div>
       <div class="set-row"><span class="grow"><b>Contexte (démo)</b><span class="muted small">Forcer fête, météo ou saison</span></span>
@@ -41,6 +48,8 @@ export function SettingsSheet() {
           {ALL_CONTEXT_KEYS.map((k) => <option value={k}>{CONTEXTS[k].label}</option>)}
         </select>
       </div>
+      <a class="set-row" href="#shortcuts" onClick={close}><span class="grow"><b>Raccourcis iPhone</b><span class="muted small">Mini-widgets : noter, sachet, minuteur</span></span><span class="muted">›</span></a>
+      <a class="set-row" href="#wardrobe" onClick={close}><span class="grow"><b>Garde-robe de Lemur-nim</b><span class="muted small">Thèmes par pays, accessoires fun</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#custom" onClick={close}><span class="grow"><b>Mes boissons et pâtisseries</b><span class="muted small">Photo, icône ou logo, couleur</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#fetes" onClick={close}><span class="grow"><b>Mes fêtes</b><span class="muted small">Costumes, fonds, dates à ta façon, catalogue</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#stock" onClick={close}><span class="grow"><b>Sachets, thés et sirops</b><span class="muted small">Stock, prix, fiches, photos</span></span><span class="muted">›</span></a>

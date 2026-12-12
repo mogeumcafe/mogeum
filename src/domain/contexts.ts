@@ -3,7 +3,8 @@ import type { Cat } from './types';
 export type Fx = 'sun' | 'rain' | 'snow' | 'petal' | 'stars' | 'bats' | 'none';
 export type Costume =
   | 'gat' | 'umbrella' | 'strawhat' | 'glasses' | 'santa' | 'scarfR' | 'witch' | 'pumpkin' | 'bunny' | 'egg'
-  | 'crescent' | 'lantern' | 'beanie' | 'scarfB' | 'flowers' | 'hearts' | 'sign' | 'cap' | 'party' | 'cake';
+  | 'crescent' | 'lantern' | 'beanie' | 'scarfB' | 'flowers' | 'hearts' | 'sign' | 'cap' | 'party' | 'cake'
+  | 'beret' | 'hachimaki' | 'sombrero' | 'headphones' | 'toque' | 'roundglasses' | 'mustache' | 'bowtie' | 'flagscarf' | 'cup' | 'croissant' | 'jebena';
 export type PickColor = 'lat' | 'esp' | 'fil' | 'ice' | 'lil';
 
 export interface Pick { name: string; reason: string; iced: boolean; color: PickColor; cat: Cat; syrup?: string }

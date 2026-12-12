@@ -18,7 +18,7 @@ export function Trends() {
   const [wk, setWk] = useState<number | null>(null);
   const [beanSel, setBeanSel] = useState<number | null>(null);
   const coffees = (useLive(() => db.beans.where('family').equals('cafe').toArray()) ?? []);
-  const all = useLive(() => db.entries.toArray()) ?? [];
+  const all = (useLive(() => db.entries.toArray()) ?? []).filter((e) => !e.guest);
   const t = now.value;
   const bs = useMemo(() => buckets(all, period, t), [all, period, Math.floor(t / 3_600_000)]);
   const filtered = filterEntries(all, { where, cat: null });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft } from '../../src/domain/prepare';
+import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft, quickEntry, QUICK_DRINKS } from '../../src/domain/prepare';
 import { defaultGear, migrateGear } from '../../src/data/gear';
 import type { Pick } from '../../src/domain/contexts';
 import type { Syrup } from '../../src/domain/types';
@@ -77,5 +77,15 @@ describe('motif de latte art', () => {
     const s = { ...initialPrepare(pick, 'Entier'), art: 'rosetta' };
     expect(buildEntry(s, undefined, undefined, 1).art).toBe('rosetta');
     expect(buildEntry({ ...s, milk: 'Sans lait' }, undefined, undefined, 1).art).toBeUndefined();
+  });
+});
+
+describe('servir vite', () => {
+  it('invité : dose du panier, stock décompté, marqué invité ; pour moi : pas marqué', () => {
+    const bean = { id: 4, family: 'cafe' } as never;
+    const g = quickEntry(QUICK_DRINKS[0], bean, 'Entier', 10, [16, 32], true, 5);
+    expect(g.guest).toBe(true); expect(g.doseG).toBe(16); expect(g.yieldG).toBe(32); expect(g.grind).toBe(10); expect(g.beanId).toBe(4); expect(g.syrupId).toBeUndefined();
+    expect(quickEntry(QUICK_DRINKS[4], bean, 'Avoine', 9, undefined, false, 5)).toMatchObject({ drink: 'Latte', doseG: 18, milkType: 'Avoine' });
+    expect(quickEntry(QUICK_DRINKS[4], bean, 'Avoine', 9, undefined, false, 5).guest).toBeUndefined();
   });
 });

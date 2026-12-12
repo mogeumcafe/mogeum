@@ -4,6 +4,7 @@ import { groupPlaces } from '../../domain/places';
 import { LemurFace } from '../../components/Lemur';
 import { useKv } from '../../db/kv';
 import { project, roundCoord, type Coord } from '../../domain/map';
+import { parseMapLink } from '../../domain/maplink';
 import { tileView } from '../../domain/tiles';
 import { Switch } from '../../components/Controls';
 import { addFav, removeFav, type FavPlace } from '../../domain/favplaces';
@@ -22,6 +23,14 @@ export function Places() {
   const [favs, setFavs] = useKv<FavPlace[]>('favplaces', []);
   const [favName, setFavName] = useState('');
   const [favCity, setFavCity] = useState('');
+  const [link, setLink] = useState(''); const [linkMsg, setLinkMsg] = useState('');
+  function addFromLink() {
+    const r = parseMapLink(link);
+    if (!r?.name) { setLinkMsg(/goo\.gl|maps\.app/.test(link) ? 'Lien court : ouvre-le dans Maps, partage l’adresse longue, ou utilise le raccourci.' : 'Lien Plans ou Google Maps non reconnu (il faut un nom de lieu).'); return; }
+    setFavs(addFav(favs, r.name, favCity || undefined));
+    if (r.coord) setCoords({ ...coords, [r.name]: r.coord });
+    setLinkMsg(`« ${r.name} » ajouté${r.coord ? ' avec sa position' : ''}.`); setLink('');
+  }
   const [online, setOnline] = useKv<boolean>('maponline', false);
   const coordPts = Object.fromEntries(places.filter((p) => coords[p.name]).map((p) => [p.name, coords[p.name]]));
   const tv = online ? tileView(coordPts, 330, 220) : null;
@@ -63,6 +72,8 @@ export function Places() {
             <button class="btn btn-secondary small-btn" aria-label={`Retirer ${x.name}`} onClick={() => setFavs(removeFav(favs, x.name))}>Retirer</button></div></div>
         ))}</div>}
         <div class="out-row"><input aria-label="Nom de l’adresse préférée" placeholder="Adresse préférée" value={favName} onInput={(e) => setFavName((e.target as HTMLInputElement).value)} /><input aria-label="Ville" placeholder="Ville" value={favCity} onInput={(e) => setFavCity((e.target as HTMLInputElement).value)} /></div>
+        <div class="out-row"><input aria-label="Lien Plans ou Google Maps" placeholder="Coller un lien Plans ou Google Maps" value={link} onInput={(e) => setLink((e.target as HTMLInputElement).value)} /><button class="btn btn-secondary small-btn" disabled={!link.trim()} onClick={addFromLink}>Ajouter</button></div>
+        {linkMsg && <p class="muted small" role="status">{linkMsg}</p>}
         <button class="btn btn-secondary small-btn" disabled={!favName.trim()} onClick={() => { setFavs(addFav(favs, favName, favCity)); setFavName(''); }}>Ajouter aux préférées</button>
       </section>
       <div class="card list">

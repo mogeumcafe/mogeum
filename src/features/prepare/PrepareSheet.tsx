@@ -41,9 +41,9 @@ export function PrepareSheet() {
   const [guide, setGuide] = useState(false);
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); setSaved(false); setAdded(0); dirty.current = false;
+  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home', place: req?.preset?.place?.slice(0, 80) ?? '', price: req?.preset?.price?.slice(0, 10) ?? '', pastry: req?.preset?.pastry?.slice(0, 40) ?? null }); setSaved(false); setAdded(0); dirty.current = false;
     const d = readDraft(localStorage.getItem('mogeum-draft'), Date.now());
-    if (d && (req?.pick === undefined)) { setSt(d); setResumed(true); } else setResumed(false);
+    if (d && req?.pick === undefined && !req?.preset?.place && !req?.preset?.price) { setSt(d); setResumed(true); } else setResumed(false);
   } }, [open, req?.pick, req?.where, ctx.key]);
   useEffect(() => {
     if (!open) return;

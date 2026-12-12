@@ -4,6 +4,7 @@ import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
 import { deleteEntry, updateEntry } from '../../db/ops';
 import { Recipes } from './Recipes';
+import { Ranking } from './Ranking';
 import { TASTES, buildPrompt, dialIn } from '../../domain/advice';
 import { Peek } from '../../components/Peek';
 import { Segmented } from '../../components/Controls';
@@ -17,7 +18,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
   const [cat, setCat] = useState<Cat | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [edit, setEdit] = useState<Entry | null>(null);
-  const [view, setView] = useState<'journal' | 'recettes'>(() => (location.hash.includes('recettes') ? 'recettes' : 'journal'));
+  const [view, setView] = useState<'journal' | 'recettes' | 'classement'>(() => (location.hash.includes('recettes') ? 'recettes' : 'journal'));
   const [limit, setLimit] = useState(40);
   const all = useLive(() => db.entries.orderBy('at').reverse().toArray()) ?? [];
   const list = all.filter((e) => (where === 'all' || e.where === where) && (!cat || e.cat === cat) && (!initialDay || (e.at >= initialDay && e.at < initialDay + 86_400_000)));
@@ -33,8 +34,8 @@ export function Journal({ initialDay }: { initialDay?: number }) {
   return (
     <div class="screen scr journal">
       <div class="page-head"><div><div class="muted small">{all.length} boissons dans le carnet</div><h1>Carnet</h1></div></div>
-      <div class="glass period-bar"><Segmented value={view} onChange={(v) => setView(v as 'journal' | 'recettes')} options={[['journal', 'Journal'], ['recettes', 'Recettes']]} /></div>
-      {view === 'recettes' ? <Recipes /> : <>
+      <div class="glass period-bar"><Segmented value={view} onChange={(v) => setView(v as 'journal' | 'recettes' | 'classement')} options={[['journal', 'Journal'], ['recettes', 'Recettes'], ['classement', 'Classement']]} /></div>
+      {view === 'recettes' ? <Recipes /> : view === 'classement' ? <Ranking /> : <>
       <div class="hscroll scr chips">
         {chip('Tout', where === 'all' && !cat, () => { setWhere('all'); setCat(null); })}
         {chip('Maison', where === 'home', () => setWhere(where === 'home' ? 'all' : 'home'))}
@@ -54,7 +55,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                 <div class="entry">
                   <button class="entry-row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : e.id!)}>
                     <IdentityTile name={e.drink} iced={!!e.iced} color={CAT_COLOR[e.cat]} />
-                    <span class="grow"><span class="hd entry-name">{e.drink}</span><span class="muted small">{e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span>
+                    <span class="grow"><span class="hd entry-name">{e.drink}</span><span class="muted small">{e.guest ? 'Invité' : e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span>
                     <span class="muted small">{hour(e.at)}</span>
                   </button>
                   {isOpen && (

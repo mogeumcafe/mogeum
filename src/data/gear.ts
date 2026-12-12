@@ -72,6 +72,12 @@ export const TOOL_DOSES: { id: string; name: string; unit: string; def: number; 
 export interface GearState {
   own: Record<string, boolean>; grinder: number; basket: string; baskets: Record<string, [number, number]>;
   autoTemp: number; autoTex: number; grind: Record<string, number>; temps: Record<string, number>; doses: Record<string, number>;
+  /** Réglages de mouture mémorisés par moulin : changer de moulin ne perd pas les réglages de l'autre. */
+  grindBy?: Record<string, Record<string, number>>;
+  /** Noms saisis à la main (« Autre moulin… », autre machine). */
+  grinderName?: string; machineName?: string;
+  /** Matériel hors catalogue, ajouté par l'utilisateur (coché via `own`). */
+  custom?: { id: string; name: string; cat: string }[];
 }
 export const defaultGear = (): GearState => ({
   own: { ...DEFAULT_OWN }, grinder: 0, basket: 'dn', baskets: Object.fromEntries(BASKETS.map((b) => [b.id, [b.dose, b.yieldG] as [number, number]])),
@@ -104,4 +110,29 @@ export function applyProfile(g: GearState, p: ToolProfile): GearState {
   if (p.outil === 'moulin') for (const [k, v] of Object.entries(p.reglages)) if (k in next.grind) next.grind[k === 'espresso' ? 'esp' : k] = v;
   if (p.outil === 'moulin' && 'espresso' in p.reglages) next.grind.esp = p.reglages.espresso;
   return next;
+}
+
+export const CUSTOM_CATS = ['Machine et paniers', 'Méthodes café', 'Thé et matcha', 'Accessoires de barista', 'Autre'];
+
+/** Nom affiché du moulin : celui du catalogue, ou celui saisi pour « Autre moulin… ». */
+export const grinderLabel = (g: GearState) => (GRINDERS[g.grinder]?.[0] === 'Autre moulin…' ? g.grinderName?.trim() || 'Mon moulin' : GRINDERS[g.grinder]?.[0] ?? 'Mon moulin');
+const grinderKey = (g: GearState) => String(g.grinder);
+
+/** Change de moulin : on range les clics actuels sous l'ancien, on reprend ceux déjà réglés pour le nouveau, sinon les valeurs de départ. */
+export function switchGrinder(g: GearState, next: number): GearState {
+  if (next === g.grinder) return g;
+  const by = { ...(g.grindBy ?? {}), [grinderKey(g)]: { ...g.grind } };
+  const restored = by[String(next)] ?? defaultGear().grind;
+  return { ...g, grinder: next, grind: { ...restored }, grindBy: by };
+}
+
+export function addCustomTool(g: GearState, name: string, cat: string): GearState {
+  const n = name.trim();
+  if (!n) return g;
+  const id = 'c-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + (g.custom?.length ?? 0);
+  return { ...g, custom: [...(g.custom ?? []), { id, name: n, cat }], own: { ...g.own, [id]: true } };
+}
+export function removeCustomTool(g: GearState, id: string): GearState {
+  const own = { ...g.own }; delete own[id];
+  return { ...g, custom: (g.custom ?? []).filter((c) => c.id !== id), own };
 }

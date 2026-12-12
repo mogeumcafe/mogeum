@@ -4,6 +4,8 @@ import { defaultGear, GEAR_CATS, migrateGear, type GearState } from '../../data/
 import { RECIPES, recipeStatus } from '../../data/recipes';
 import { Switch } from '../../components/Controls';
 import { MyRecipes } from './MyRecipes';
+import { startTimer, type LongTimer } from '../../domain/longtimer';
+import { now } from '../../state';
 import { POUROVERS, type PourRecipe } from '../../data/pourover';
 import { PourRunner } from './PourRunner';
 
@@ -14,6 +16,7 @@ export function Recipes() {
   const g = migrateGear(raw);
   const [only, setOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [timers, setTimers] = useKv<LongTimer[]>('timers', []);
   const [pour, setPour] = useState<PourRecipe | null>(null);
   const [fam, setFam] = useState<'cafe' | 'the'>('cafe');
   const rows = RECIPES.filter((r) => r.family === fam).map((r) => ({ r, s: recipeStatus(r, g.own) })).filter((x) => !only || x.s.can);
@@ -35,6 +38,12 @@ export function Recipes() {
             {open === r.id && (
               <div class="entry-detail">
                 <ol class="recipe-steps">{r.steps.map((t) => <li>{t}</li>)}</ol>
+                {r.id === 'cold' && (
+                  <div class="my-fields">
+                    <div class="muted small">Minuteur : la recette dit 12 à 16 h au frais. Il se retrouve sur l’accueil ; l’app ne sonne pas si elle est fermée.</div>
+                    <div class="hscroll scr chips">{[12, 14, 16].map((h) => <button class="chip" onClick={() => setTimers([...timers, startTimer('Cold brew', h, now.value)])}>Lancer {h} h</button>)}</div>
+                  </div>
+                )}
                 <div class="muted small">À côté : <b style="color:var(--tx)">{r.pastry}</b></div>
               </div>
             )}

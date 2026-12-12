@@ -260,12 +260,14 @@ test('Lemur-nim guette selon la présence choisie, jamais sur Tendances', async 
   await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Sobre' }).click();
   await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.waitForTimeout(400);
   await page.goto('/?rm=1#gear');
   await expect(page.locator('.peek')).toHaveCount(0, { timeout: 40_000 });
   await page.goto('/?rm=1#today');
   await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Farceur' }).click();
   await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.waitForTimeout(400);
   await page.goto('/?rm=1#gear');
   await expect(page.locator('.peek')).toHaveCount(1, { timeout: 40_000 });
   await page.goto('/?rm=1#trends');
@@ -404,7 +406,7 @@ test('Guide animé : motif de latte art pendant la préparation', async ({ page 
   await expect(g).toBeVisible();
   await expect(g.locator('svg.gesture')).toBeVisible();
   for (let i = 0; i < 4; i++) await g.getByRole('button', { name: 'Suivant' }).click();
-  await expect(g.getByText(/Le balancement vient du poignet/)).toBeVisible();
+  await expect(g.getByText(/Astuce : Le balancement vient du poignet/)).toBeVisible();
   await g.getByRole('button', { name: 'Terminé' }).click();
   await expect(g).toHaveCount(0);
 });
@@ -414,4 +416,123 @@ test('Guide animé : geste du pour over depuis le V60 Hoffmann', async ({ page }
   await page.getByRole('button', { name: /V60 Hoffmann/ }).click({ timeout: 40_000 });
   await page.getByRole('button', { name: 'Guide du geste' }).click();
   await expect(page.getByRole('dialog', { name: 'Guide Versement en spirale' })).toBeVisible();
+});
+
+test('Cold brew : lancer un minuteur de 14 h, visible sur l\u2019accueil', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.locator('.entry-name', { hasText: 'Cold brew' }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Lancer 14 h' }).click();
+  await page.evaluate(() => { location.hash = '#today'; });
+  await expect(page.getByText(/Encore 1[34] h/)).toBeVisible({ timeout: 40_000 });
+});
+
+test('Garde-robe : thème France appliqué à Lemur-nim', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#wardrobe');
+  await page.getByRole('button', { name: 'France' }).click({ timeout: 40_000 });
+  await expect(page.getByText(/Un petit crème et un croissant/)).toBeVisible();
+  await page.getByRole('button', { name: 'Casque' }).click();
+  await expect(page.getByRole('button', { name: 'Casque' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Débordements : aucun écran ne dépasse la largeur d\u2019un iPhone, champs à 16 px minimum', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/?demo=1&rm=1#today');
+  await expect(page.locator('h1.hero-greet')).toBeVisible({ timeout: 40_000 });
+  const routes = ['today', 'journal', 'recettes', 'trends', 'places', 'stock', 'gear', 'tea', 'fetes', 'custom', 'wardrobe', 'studio'];
+  const bad: string[] = [];
+  for (const r of routes) {
+    await page.evaluate((h) => { location.hash = '#' + h; }, r);
+    await page.waitForTimeout(700);
+    const res = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth; const out: string[] = [];
+      document.querySelectorAll('.screen *').forEach((el) => {
+        const e = el as HTMLElement; if (e.closest('.hscroll, .sr-only, .scrim, svg *, [aria-hidden="true"]')) return;
+        const b = e.getBoundingClientRect(); if (b.width && (b.right > w + 1 || b.left < -1)) out.push(e.tagName.toLowerCase() + '.' + (e.className?.toString?.().split(' ')[0] ?? '') + ' ' + Math.round(b.left) + '→' + Math.round(b.right));
+      });
+      const small = [...document.querySelectorAll('.screen input, .screen select, .screen textarea')].filter((i) => parseFloat(getComputedStyle(i).fontSize) < 16).length;
+      return { scroll: document.documentElement.scrollWidth - w, out: out.slice(0, 4), small };
+    });
+    if (res.scroll > 0 || res.out.length || res.small) bad.push(r + ' : ' + JSON.stringify(res));
+  }
+  expect(bad, bad.join('\n')).toEqual([]);
+});
+
+test('Lien direct #noter (app Raccourcis) : ouvre Préparer en extérieur', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#noter');
+  await expect(page.getByPlaceholder(/Adresse/)).toBeVisible({ timeout: 40_000 });
+  expect(page.url()).toContain('#today');
+});
+
+test('Débordements : même sur un petit iPhone (320 px), sombre', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?demo=1&rm=1#today');
+  await expect(page.locator('h1.hero-greet')).toBeVisible({ timeout: 40_000 });
+  const routes = ['today', 'journal', 'recettes', 'trends', 'places', 'stock', 'gear', 'tea', 'fetes', 'custom', 'wardrobe', 'studio'];
+  const bad: string[] = [];
+  for (const r of routes) {
+    await page.evaluate((h) => { location.hash = '#' + h; }, r);
+    await page.waitForTimeout(700);
+    const res = await page.evaluate(() => {
+      const w = document.documentElement.clientWidth; const out: string[] = [];
+      document.querySelectorAll('.screen *').forEach((el) => {
+        const e = el as HTMLElement; if (e.closest('.hscroll, .sr-only, .scrim, svg *, [aria-hidden="true"]')) return;
+        const b = e.getBoundingClientRect(); if (b.width && (b.right > w + 1 || b.left < -1)) out.push(e.tagName.toLowerCase() + '.' + (e.className?.toString?.().split(' ')[0] ?? '') + ' ' + Math.round(b.left) + '→' + Math.round(b.right));
+      });
+      const small = [...document.querySelectorAll('.screen input, .screen select, .screen textarea')].filter((i) => parseFloat(getComputedStyle(i).fontSize) < 16).length;
+      return { scroll: document.documentElement.scrollWidth - w, out: out.slice(0, 4), small };
+    });
+    if (res.scroll > 0 || res.out.length || res.small) bad.push(r + ' : ' + JSON.stringify(res));
+  }
+  expect(bad, bad.join('\n')).toEqual([]);
+});
+test('Lien direct #noter avec paramètres : lieu et prix préremplis', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#noter?lieu=Tanat%20Victoria&prix=4,5');
+  await expect(page.getByPlaceholder(/Adresse/)).toHaveValue('Tanat Victoria', { timeout: 40_000 });
+  await expect(page.getByLabel('Prix', { exact: true })).toHaveValue('4,5');
+});
+
+test('Mini-widgets : #sachet prérempli, #minuteur lancé, écran Raccourcis', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#sachet?nom=Kenya%20AA&prix=15&poids=250');
+  await expect(page.getByLabel('Nom du paquet')).toHaveValue('Kenya AA', { timeout: 40_000 });
+  await expect(page.getByText(/60,00 € \/ kg/)).toBeVisible();
+  await page.evaluate(() => { location.hash = '#minuteur?nom=Cold%20brew&h=14'; });
+  await page.evaluate(() => { location.hash = '#today'; });
+  await expect(page.getByText(/Encore 1[34] h/)).toBeVisible({ timeout: 20_000 });
+  await page.evaluate(() => { location.hash = '#shortcuts'; });
+  await expect(page.getByRole('heading', { name: 'Raccourcis' }).first()).toBeVisible();
+  await expect(page.getByText('Enregistrer un sachet')).toBeVisible();
+});
+
+test('Adresses : coller un lien Plans ajoute le lieu avec sa position', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#places');
+  await page.getByLabel('Lien Plans ou Google Maps').fill('https://maps.apple.com/?ll=48.8647,2.3490&q=Buddy%20Buddy', { timeout: 40_000 });
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).first().click();
+  await expect(page.getByText(/« Buddy Buddy » ajouté avec sa position/)).toBeVisible();
+  await expect(page.locator('.entry-name', { hasText: 'Buddy Buddy' })).toBeVisible();
+});
+
+test('Servir vite : un invité décompte le stock sans compter dans mes stats', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: 'Espresso', exact: true }).click({ timeout: 40_000 });
+  await expect(page.getByText('Espresso servi (invité)')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#journal'; });
+  await expect(page.locator('.entry-row', { hasText: 'Invité' }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Classement' }).click();
+  await expect(page.getByRole('button', { name: 'Sachets' })).toBeVisible();
+});
+
+test('Expérimental : pilule d’état et queue de Lemur-nim, désactivées par défaut', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await expect(page.locator('h1.hero-greet')).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.status-pill')).toHaveCount(0);
+  await page.evaluate(() => { location.hash = '#minuteur?nom=Cold%20brew&h=14'; });
+  await page.evaluate(() => { location.hash = '#today'; });
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByRole('switch', { name: 'Pilule d’état' }).click();
+  await page.getByRole('switch', { name: 'Queue de Lemur-nim' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await expect(page.locator('.status-pill')).toContainText('Cold brew', { timeout: 20_000 });
+  await expect(page.locator('.hero-lemur.tail-on')).toHaveCount(1);
 });

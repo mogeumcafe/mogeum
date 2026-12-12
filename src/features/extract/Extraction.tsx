@@ -4,6 +4,8 @@ import { buildEntry, defaultBean, findSyrup } from '../../domain/prepare';
 import { saveEntry } from '../../db/ops';
 import { fmtChrono, timeVerdict } from '../../domain/chrono';
 import { useWakeLock } from '../../components/wakeLock';
+import { useNowPlaying } from '../../services/nowplaying';
+import { fmtClock } from '../../domain/nowplaying';
 
 /** Mode focus : décor en retrait, grands chiffres, chrono lisible, pas de mascotte. */
 export function Extraction() {
@@ -15,6 +17,7 @@ export function Extraction() {
   const [saved, setSaved] = useState(false);
   const t0 = useRef(0);
   useWakeLock(!!st);
+  useNowPlaying(run, st?.pick.name ?? 'Extraction', fmtClock(Math.floor(ms / 1000)));
 
   useEffect(() => { if (st) { setMs(0); setRun(false); setSaved(false); } }, [st]);
   useEffect(() => {

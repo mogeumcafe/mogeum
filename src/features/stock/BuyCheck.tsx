@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { db } from '../../state';
+import { db, buyPreset } from '../../state';
 import { useKv } from '../../db/kv';
 import { fmtEur } from '../../domain/stock';
 import type { Bean } from '../../domain/types';
@@ -11,8 +11,10 @@ const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return N
 /** Devant le paquet en boutique : photo lue en local (OCR chargé au premier scan) ou saisie à la main ; prix au kg et par dose comparés à mes sachets. */
 export function BuyCheck({ beans }: { beans: Bean[] }) {
   const [wish, setWish] = useKv<WishItem[]>('wishlist', []);
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState(''); const [price, setPrice] = useState(''); const [weight, setWeight] = useState('');
+  const pre = buyPreset.value;
+  const [open, setOpen] = useState(!!pre);
+  const [name, setName] = useState(pre?.name ?? ''); const [price, setPrice] = useState(pre?.price ?? ''); const [weight, setWeight] = useState(pre?.weight ?? '');
+  if (pre) buyPreset.value = null;
   const [scan, setScan] = useState<'' | 'load' | 'fail' | 'done'>('');
   async function scanPhoto(file: File) {
     setScan('load');

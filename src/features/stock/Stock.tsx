@@ -31,7 +31,9 @@ export function Stock() {
   const [kind, setKind] = useState<StockKind>('cafe');
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
-  const items: Item[] = kind === 'sirop' ? syrups.map((s) => ({ ...s, kind: 'sirop' as const })) : beans.filter((b) => b.family === kind).map((b) => ({ ...b, kind: kind as 'cafe' | 'the' }));
+  const [showOld, setShowOld] = useState(false);
+  const oldCount = kind === 'sirop' ? 0 : beans.filter((b) => b.family === kind && b.archived).length;
+  const items: Item[] = kind === 'sirop' ? syrups.map((s) => ({ ...s, kind: 'sirop' as const })) : beans.filter((b) => b.family === kind && !!b.archived === showOld).map((b) => ({ ...b, kind: kind as 'cafe' | 'the' }));
   const [sel, setSel] = useState<{ item: Item; rect: DOMRect } | null>(null);
   const [adding, setAdding] = useState(false);
   const title = { cafe: 'Sachets', the: 'Thés', sirop: 'Sirops' }[kind];
@@ -52,9 +54,10 @@ export function Stock() {
       <PageHead title={title} sub={`${items.length} ${kind === 'cafe' ? 'cafés' : kind === 'the' ? 'thés' : 'sirops'}`} back={{ href: '#today', label: 'Aujourd’hui' }} />
       <div class="glass period-bar"><Segmented value={kind} onChange={(v) => { setKind(v as StockKind); setSel(null); }} options={[['cafe', 'Cafés'], ['the', 'Thés'], ['sirop', 'Sirops']]} /></div>
       <Peek />
+      {oldCount > 0 || showOld ? <div class="hscroll scr chips"><button class="chip" aria-pressed={!showOld} onClick={() => setShowOld(false)}>En cours</button><button class="chip" aria-pressed={showOld} onClick={() => setShowOld(true)}>Archivés ({oldCount})</button></div> : null}
       <div class="stock-grid">
         {items.map((it) => <Card item={it} onOpen={(el) => open(it, el)} />)}
-        <button class="card stock-card add-card" onClick={addItem} disabled={adding} aria-label={`Ajouter ${kind === 'sirop' ? 'un sirop' : kind === 'the' ? 'un thé' : 'un sachet'}`}><span class="add-plus">+</span><b>Ajouter</b></button>
+        {!showOld && <button class="card stock-card add-card" onClick={addItem} disabled={adding} aria-label={`Ajouter ${kind === 'sirop' ? 'un sirop' : kind === 'the' ? 'un thé' : 'un sachet'}`}><span class="add-plus">+</span><b>Ajouter</b></button>}
       </div>
       {kind === 'cafe' && <BuyCheck beans={beans} />}
       {items.length === 0 && <div class="empty-note"><Lemur size={90} costume={['gat']} /><p>Rien ici pour l’instant. Ajoute le premier !</p></div>}
@@ -138,6 +141,7 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
         </div>
         <div class="set-actions">
           {item.kind === 'the' ? <a class="btn btn-primary grow" href="#tea" onClick={() => localStorage.setItem('mogeum-tea-id', String(item.id))}>Préparer ce thé</a> : !sy && <button class="btn btn-primary grow" onClick={() => { location.hash = '#today'; }}>Préparer avec ce café</button>}
+          {!sy && <button class="btn btn-secondary" onClick={() => { patch({ archived: !bean.archived }); close(); }}>{bean.archived ? 'Sortir des archives' : 'Archiver'}</button>}
           <button class="btn btn-secondary" onClick={async () => { if (confirm(`Supprimer « ${item.name} » ?`)) { await table.delete(item.id!); close(); } }}>Supprimer</button>
         </div>
       </div>

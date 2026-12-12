@@ -61,3 +61,12 @@ html.rm *, html.rm *::before, html.rm *::after { animation: none !important; tra
 @media (prefers-reduced-motion: reduce) {
   html:not(.rm-off) *, html:not(.rm-off) *::before, html:not(.rm-off) *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* Ressenti app iPhone : pas de zoom, pas de sélection parasite, champs à 16 px (iOS ne zoome pas au focus) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+body { -webkit-touch-callout: none; overflow-x: hidden; }
+button, a, .chip, .tile, svg, h1, h2, h3, .hd { -webkit-user-select: none; user-select: none; }
+input, select, textarea { font-size: 16px; max-width: 100%; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+.screen, .sheet { overflow-wrap: anywhere; }
+img, svg, canvas, video { max-width: 100%; }

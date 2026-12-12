@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { cumulative, stepAt, type PourRecipe } from '../../data/pourover';
 import { signal } from '../../components/signal';
 import { useWakeLock } from '../../components/wakeLock';
+import { useNowPlaying } from '../../services/nowplaying';
+import { fmtClock } from '../../domain/nowplaying';
 import { GestureAnim } from '../../components/GestureAnim';
 import { POUR_GESTURE } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
@@ -19,7 +21,8 @@ export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void 
     const id = setInterval(() => setMs(performance.now() - t0.current), 100);
     return () => clearInterval(id);
   }, [run]);
-  const t = ms / 1000; const cum = cumulative(r); const k = stepAt(r, t); const s = r.steps[k];
+  const t = ms / 1000;
+  useNowPlaying(run, r.name, fmtClock(Math.floor(t))); const cum = cumulative(r); const k = stepAt(r, t); const s = r.steps[k];
   useEffect(() => { if (run && k !== last.current) { if (last.current !== -1 || k > 0) signal(); last.current = k; } }, [k, run]);
   const done = t >= r.steps[r.steps.length - 1].atS + 90;
   const target = cum[k]; const C = 2 * Math.PI * 70;

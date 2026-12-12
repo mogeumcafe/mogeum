@@ -1,5 +1,5 @@
 /** Recettes filtre à versements, avec leur source. Rien n'est inventé : chiffres publiés par leurs auteurs. */
-export interface PourStep { label: string; /** Eau ajoutée à cette étape (g). */ addG: number; /** Instant visé depuis le début (s). */ atS: number; note?: string }
+export interface PourStep { label: string; /** Eau ajoutée à cette étape (g). */ addG: number; /** Début du versement, depuis le départ du chrono (s). */ atS: number; note?: string }
 export interface PourRecipe { id: string; name: string; source: string; coffeeG: number; waterG: number; steps: PourStep[]; note: string }
 
 export const POUROVERS: PourRecipe[] = [

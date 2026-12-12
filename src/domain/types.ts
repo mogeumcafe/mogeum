@@ -24,6 +24,8 @@ export interface Entry {
   pastryPrice?: number;
   /** Visite à plusieurs éléments (dehors) : les entrées d'une même visite partagent cet identifiant. */
   visitId?: string;
+  /** Servi à un invité : décompte le stock, mais ne compte pas dans mes habitudes ni mes classements. */
+  guest?: boolean;
   /** Motif de latte art tenté (guide de la préparation). */
   art?: string;
   /** Champs perso (« Mes champs ») : nom → valeur. */
@@ -52,6 +54,8 @@ export interface Bean {
   type?: string; tempC?: number; timeS?: number; infusions?: number;
   altitude?: string; variety?: string; harvest?: string;
   photo?: Blob;
+  /** Sachet rangé dans les archives (un sachet vide y va aussi). */
+  archived?: boolean;
 }
 
 export interface Syrup {
