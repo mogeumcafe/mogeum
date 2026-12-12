@@ -318,3 +318,5 @@ html.rm .peek svg { animation: none; }
 .advice { display: grid; gap: 2px; padding: 10px 12px; border-radius: 16px; background: var(--s2); border-left: 3px solid var(--ac); }
 
 .my-fields { display: grid; gap: 8px; }
+
+.map-card { display: grid; gap: 6px; margin-bottom: 12px; }

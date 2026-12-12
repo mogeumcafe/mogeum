@@ -300,6 +300,8 @@ rendu moins translucide fonctionnels.
    Également livrés : panier du matériel lu par Préparer ; visites à plusieurs éléments (`visitId`, une visite = un
    passage) ; filtre à versements **V60 Hoffmann** et **4:6** avec source citée (plein écran, anneau d'eau, chrono
    continu, signal son + flash) ; **bilan** (ressenti, dial-in local sur un seul paramètre, prompt à copier pour une IA).
-   **Reste à faire (décisions à prendre)** : carte Dehors avec épingles (fond en ligne : la zone affichée serait envoyée à
-   un serveur de tuiles ; il faudrait aussi des coordonnées par lieu), scan du paquet (OCR local à mesurer avant
-   adoption), reprise de session et brouillon, « Mes champs » personnalisables.
+   **Adresses** : carte schématique hors ligne (épingles, sans fond de carte, rien n'envoyé) ; la position d'un lieu
+   n'est lue qu'au toucher de « Placer sur la carte » et arrondie à 100 m. Brouillon de préparation repris (6 h) et
+   « Mes champs » personnalisables livrés.
+   **Reste à faire (décisions à prendre)** : fond de carte en ligne (la zone affichée serait envoyée à un serveur de
+   tuiles), scan du paquet (OCR local à mesurer avant adoption).
