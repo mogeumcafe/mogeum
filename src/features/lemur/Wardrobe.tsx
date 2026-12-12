@@ -31,7 +31,11 @@ export function Wardrobe() {
   const [mine, setMine] = useKv<ThemeZone[]>('mythemes', []);
   const [draft, setDraft] = useState<ThemeZone | null>(null);
   const [auto, setAuto] = useAutoCostumes(); const [geosearch] = useKv<boolean>('geosearch', false); const [online] = useKv<boolean>('maponline', false);
-  const activeId = auto ? autoTheme(readCoords(), mine, new Date(), readCache(6 * 3_600_000))?.id : undefined;
+  const [sim, setSim] = useState<string | null>(null);
+  const SIM: [string, string, { lat: number; lon: number } | undefined][] = [['Chez moi', 'home', undefined], ['Madrid', 'madrid', { lat: 40.4168, lon: -3.7038 }], ['Dinan', 'dinan', { lat: 48.455, lon: -2.05 }], ['Tour Eiffel', 'eiffel', { lat: 48.8584, lon: 2.2945 }], ['Tokyo', 'tokyo', { lat: 35.6762, lon: 139.6503 }]];
+  const simPos = sim && sim !== 'home' ? SIM.find((x) => x[1] === sim)?.[2] : readCoords();
+  const activeTheme = auto ? autoTheme(simPos, mine, new Date(), readCache(6 * 3_600_000)) : null;
+  const activeId = activeTheme?.id;
   const r = resolveLook(['gat'], look, mine);
   const c = country(look.country);
   const zone = zoneById(look.geo, mine);
@@ -60,6 +64,9 @@ export function Wardrobe() {
       <section>
         <div class="row-between"><div class="lbl" style="margin:0">Mes thèmes</div><button class="btn btn-secondary small-btn" onClick={() => setDraft({ id: String(Date.now()), name: '', line: '', lat: 0, lng: 0, radiusKm: 0, custom: true })}>Créer un thème</button></div>
         <div class="syrup-row"><span class="grow"><b>Costumes automatiques</b><span class="muted small">Applique tes thèmes de lieu quand la zone et les conditions sont remplies.</span></span><Switch checked={auto} onChange={setAuto} label="Costumes automatiques" /></div>
+        <div class="muted tiny" style="margin-top:8px">Simulateur : si j’étais…</div>
+        <div class="chips-wrap" role="group" aria-label="Simuler une position">{SIM.map(([label, id]) => <button class="chip" aria-pressed={(sim ?? 'home') === id} onClick={() => setSim(id === 'home' ? null : id)}>{label}</button>)}</div>
+        <p class="muted small" role="status">{auto ? (activeTheme ? `Avec cette position, Lemur-nim porte : ${activeTheme.name}.` : 'Avec cette position, aucun de tes thèmes ne s’applique : Lemur-nim reste en classique.') : 'Costumes automatiques coupés : aucun thème ne s’applique tout seul.'} Simulation seulement : rien n’est enregistré.</p>
         {mine.length > 0 && <div class="card list">{mine.map((t) => (
           <div class="entry"><div class="entry-row" style="flex-wrap:wrap"><span class="grow" style="min-width:140px"><span class="hd entry-name">{t.name}</span>{activeId === t.id && <span class="on-badge" style="margin-left:6px">Actif</span>}<span class="muted small" style="display:block">{themeSummary(t)}</span></span>
             <span class="theme-row-actions"><button class="btn btn-secondary small-btn" aria-pressed={look.geo === t.id} onClick={() => setLook({ ...look, geo: look.geo === t.id ? undefined : t.id })}>{look.geo === t.id ? 'Appliqué' : 'Appliquer'}</button>
