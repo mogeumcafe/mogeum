@@ -169,7 +169,7 @@ test('Recettes : filtre selon le matériel', async ({ page }) => {
   await page.getByRole('switch', { name: /Seulement ce que je peux faire/ }).click();
   await expect(page.locator('.entry-name', { hasText: 'Chemex' })).toHaveCount(0);
   await expect(page.locator('.entry-name', { hasText: 'Espresso' })).toBeVisible();
-  await page.locator('.entry-name', { hasText: 'V60' }).click();
+  await page.locator('.entry-name', { hasText: 'Kalita Wave' }).click();
   await expect(page.getByText('Rince le filtre.')).toBeVisible();
   await page.screenshot({ path: 'test-results/recipes.png' });
 });
@@ -254,7 +254,13 @@ test('Lemur-nim guette selon la présence choisie, jamais sur Tendances', async 
   await page.screenshot({ path: 'test-results/journal-peek.png' });
   await page.goto('/?rm=1#gear');
   await expect(page.getByRole('heading', { name: 'Mon matériel' })).toBeVisible({ timeout: 40_000 });
-  await expect(page.locator('.peek')).toHaveCount(0);
+  await expect(page.locator('.peek')).toHaveCount(1);
+  await page.goto('/?rm=1#today');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByRole('button', { name: 'Sobre' }).click();
+  await page.getByRole('button', { name: 'Terminé' }).click();
+  await page.goto('/?rm=1#gear');
+  await expect(page.locator('.peek')).toHaveCount(0, { timeout: 40_000 });
   await page.goto('/?rm=1#today');
   await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Farceur' }).click();
