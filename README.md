@@ -47,7 +47,7 @@ plein écran, un seul gros bouton, écran maintenu allumé pendant les chronos d
 
 **Lemur-nim**, un maki coiffé d'un gat coréen, t'accompagne : coach du geste, humeurs d'entretien, garde-robe par pays.
 
-**Le mode compagnon est optionnel** : une boisson se note directement (Préparer, boisson libre, Servir vite, Noter vite, « Juste enregistrer » sur V60 Hoffmann et 4:6). Les recettes du catalogue, le cold brew, « Mes recettes » et le thé n'ont pas encore de bouton d'enregistrement direct : passe par Préparer.
+**Le mode compagnon est toujours optionnel** : une boisson se note directement (Préparer, boisson libre, Servir vite, Noter vite, « Juste enregistrer » sur V60 Hoffmann, 4:6 et cold brew, « Enregistrer sans suivre » sur « Mes recettes » et le thé). Le stock est décompté dans tous les cas.
 
 Principes : le café d'abord, **pas d'insight sans données suffisantes**, aucune conclusion avec deux essais, un seul
 paramètre à changer à la fois, ni scores ni séries à entretenir.
@@ -97,7 +97,8 @@ Tu as déjà un fichier de départ ? Voir [Démarrer avec ton fichier perso](#d�
 | Suivre un pour over | Carnet › Recettes › **V60 Hoffmann** ou **4:6** : mouture et température visibles avant de démarrer, puis versements, anneau d'eau et chrono continu |
 | Apprendre un motif | Préparer une boisson au lait › **Motif de latte art** › **Guide animé du motif** |
 | Créer ma recette | Carnet › Recettes › **Créer ma recette** : étapes libres, « en même temps que la précédente », chrono optionnel par étape |
-| Lancer un cold brew | Carnet › Recettes › Cold brew › **Lancer 12, 14 ou 16 h** (le temps restant s'affiche sur l'accueil) |
+| Voir mon mois | Accueil › **Ton mois** (ou Réglages › Ton mois) : le Wrapped, présenté par Lemur-nim, avec tes vrais chiffres (boissons, boisson et adresse du mois, grains, coût, notes) ; **Copier le résumé** |
+| Lancer un cold brew | Carnet › Recettes › Cold brew › **Lancer 12, 14 ou 16 h** (le temps restant s'affiche sur l'accueil ; **Enregistrer** quand il est prêt) |
 | Comparer un paquet en boutique | Réglages › **Sachets, thés et sirops** › Cafés › **Comparer un paquet** : photo lue **sur l'appareil**, ou saisie à la main ; prix au kg et à la dose de 18 g |
 | Retrouver mes meilleures adresses | Carnet › **Classement** (adresses regroupées, sachets, archives) |
 | Archiver un sachet | Réglages › Sachets, thés et sirops › la fiche du sachet › **Archiver** (un sachet vide va aux archives) |

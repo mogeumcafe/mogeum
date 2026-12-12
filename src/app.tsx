@@ -25,11 +25,12 @@ import { getKv, setKv } from './db/kv';
 import { startTimer, type LongTimer } from './domain/longtimer';
 import { Shortcuts } from './features/shortcuts/Shortcuts';
 import { Import } from './features/import/Import';
+import { Wrapped } from './features/wrapped/Wrapped';
 
-type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio' | 'custom' | 'wardrobe' | 'shortcuts' | 'import';
-const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom', 'wardrobe', 'shortcuts', 'import'];
+type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio' | 'custom' | 'wardrobe' | 'shortcuts' | 'import' | 'wrapped';
+const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom', 'wardrobe', 'shortcuts', 'import', 'wrapped'];
 const readTab = (): Route => { const h = location.hash.replace('#', '') as Route | 'recettes'; if (h === 'recettes') return 'journal'; return ROUTES.includes(h as Route) ? (h as Route) : 'today'; };
-const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' || r === 'custom' || r === 'wardrobe' || r === 'shortcuts' || r === 'import' ? 'today' : r);
+const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' || r === 'custom' || r === 'wardrobe' || r === 'shortcuts' || r === 'import' || r === 'wrapped' ? 'today' : r);
 
 /** Charge un écran à la demande (studio, carte…) : il reste hors du cœur hors ligne initial. */
 function Lazy({ load }: { load: () => Promise<{ default: ComponentType }> }) {
@@ -89,6 +90,7 @@ export function App() {
         {tab === 'wardrobe' && <Wardrobe />}
         {tab === 'shortcuts' && <Shortcuts />}
         {tab === 'import' && <Import />}
+        {tab === 'wrapped' && <Wrapped />}
         {tab === 'studio' && <Lazy load={() => import('./features/studio/Studio')} />}
       </main>
       <TabBar tab={barTab(tab)} />

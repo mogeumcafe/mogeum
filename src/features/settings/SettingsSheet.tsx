@@ -51,6 +51,7 @@ export function SettingsSheet() {
           {ALL_CONTEXT_KEYS.map((k) => <option value={k}>{CONTEXTS[k].label}</option>)}
         </select>
       </div>
+      <a class="set-row" href="#wrapped" onClick={close}><span class="grow"><b>Ton mois (Wrapped)</b><span class="muted small">Le récap de tes boissons, présenté par Lemur-nim</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#import" onClick={close}><span class="grow"><b>Importer des données</b><span class="muted small">JSON : adresses, recettes, outils, wishlist · SVG : accessoire de Lemur-nim</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#shortcuts" onClick={close}><span class="grow"><b>Raccourcis iPhone</b><span class="muted small">Mini-widgets : noter, sachet, minuteur</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#wardrobe" onClick={close}><span class="grow"><b>Garde-robe de Lemur-nim</b><span class="muted small">Thèmes par pays, accessoires fun</span></span><span class="muted">›</span></a>

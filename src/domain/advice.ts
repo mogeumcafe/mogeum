@@ -9,7 +9,14 @@ export interface Advice { change: string; why: string }
  * Règles locales d'un espresso : un seul paramètre à la fois, jamais de conclusion sans ressenti ni temps.
  * Retourne null quand les données ne suffisent pas.
  */
-export function dialIn(e: Pick<Entry, 'cat' | 'timeS' | 'doseG' | 'yieldG' | 'taste'>): Advice | null {
+export function dialIn(e: Pick<Entry, 'cat' | 'timeS' | 'doseG' | 'yieldG' | 'taste'> & { basket?: string }): Advice | null {
+  const r = dialInCore(e);
+  // Un panier pressurisé masque l'effet de la mouture : on ne conseille alors pas de la changer d'un cran.
+  if (r && (e.basket === 'dp' || e.basket === 'sp') && /^Mouture plus/.test(r.change)) return { change: 'Panier pressurisé : ajuste plutôt la dose ou la sortie', why: `${r.why} Un panier pressurisé masque l’effet de la mouture.` };
+  return r;
+}
+
+function dialInCore(e: Pick<Entry, 'cat' | 'timeS' | 'doseG' | 'yieldG' | 'taste'>): Advice | null {
   if (e.cat !== 'espresso' && e.cat !== 'latte') return null;
   const t = e.taste ?? [];
   const acid = t.includes('acide'), watery = t.includes('aqueux');

@@ -379,3 +379,6 @@ body:has(.focus) .status-pill, body:has(.tut) .status-pill { display: none; }
 @media (prefers-reduced-motion: reduce) { .flash-fx { animation: none; opacity: 0; } }
 
 .mode-bar { margin-bottom: 10px; }
+
+.wrapped-card { text-align: center; padding-block: 22px; }
+.wrapped-big { font-size: 40px; line-height: 1.1; overflow-wrap: anywhere; }

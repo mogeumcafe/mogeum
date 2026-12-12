@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useKv } from '../../db/kv';
-import { cleanRecipe, fmtTimer, groupSteps, type MyRecipe, type MyStep } from '../../domain/myrecipes';
+import { db, useLive } from '../../state';
+import { saveEntry } from '../../db/ops';
+import { defaultBean } from '../../domain/prepare';
+import { defaultGear, migrateGear, type GearState } from '../../data/gear';
+import { cleanRecipe, fmtTimer, groupSteps, myRecipeEntry, type MyRecipe, type MyStep } from '../../domain/myrecipes';
 import { signal } from '../../components/signal';
 import { useWakeLock } from '../../components/wakeLock';
 import { Switch } from '../../components/Controls';
@@ -22,6 +26,9 @@ export function MyRecipes() {
   const [list, setList] = useKv<MyRecipe[]>('myrecipes', []);
   const [draft, setDraft] = useState<MyRecipe | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  const [logged, setLogged] = useState('');
+  const [rawGear] = useKv<GearState>('gear', defaultGear());
+  const beans = useLive(() => db.beans.toArray()) ?? [];
   const setStep = (i: number, p: Partial<MyStep>) => draft && setDraft({ ...draft, steps: draft.steps.map((s, j) => (j === i ? { ...s, ...p } : s)) });
   const save = () => { const c = draft && cleanRecipe(draft); if (!c) return; setList([...list.filter((r) => r.id !== c.id), c]); setDraft(null); };
   return (
@@ -29,6 +36,7 @@ export function MyRecipes() {
       <div class="block-head"><h2>Mes recettes</h2><button class="btn btn-secondary small-btn" onClick={() => setDraft({ id: String(Date.now()), name: '', createdAt: Date.now(), steps: [{ text: '' }] })}>Créer ma recette</button></div>
       {draft && (
         <div class="card pad my-editor">
+          <div class="hscroll scr chips" role="group" aria-label="Type de la recette">{([['espresso', 'Espresso'], ['latte', 'Latte…'], ['filtre', 'Filtre'], ['autre', 'Autre']] as const).map(([c, l]) => <button class="chip" aria-pressed={(draft.cat ?? 'autre') === c} onClick={() => setDraft({ ...draft, cat: c })}>{l}</button>)}</div>
           <input class="my-input" aria-label="Nom de la recette" placeholder="Nom (ex. Latte maison)" value={draft.name} onInput={(e) => setDraft({ ...draft, name: (e.target as HTMLInputElement).value })} />
           {draft.steps.map((s, i) => (
             <div class="my-step">
@@ -62,6 +70,7 @@ export function MyRecipes() {
                   </div>
                 ))}
                 <div class="detail-actions">
+                  <button class="btn btn-primary small-btn" disabled={logged === r.id} onClick={async () => { const g = migrateGear(rawGear); await saveEntry(db, myRecipeEntry(r, defaultBean(beans, g.baskets[g.basket]?.[0] ?? 18), { basket: g.baskets[g.basket], v60: g.doses.v60 }, Date.now())); setLogged(r.id); }}>{logged === r.id ? 'Enregistré' : 'Enregistrer sans suivre'}</button>
                   <button class="btn btn-secondary small-btn" onClick={() => { setDraft({ ...r }); setOpen(null); }}>Modifier</button>
                   <button class="btn btn-secondary small-btn" onClick={() => setList(list.filter((x) => x.id !== r.id))}>Supprimer</button>
                 </div>

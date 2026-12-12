@@ -46,6 +46,7 @@ export function Recipes() {
                 {r.id === 'cold' && (
                   <div class="my-fields">
                     <div class="muted small">Minuteur : la recette dit 12 à 16 h au frais. Il se retrouve sur l’accueil ; l’app ne sonne pas si elle est fermée.</div>
+                    <button class="btn btn-secondary small-btn" onClick={async () => { await saveEntry(db, { at: Date.now(), drink: 'Cold brew', cat: 'filtre', where: 'home', beanId: defaultBean(beans, g.doses.cold)?.id, doseG: defaultBean(beans, g.doses.cold) ? g.doses.cold : undefined }); setLogged('Cold brew'); }}>Juste enregistrer</button>
                     <div class="hscroll scr chips">{[12, 14, 16].map((h) => <button class="chip" onClick={() => setTimers([...timers, startTimer('Cold brew', h, Date.now())])}>Lancer {h} h</button>)}</div>
                   </div>
                 )}

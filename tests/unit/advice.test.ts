@@ -12,6 +12,10 @@ describe('dial-in local', () => {
   it('amer mais très court : pas de mouture plus grosse', () => {
     expect(dialIn({ cat: 'espresso', timeS: 15, taste: ['amer'] })?.change).toMatch(/distribution/);
   });
+  it('panier pressurisé : pas de conseil de mouture', () => {
+    expect(dialIn({ cat: 'espresso', timeS: 18, taste: ['acide'], basket: 'dp' })?.change).toMatch(/pressurisé/);
+    expect(dialIn({ cat: 'espresso', timeS: 18, taste: ['acide'], basket: 'dn' })?.change).toMatch(/plus fine/);
+  });
   it('aqueux : le ratio avant la mouture', () => {
     expect(dialIn({ cat: 'espresso', timeS: 27, taste: ['aqueux'] })?.change).toMatch(/sortie/);
   });

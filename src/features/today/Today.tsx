@@ -152,7 +152,7 @@ export function Today() {
           </section>
 
           <section class="block rise" style="animation-delay:1s">
-            <div class="block-head"><h2>Cette semaine</h2><a class="muted bold" href="#trends">Tendances ›</a></div>
+            <div class="block-head"><h2>Cette semaine</h2><span><a class="muted bold" href="#wrapped">Ton mois ›</a> <a class="muted bold" href="#trends" style="margin-left:10px">Tendances ›</a></span></div>
             <div class="week">
               <Rings rings={[{ value: share(sum.byCat.latte), color: 'var(--lat)', r: 50 }, { value: share(sum.byCat.espresso), color: 'var(--esp)', r: 37 }, { value: share(sum.byCat.filtre), color: 'var(--fil)', r: 24 }]} />
               <div class="week-nums">

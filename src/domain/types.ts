@@ -26,6 +26,8 @@ export interface Entry {
   visitId?: string;
   /** Servi à un invité : décompte le stock, mais ne compte pas dans mes habitudes ni mes classements. */
   guest?: boolean;
+  /** Panier utilisé (id du matériel) : un panier pressurisé change le conseil de mouture. */
+  basket?: string;
   /** Motif de latte art tenté (guide de la préparation). */
   art?: string;
   /** Champs perso (« Mes champs ») : nom → valeur. */

@@ -48,7 +48,7 @@ Pas de tons terreux « café marron ».
 | filtre menthe                              | `#1FBF9B`                                             | `#1DB794`                                             |
 | glacé ciel                                 | `#3D9BFF`                                             | `#3A8CEB`                                             |
 | thé et chai lilas                          | `#8E6BFF`                                             | `#A98BFF`                                             |
-| chiffres colorés (texte)                   | latte `#C4501A`, espresso `#C42A55`, filtre `#0B8468` | latte `#FF9A6A`, espresso `#FF7C9C`, filtre `#3DD9B3` |
+| chiffres colorés (texte)                   | latte `#AD4410`, espresso `#C42A55`, filtre `#08735A` | latte `#FF9A6A`, espresso `#FF7C9C`, filtre `#3DD9B3` |
 
 - Thème sombre : **graphite neutre**, sans teinte violette, verre moins lumineux, fonds de contexte
   désaturés.

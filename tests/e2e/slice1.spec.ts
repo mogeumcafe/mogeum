@@ -678,3 +678,31 @@ test('Anglais : l’interface se traduit, puis revient en français', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 });
+
+test('Wrapped du mois : récap de vrais chiffres présenté par Lemur-nim', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#wrapped');
+  await expect(page.getByRole('heading', { name: 'Ton mois' })).toBeVisible({ timeout: 40_000 });
+  await expect(page.locator('.wrapped-card').first()).toContainText('Boissons');
+  await page.getByRole('button', { name: 'Copier le résumé' }).click();
+  await expect(page.getByText('Résumé copié.')).toBeVisible();
+});
+
+test('Compagnon optionnel partout : cold brew, Mes recettes et thé s’enregistrent directement', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.locator('.entry-name', { hasText: 'Cold brew' }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Juste enregistrer', exact: true }).click();
+  await expect(page.getByText(/« Cold brew » enregistré au carnet/)).toBeVisible();
+  await page.getByRole('button', { name: 'Créer ma recette' }).click();
+  await page.waitForTimeout(500);
+  await page.getByLabel('Nom de la recette').fill('Mon allongé du matin');
+  await page.getByLabel('Étape 1', { exact: true }).fill('Tout faire à l’œil');
+  await page.getByRole('group', { name: 'Type de la recette' }).getByRole('button', { name: 'Filtre' }).click();
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await page.locator('.entry-name', { hasText: 'Mon allongé du matin' }).click();
+  await page.getByRole('button', { name: 'Enregistrer sans suivre' }).click();
+  await expect(page.getByRole('button', { name: 'Enregistré', exact: true })).toBeVisible();
+  await page.evaluate(() => { location.hash = '#tea'; });
+  await page.getByRole('button', { name: 'Enregistrer sans suivre' }).click({ timeout: 20_000 });
+  await expect(page.getByText('Enregistré', { exact: true })).toBeVisible();
+});

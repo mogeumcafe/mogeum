@@ -65,7 +65,9 @@ export function PrepareSheet() {
 
   async function save() {
     if (saving.current) return; saving.current = true;
-    await saveEntry(db, buildEntry({ ...st, pick: { ...st.pick, name: st.pick.name.trim() || pick.name } }, bean, syrup, Date.now()));
+    const entry = buildEntry({ ...st, pick: { ...st.pick, name: st.pick.name.trim() || pick.name } }, bean, syrup, Date.now());
+    if (entry.where === 'home' && (entry.cat === 'espresso' || entry.cat === 'latte')) entry.basket = gearNow.basket;
+    await saveEntry(db, entry);
     clearDraft();
     setSaved(true);
     const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;

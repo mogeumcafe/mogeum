@@ -66,6 +66,7 @@ export function Tea() {
         </>)}
         {!expert && <StepRow label="Temps" value={`${times[0] ?? 180} s`} onDec={() => setTime(0, -10)} onUp={() => setTime(0, 10)} />}
       </div>
+      {!done && !saved && <button class="btn btn-secondary" style="width:100%" onClick={save}>Enregistrer sans suivre</button>}
       {!done && (
         <div class="card pad tea-timer">
           <div class="muted small">{expert ? `Infusion ${step + 1} sur ${total}` : 'Infusion'}{expert && rinse && step === 0 ? ' · rince avant' : ''}</div>

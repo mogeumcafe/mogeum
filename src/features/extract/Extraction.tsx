@@ -4,6 +4,8 @@ import { buildEntry, defaultBean, findSyrup } from '../../domain/prepare';
 import { saveEntry } from '../../db/ops';
 import { fmtChrono, timeVerdict } from '../../domain/chrono';
 import { useWakeLock } from '../../components/wakeLock';
+import { getKv } from '../../db/kv';
+import { defaultGear, migrateGear, type GearState } from '../../data/gear';
 import { useNowPlaying } from '../../services/nowplaying';
 import { fmtClock } from '../../domain/nowplaying';
 
@@ -15,11 +17,12 @@ export function Extraction() {
   const [ms, setMs] = useState(0);
   const [run, setRun] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [realYield, setRealYield] = useState('');
   const t0 = useRef(0);
   useWakeLock(!!st);
   useNowPlaying(run, st?.pick.name ?? 'Extraction', fmtClock(Math.floor(ms / 1000)));
 
-  useEffect(() => { if (st) { setMs(0); setRun(false); setSaved(false); } }, [st]);
+  useEffect(() => { if (st) { setMs(0); setRun(false); setSaved(false); setRealYield(''); } }, [st]);
   useEffect(() => {
     if (!run) return;
     t0.current = performance.now() - ms;
@@ -36,6 +39,8 @@ export function Extraction() {
     try { localStorage.removeItem('mogeum-draft'); } catch { /* indisponible */ }
     const e = buildEntry(st!, beans.find((b) => b.id === st!.beanId) ?? defaultBean(beans, st!.dose), findSyrup(syrups, st!.pick.syrup), Date.now());
     e.timeS = Math.round(sec);
+    const y = parseFloat(realYield.replace(',', '.')); if (Number.isFinite(y) && y > 0 && y < 400) e.yieldG = y; // sortie pesée, sinon la sortie visée
+    const g = migrateGear(await getKv<GearState>('gear', defaultGear())); if (e.cat !== 'filtre' && e.cat !== 'autre') e.basket = g.basket;
     await saveEntry(db, e);
     setSaved(true);
     setTimeout(close, 900);
@@ -50,6 +55,7 @@ export function Extraction() {
         <div><span class="muted tiny">Sortie visée</span><b class="hd">{st.yieldG} g</b></div>
         <div><span class="muted tiny">Mouture</span><b class="hd">{st.grind}</b></div>
       </div>
+      {!run && ms > 0 && !saved && <label class="edit-field" style="width:100%;max-width:380px"><span class="muted small">Sortie pesée (g), facultatif : sinon la sortie visée est gardée</span><input type="text" inputMode="decimal" aria-label="Sortie pesée" value={realYield} onInput={(ev) => setRealYield((ev.target as HTMLInputElement).value)} /></label>}
       <div class="focus-actions">
         {!saved && <button class="btn btn-secondary" onClick={close}>Annuler</button>}
         {!run && ms === 0 && <button class="btn btn-primary grow" onClick={() => setRun(true)}>Démarrer</button>}
