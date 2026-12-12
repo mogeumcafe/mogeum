@@ -6,6 +6,12 @@ describe('dial-in local', () => {
     expect(dialIn({ cat: 'espresso', timeS: 18, taste: ['acide'] })?.change).toMatch(/plus fine/);
   });
   it('amer → plus gros', () => { expect(dialIn({ cat: 'espresso', taste: ['amer'] })?.change).toMatch(/plus grosse/); });
+  it('acide mais déjà long (> 32 s) : pas d’affinage, on cherche un canal', () => {
+    expect(dialIn({ cat: 'espresso', timeS: 40, taste: ['acide'] })?.change).toMatch(/Ne change pas la mouture/);
+  });
+  it('amer mais très court : pas de mouture plus grosse', () => {
+    expect(dialIn({ cat: 'espresso', timeS: 15, taste: ['amer'] })?.change).toMatch(/fraîcheur/);
+  });
   it('équilibré → ne change rien ; sans données → rien', () => {
     expect(dialIn({ cat: 'espresso', taste: ['équilibré'] })?.change).toMatch(/rien/);
     expect(dialIn({ cat: 'espresso' })).toBeNull();

@@ -3,6 +3,7 @@ import { db, extraction, useLive } from '../../state';
 import { buildEntry, defaultBean, findSyrup } from '../../domain/prepare';
 import { saveEntry } from '../../db/ops';
 import { fmtChrono, timeVerdict } from '../../domain/chrono';
+import { useWakeLock } from '../../components/wakeLock';
 
 /** Mode focus : décor en retrait, grands chiffres, chrono lisible, pas de mascotte. */
 export function Extraction() {
@@ -13,6 +14,7 @@ export function Extraction() {
   const [run, setRun] = useState(false);
   const [saved, setSaved] = useState(false);
   const t0 = useRef(0);
+  useWakeLock(!!st);
 
   useEffect(() => { if (st) { setMs(0); setRun(false); setSaved(false); } }, [st]);
   useEffect(() => {

@@ -13,19 +13,19 @@ export const ART: Tutorial[] = [
     ...BASE,
     { gesture: 'center', text: 'Quand la tasse est à moitié pleine, rapproche le pichet de la surface et remets la tasse à plat. Le blanc commence à se former.' },
     { gesture: 'heart', text: 'Laisse le blanc grossir en place, avec un léger balancement. Quand il est large, relève le pichet.' },
-    { gesture: 'heart', text: 'Termine par un trait : repasse le filet à travers le blanc, du bord vers toi, pour pincer le cœur.' }
+    { gesture: 'heart', text: 'Termine par un trait : repasse le filet à travers le blanc, en t’éloignant de toi, pour pincer le cœur.' }
   ] },
   { id: 'rosetta', name: 'Rosetta', tip: 'Le balancement vient du poignet, pas du bras. Reste régulier : le motif suit le rythme.', steps: [
     ...BASE,
     { gesture: 'center', text: 'Quand le blanc apparaît, pichet près de la surface, commence un balancement régulier de gauche à droite.' },
-    { gesture: 'rosetta', text: 'Tout en balançant, recule lentement vers le bord de la tasse : les feuilles se forment l’une derrière l’autre.' },
-    { gesture: 'rosetta', text: 'Relève le pichet et trace le trait final à travers le motif, dans l’axe, vers l’avant.' }
+    { gesture: 'rosetta', text: 'Tout en balançant, recule lentement vers toi (côté anse) : les feuilles se forment l’une derrière l’autre.' },
+    { gesture: 'rosetta', text: 'Relève le pichet et trace le trait final à travers le motif, dans l’axe, en t’éloignant de toi.' }
   ] },
   { id: 'tulip', name: 'Tulipe', tip: 'Chaque poussée fait un « pétale » : arrête de verser entre les deux pour qu’ils restent nets.', steps: [
     ...BASE,
     { gesture: 'center', text: 'Rapproche le pichet de la surface et verse un premier point de lait blanc, sans bouger.' },
     { gesture: 'tulip', text: 'Arrête, puis verse un deuxième point juste derrière, qui pousse le premier. Répète : les points s’empilent.' },
-    { gesture: 'tulip', text: 'Relève le pichet et trace un trait à travers l’empilement, vers l’avant, pour relier la tulipe.' }
+    { gesture: 'tulip', text: 'Relève le pichet et trace un trait à travers l’empilement, en t’éloignant de toi, pour relier la tulipe.' }
   ] }
 ];
 

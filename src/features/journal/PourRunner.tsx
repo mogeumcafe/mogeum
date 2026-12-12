@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cumulative, stepAt, type PourRecipe } from '../../data/pourover';
 import { signal } from '../../components/signal';
+import { useWakeLock } from '../../components/wakeLock';
 import { GestureAnim } from '../../components/GestureAnim';
 import { POUR_GESTURE } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
@@ -10,6 +11,7 @@ export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void 
   const [run, setRun] = useState(false);
   const [ms, setMs] = useState(0);
   const [guide, setGuide] = useState(false);
+  useWakeLock(true);
   const t0 = useRef(0); const last = useRef(-1);
   useEffect(() => {
     if (!run) return;
