@@ -1,5 +1,6 @@
 import { effect } from '@preact/signals';
 import { settings } from '../state';
+import { hasDict, setDict, translate } from './translate';
 
 /**
  * Mode anglais : l'app est écrite en français ; en anglais, les textes sont traduits à l'affichage à partir d'un dictionnaire
@@ -10,32 +11,9 @@ export const currentLang = (): Lang => (settings.value.lang === 'en' ? 'en' : 'f
 /** Locale des dates et des nombres. */
 export const loc = () => (currentLang() === 'en' ? 'en-GB' : 'fr-FR');
 
-type Rule = [RegExp, (m: RegExpMatchArray) => string];
-const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
-const RULES: Rule[] = [
-  [/^(\d+) boissons? dans le carnet$/, (m) => `${m[1]} ${plural(+m[1], 'drink', 'drinks')} in the journal`],
-  [/^(\d+) visites?$/, (m) => `${m[1]} ${plural(+m[1], 'visit', 'visits')}`],
-  [/^(\d+) étapes?$/, (m) => `${m[1]} ${plural(+m[1], 'step', 'steps')}`],
-  [/^(\d+) adresses?$/, (m) => `${m[1]} ${plural(+m[1], 'place', 'places')}`],
-  [/^Encore (.+)$/, (m) => `${m[1].replace(/^(\d+) h (\d+)$/, '$1 h $2')} left`],
-  [/^Prêt : à filtrer et servir$/, () => 'Ready: strain and serve'],
-  [/^Chrono (\d+ s|\d+ min.*)$/, (m) => `Timer ${m[1]}`],
-  [/^Lancer (\d+) h$/, (m) => `Start ${m[1]} h`],
-  [/^(\d+) boissons?$/, (m) => `${m[1]} ${plural(+m[1], 'drink', 'drinks')}`],
-  [/^Étape (\d+) sur (\d+)$/, (m) => `Step ${m[1]} of ${m[2]}`]
-];
-
-let dict: Record<string, string> = {};
 const ATTRS = ['aria-label', 'placeholder', 'title', 'alt'];
 const origText = new WeakMap<Text, { fr: string; en: string }>();
 const origAttr = new WeakMap<Element, Record<string, { fr: string; en: string }>>();
-
-export function translate(s: string): string {
-  const t = s.trim();
-  if (!t) return s;
-  const hit = dict[t] ?? RULES.reduce<string | undefined>((a, [re, fn]) => a ?? (re.test(t) ? fn(t.match(re)!) : undefined), undefined);
-  return hit === undefined ? s : s.replace(t, hit);
-}
 
 function doText(n: Text) {
   const cur = n.data; const saved = origText.get(n);
@@ -67,7 +45,7 @@ function restore(root: Node) {
 let obs: MutationObserver | null = null;
 async function start() {
   if (obs) return;
-  if (!Object.keys(dict).length) dict = (await import('./en.json')).default as Record<string, string>;
+  if (!hasDict()) setDict((await import('./en.json')).default as Record<string, string>);
   document.documentElement.lang = 'en';
   walk(document.body, doText, doAttrs);
   obs = new MutationObserver((muts) => {
