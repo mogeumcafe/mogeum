@@ -316,3 +316,18 @@ test('Dehors : l’accueil propose Noter vite et ouvre Préparer en extérieur',
   await page.getByRole('button', { name: 'Noter vite' }).click();
   await expect(page.getByPlaceholder(/Adresse/)).toBeVisible();
 });
+
+test('Mes recettes : créer une recette avec étapes en parallèle et chrono optionnel', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.getByRole('button', { name: 'Créer ma recette' }).click({ timeout: 40_000 });
+  await page.getByLabel('Nom de la recette').fill('Latte maison');
+  await page.getByLabel('Étape 1', { exact: true }).fill('Moudre le café');
+  await page.getByRole('button', { name: '+ Étape' }).click();
+  await page.getByLabel('Étape 2', { exact: true }).fill('Faire mousser le lait');
+  await page.getByRole('switch', { name: /Étape 2 en même temps/ }).click();
+  await page.getByLabel('Chrono étape 2').fill('30');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await page.locator('.entry-name', { hasText: 'Latte maison' }).click();
+  await expect(page.getByText('En même temps')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Chrono 30 s/ })).toBeVisible();
+});

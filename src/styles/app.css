@@ -294,3 +294,17 @@ html.rm .peek svg { animation: none; }
 /* Interrupteur Maison / Dehors */
 .mode-bar { border-radius: 18px; padding: 4px; margin: 10px 16px 0; }
 .mode-bar .seg { background: transparent; }
+
+/* Mes recettes : étapes libres, en parallèle, chrono optionnel */
+.my-editor { display: grid; gap: 10px; margin-bottom: 10px; }
+.my-input { font-size: 16px; padding: 10px; border-radius: 14px; border: 1px solid var(--ln); background: var(--s); color: var(--tx); width: 100%; box-sizing: border-box; }
+.my-num { font-size: 16px; width: 72px; padding: 8px; border-radius: 12px; border: 1px solid var(--ln); background: var(--s); color: var(--tx); margin-left: 6px; }
+.my-step { display: grid; gap: 6px; }
+.my-opts { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.my-par { display: flex; align-items: center; gap: 8px; }
+.my-group { display: grid; gap: 6px; padding: 8px 0; }
+.my-group.par { border-left: 3px solid var(--ac); padding-left: 10px; }
+.my-run { display: flex; align-items: center; gap: 8px; }
+.flash-fx { position: fixed; inset: 0; background: var(--ac); opacity: .55; z-index: 999; pointer-events: none; animation: flashfx .7s ease-out forwards; }
+@keyframes flashfx { to { opacity: 0; } }
+.rm .flash-fx { animation-duration: .01s; }

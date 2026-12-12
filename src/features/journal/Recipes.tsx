@@ -3,6 +3,7 @@ import { useKv } from '../../db/kv';
 import { defaultGear, GEAR_CATS, migrateGear, type GearState } from '../../data/gear';
 import { RECIPES, recipeStatus } from '../../data/recipes';
 import { Switch } from '../../components/Controls';
+import { MyRecipes } from './MyRecipes';
 
 const toolName = (() => { const m = new Map<string, string>(); for (const c of GEAR_CATS) for (const i of c.items) m.set(i.id, i.name); return (id: string) => m.get(id) ?? id; })();
 
@@ -37,6 +38,7 @@ export function Recipes() {
           </div>
         ))}
       </div>
+      <MyRecipes />
       {rows.length === 0 && <div class="empty-note">Rien de faisable avec ce matériel. Coche des outils dans Matériel.</div>}
     </>
   );
