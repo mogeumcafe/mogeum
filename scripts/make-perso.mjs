@@ -24,7 +24,7 @@ const backup = {
     task('meu', 'Nettoyage des meules', 'Timemore C5s ESP Pro · chaque mois', 30)
   ],
   settings: [{
-    key: 'main', theme: 'auto', solid: false, reduceMotion: false, level: 'guide', presence: 'sobre', defaultMilk: 'Entier',
+    key: 'main', theme: 'auto', solid: false, reduceMotion: false, level: 'guide', presence: 'normal', defaultMilk: 'Entier',
     ramadanOffset: 0, eidOffset: 0, birthdays: [{ d: 21, m: 2 }, { d: 28, m: 2 }, { d: 6, m: 8 }], weather: false, firstRun: false
   }],
   kv: [{ key: 'gear', value: gear }]
