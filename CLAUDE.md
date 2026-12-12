@@ -297,6 +297,9 @@ rendu moins translucide fonctionnels.
    étape, signal **son + flash** (pas de vibration : impossible en PWA iPhone) ; **prix de la pâtisserie** et
    pâtisserie libre à l'enregistrement ; **modifier une boisson** du carnet (stock rectifié d'un bloc) ; **coût des
    grains** dans Tendances (prix ÷ poids × dose, seulement si prix et poids connus, matière première seulement).
-   **Reste à faire** : carte Dehors avec épingles (fond en ligne à décider : la zone affichée serait envoyée à un serveur
-   de tuiles), scan du paquet (OCR local à mesurer), recettes structurées à sources (Hoffmann, 4:6), visites à
-   plusieurs éléments (`visitId`), session et bilan guidé, « Mes champs » personnalisables.
+   Également livrés : panier du matériel lu par Préparer ; visites à plusieurs éléments (`visitId`, une visite = un
+   passage) ; filtre à versements **V60 Hoffmann** et **4:6** avec source citée (plein écran, anneau d'eau, chrono
+   continu, signal son + flash) ; **bilan** (ressenti, dial-in local sur un seul paramètre, prompt à copier pour une IA).
+   **Reste à faire (décisions à prendre)** : carte Dehors avec épingles (fond en ligne : la zone affichée serait envoyée à
+   un serveur de tuiles ; il faudrait aussi des coordonnées par lieu), scan du paquet (OCR local à mesurer avant
+   adoption), reprise de session et brouillon, « Mes champs » personnalisables.
