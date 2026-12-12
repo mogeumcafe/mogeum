@@ -79,7 +79,12 @@ export function AssistantSheet() {
     else if (req?.redo !== undefined) { const e = homeEntries.find((x) => x.id === req.redo); if (e) { setRedoId(e.id ?? null); choose(mkPick(e.drink, e.cat, !!e.iced, undefined), 'redo:' + e.drink); } }
     else if (req?.presetName) choose(OTHERS.find((p) => p.name === req.presetName) ?? mkPick(req.presetName, req.presetName.includes('V60') || req.presetName.includes('Cold') ? 'filtre' : 'autre'), 'preset:' + req.presetName);
     else if (req?.recipeId) { const m = mine.find((x) => x.id === req.recipeId); if (m) pickRecipe(m); }
-    else if (homeEntries.length) { /* rien de présélectionné : la dernière boisson reste à un toucher */ }
+    else {
+      // Le bouton d'action doit toujours être utilisable : on présélectionne la dernière boisson maison (jamais une suggestion), à défaut un espresso.
+      const l = recent[0];
+      if (l) { setRedoId(l.id ?? null); setPick(mkPick(l.drink, l.cat, !!l.iced)); setSelKey('redo:' + l.drink); }
+      else { const p = OTHERS.find((x) => x.cat === 'espresso') ?? OTHERS[0]; setPick(p); setSelKey('autre:' + p.name); }
+    }
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -182,7 +187,7 @@ export function AssistantSheet() {
             <div class="asst-fade" aria-hidden="true" />
             <div class="asst-bar">
               <button class="glass press asst-back" aria-label="Retour à l’accueil" onClick={close}><Back /></button>
-              <button class="asst-go press" disabled={!pick} onClick={() => { if (!pick) return; if (door === 'noter') commit(null); else start(pick, door === 'libre', door === 'rituel' ? recipe : null); }}>{GO[door]}</button>
+              <button class="asst-go press" onClick={() => { if (!pick) { document.querySelector('.asst-scroll')?.scrollTo({ top: 0, behavior: 'smooth' }); return; } if (door === 'noter') commit(null); else start(pick, door === 'libre', door === 'rituel' ? recipe : null); }}>{pick ? `${GO[door]} · ${pick.name}` : 'Choisis une boisson'}</button>
             </div>
           </>
         )}

@@ -1,7 +1,7 @@
 {
   "app": "mogeum",
   "version": 1,
-  "exportedAt": "2026-12-12T03:31:11.697Z",
+  "exportedAt": "2026-12-12T17:18:36.764Z",
   "media": false,
   "entries": [],
   "beans": [],
@@ -12,35 +12,35 @@
       "title": "Rinçage de la tête de groupe",
       "where": "Bambino Plus · après chaque jour d’usage",
       "everyDays": 1,
-      "lastDoneAt": 1797046271697
+      "lastDoneAt": 1797095916764
     },
     {
       "key": "pf",
       "title": "Porte-filtre et paniers",
       "where": "Bambino Plus · chaque semaine",
       "everyDays": 7,
-      "lastDoneAt": 1797046271697
+      "lastDoneAt": 1797095916764
     },
     {
       "key": "det",
       "title": "Détartrage",
       "where": "Bambino Plus · tous les 2 à 3 mois",
       "everyDays": 75,
-      "lastDoneAt": 1797046271697
+      "lastDoneAt": 1797095916764
     },
     {
       "key": "eau",
       "title": "Filtre à eau",
       "where": "À remplacer tous les 3 mois",
       "everyDays": 90,
-      "lastDoneAt": 1797046271697
+      "lastDoneAt": 1797095916764
     },
     {
       "key": "meu",
       "title": "Nettoyage des meules",
       "where": "Timemore C5s ESP Pro · chaque mois",
       "everyDays": 30,
-      "lastDoneAt": 1797046271697
+      "lastDoneAt": 1797095916764
     }
   ],
   "settings": [

@@ -77,3 +77,24 @@ describe('fusion profonde', () => {
     expect(r.own['c-x']).toBe(true); expect(r.own.a).toBe(false); expect(r.grind).toEqual({ esp: 10, v60: 22 }); expect(r.grinder).toBe('c5');
   });
 });
+
+describe('export complet pour une mise à jour', () => {
+  it('aller-retour : sachets archivés et en stock, sirops, recettes, adresses, réglages', async () => {
+    const id = (await db.beans.toArray())[0].id!;
+    await db.beans.update(id, { archived: true, process: 'Natural', notes: 'Fruits rouges', bestBefore: '2027-03-01' });
+    await setKvRaw(db, 'myrecipes', [{ id: 'r1', name: 'Chai maison', steps: [], createdAt: 1 }]);
+    await setKvRaw(db, 'favplaces', [{ name: 'Joon', city: 'Paris' }]);
+    const before = { beans: await db.beans.count(), syrups: await db.syrups.count(), archived: (await db.beans.toArray()).filter((b) => b.archived).length };
+    const json = JSON.parse(JSON.stringify(await exportAll(db, true)));
+    await resetEmpty(db);
+    const v = validateBackup(json); if (!v.ok) throw new Error(v.error);
+    await importAll(db, v.backup);
+    expect(await db.beans.count()).toBe(before.beans);
+    expect(await db.syrups.count()).toBe(before.syrups);
+    const back = await db.beans.get(id);
+    expect(back?.archived).toBe(true); expect(back?.process).toBe('Natural'); expect(back?.bestBefore).toBe('2027-03-01');
+    expect((await db.beans.toArray()).filter((b) => b.archived).length).toBe(before.archived);
+    expect((await db.kv.get('myrecipes'))?.value).toEqual([{ id: 'r1', name: 'Chai maison', steps: [], createdAt: 1 }]);
+    expect(await db.kv.get('favplaces')).toBeTruthy();
+  });
+});

@@ -1,3 +1,5 @@
+import { downloadBackup } from '../../db/backup';
+import { writeMeta } from '../../domain/backupReminder';
 import { loc } from '../../i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
@@ -61,6 +63,10 @@ export function Stock() {
         {!showOld && <button class="card stock-card add-card" onClick={addItem} disabled={adding} aria-label={`Ajouter ${kind === 'sirop' ? 'un sirop' : kind === 'the' ? 'un thé' : 'un sachet'}`}><span class="add-plus">+</span><b>Ajouter</b></button>}
       </div>
       {kind === 'cafe' && <BuyCheck beans={beans} />}
+      <div class="card pad export-row">
+        <span class="grow"><b>Exporter toutes mes données</b><span class="muted small">Sachets en stock et archivés, sirops, carnet, recettes, adresses, réglages et photos : un seul fichier à réimporter après une mise à jour.</span></span>
+        <button class="btn btn-secondary small-btn" onClick={() => downloadBackup(db).then(() => writeMeta({ lastBackupAt: Date.now(), snoozedUntil: undefined }, Date.now()))}>Exporter</button>
+      </div>
       {items.length === 0 && <div class="empty-note"><Lemur size={56} costume={['gat']} /><p>Rien ici pour l’instant. Ajoute le premier !</p></div>}
       {sel && live && <Fiche item={{ ...live, kind: sel.item.kind } as Item} rect={sel.rect} root={rootRef.current} onClose={() => setSel(null)} />}
     </div>
@@ -88,7 +94,7 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
   const base = root?.closest('.phone')?.getBoundingClientRect() ?? { left: 0, top: 0, width: innerWidth, height: innerHeight };
   const t = rect.top - base.top, l = rect.left - base.left, r = base.width - (rect.left - base.left) - rect.width, b = base.height - (rect.top - base.top) - rect.height;
   useEffect(() => { const id = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true))); return () => cancelAnimationFrame(id); }, []);
-  const close = () => { setOn(false); setTimeout(onClose, document.documentElement.classList.contains('rm') ? 0 : 520); };
+  const close = () => { setOn(false); setTimeout(onClose, document.documentElement.classList.contains('rm') ? 0 : 380); };
   const sy = item.kind === 'sirop';
   const bean = item as Bean, syrup = item as Syrup;
   const f = sy ? syrupFacts(syrup) : beanFacts(bean);
@@ -98,7 +104,9 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
   async function onPhoto(e: Event) { const i = e.target as HTMLInputElement; const file = i.files?.[0]; i.value = ''; if (file) patch({ photo: await shrinkPhoto(file) }); }
   const lastUses = useLive(() => db.entries.orderBy('at').reverse().filter((e) => (sy ? e.syrupId : e.beanId) === item.id).limit(3).toArray(), [item.id, sy]) ?? [];
   const rest = !sy ? restDays(bean.roastedOn, now.value) : undefined;
-  const clip = on ? 'inset(0px 0px 0px 0px round 0px)' : `inset(${t}px ${r}px ${b}px ${l}px round 24px)`;
+  // Ouverture/fermeture en transform + opacité (composités par le GPU) : bien plus fluide qu'un clip-path sur toute la fiche.
+  const sc = Math.max(0.2, Math.min(1, rect.width / base.width));
+  const motion = on ? 'transform:none;opacity:1;border-radius:0' : `transform:translate(${l}px,${t}px) scale(${sc});opacity:0;border-radius:${Math.round(24 / sc)}px`;
 
   const field = (label: string, value: string | number | undefined, key: string, opts: { num?: boolean; suffix?: string } = {}) => (
     <label class={`field ${expert ? 'edit' : ''}`}><span class="muted tiny">{label}{expert && <i>modifier</i>}</span>
@@ -109,7 +117,7 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
   const info = (label: string, value: string) => <div class="field"><span class="muted tiny">{label}</span><b>{value}</b></div>;
 
   return (
-    <div class={`fiche ${on ? 'on' : ''}`} style={`clip-path:${clip}`} role="dialog" aria-label={item.name}>
+    <div class={`fiche ${on ? 'on' : ''}`} style={motion} role="dialog" aria-label={item.name}>
       <div class="fiche-hero" style={`background:${photo ? `center/cover url(${photo})` : heroBg(item.color)}`}>
         {!photo && <Illustration kind={item.kind} color={item.color} />}
         <button class="glass back-btn" onClick={close} aria-label="Fermer">‹</button>
@@ -146,8 +154,8 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
         {lastUses.length > 0 && <div class="fields"><div class="lbl">Dernières préparations</div>{lastUses.map((e) => <div class="field"><span class="muted tiny">{new Date(e.at).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span><b>{e.drink}</b></div>)}</div>}
         <div class="set-actions">
           {item.kind === 'the' ? <a class="btn btn-primary grow" href="#tea" onClick={() => localStorage.setItem('mogeum-tea-id', String(item.id))}>Préparer ce thé</a> : !sy && <button class="btn btn-primary grow" onClick={() => { location.hash = '#today'; openAssistant({ beanId: item.id }); }}>Préparer avec ce café</button>}
-          {!sy && <button class="btn btn-secondary" onClick={() => { patch({ archived: !bean.archived }); close(); }}>{bean.archived ? 'Sortir des archives' : 'Archiver'}</button>}
-          <button class="btn btn-secondary" onClick={async () => { if (confirm(`Supprimer « ${item.name} » ?`)) { await table.delete(item.id!); close(); } }}>Supprimer</button>
+          {!sy && <button class="btn btn-secondary small-btn" onClick={() => { patch({ archived: !bean.archived }); close(); }}>{bean.archived ? 'Sortir des archives' : 'Archiver'}</button>}
+          <button class="btn btn-secondary small-btn" onClick={async () => { if (confirm(`Supprimer « ${item.name} » ?`)) { await table.delete(item.id!); close(); } }}>Supprimer</button>
         </div>
       </div>
     </div>
