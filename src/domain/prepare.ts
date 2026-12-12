@@ -14,12 +14,14 @@ export interface PrepareState {
   where: 'home' | 'out';
   place: string;
   price: string;
+  pastryPrice: string;
 }
 
+const parsePrice = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) && Number(v.replace(',', '.')) >= 0 ? Number(v.replace(',', '.')) : undefined);
 export const ratioOf = (dose: number, yieldG: number) => Math.round((yieldG / dose) * 10) / 10;
 
 export function initialPrepare(pick: Pick, defaultMilk: string, grind = 9): PrepareState {
-  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: 18, yieldG: 36, grind, where: 'home', place: '', price: '' };
+  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: 18, yieldG: 36, grind, where: 'home', place: '', price: '', pastryPrice: '' };
 }
 
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
@@ -41,10 +43,11 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
   return {
     at, drink: s.pick.name, cat, iced: s.iced, where: s.where,
     place: s.where === 'out' ? s.place.trim() || undefined : undefined,
-    price: s.price.trim() !== '' && Number.isFinite(Number(s.price.replace(',', '.'))) ? Number(s.price.replace(',', '.')) : undefined,
+    price: parsePrice(s.price),
     beanId: s.where === 'home' ? bean?.id : undefined, doseG: cat === 'autre' || s.where === 'out' ? undefined : s.dose, yieldG: cat === 'autre' || s.where === 'out' ? undefined : s.yieldG, grind: s.grind,
     milkType: hasMilk ? s.milk : undefined, milkAuto: hasMilk && !s.iced ? s.auto : undefined,
     syrupId: syrupOn ? syrup!.id : undefined, syrupMl: syrupOn ? syrup!.doseMl : undefined,
-    pastry: s.pastry ?? undefined
+    pastry: s.pastry ?? undefined,
+    pastryPrice: s.pastry ? parsePrice(s.pastryPrice) : undefined
   };
 }

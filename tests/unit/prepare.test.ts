@@ -30,3 +30,12 @@ describe('migration du matériel', () => {
     expect(g.grind.kalita).toBe(23); expect(g.doses.kalita).toBe(16);
   });
 });
+
+describe('pâtisserie avec prix', () => {
+  it('le prix de la pâtisserie est lu, et ignoré sans pâtisserie', () => {
+    const s = { ...initialPrepare(pick, 'Entier'), where: 'out' as const, place: 'Café X', price: '4,50', pastry: 'Cookie', pastryPrice: '3,2' };
+    const e = buildEntry(s, undefined, undefined, 1);
+    expect(e.price).toBe(4.5); expect(e.pastryPrice).toBe(3.2);
+    expect(buildEntry({ ...s, pastry: null }, undefined, undefined, 1).pastryPrice).toBeUndefined();
+  });
+});

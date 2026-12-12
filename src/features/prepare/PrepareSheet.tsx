@@ -120,6 +120,12 @@ export function PrepareSheet() {
         <div class="hscroll scr chips">
           {['Aucune', ...PASTRIES, ...Object.values(identities.value).filter((i) => i.kind === 'pastry').map((i) => i.name)].map((p) => <button class="chip" aria-pressed={(st.pastry ?? 'Aucune') === p} onClick={() => set({ pastry: p === 'Aucune' ? null : p })}>{p}</button>)}
         </div>
+        {st.pastry && (
+          <div class="out-row">
+            <input aria-label="Prix de la pâtisserie" inputMode="decimal" placeholder={`Prix ${st.pastry.toLowerCase()} €`} value={st.pastryPrice} onInput={(e) => set({ pastryPrice: (e.target as HTMLInputElement).value })} />
+            <input aria-label="Autre pâtisserie" placeholder="Autre pâtisserie" onChange={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v) set({ pastry: v }); }} />
+          </div>
+        )}
 
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>

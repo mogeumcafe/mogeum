@@ -87,7 +87,7 @@ const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return N
 
 /** Modifier une boisson déjà enregistrée : le stock est rectifié d'un bloc (dose rendue puis retirée). */
 function EditEntry({ value, onChange, onSave, onCancel }: { value: Entry; onChange: (e: Entry) => void; onSave: () => void; onCancel: () => void }) {
-  const f = (label: string, key: 'doseG' | 'yieldG' | 'timeS' | 'syrupMl' | 'price', unit: string) => (
+  const f = (label: string, key: 'doseG' | 'yieldG' | 'timeS' | 'syrupMl' | 'price' | 'pastryPrice', unit: string) => (
     <label class="edit-field"><span class="muted tiny">{label}</span>
       <input type="text" inputMode="decimal" value={value[key] ?? ''} onInput={(ev) => onChange({ ...value, [key]: num((ev.target as HTMLInputElement).value) })} />
       <span class="muted tiny">{unit}</span></label>
@@ -95,7 +95,7 @@ function EditEntry({ value, onChange, onSave, onCancel }: { value: Entry; onChan
   return (
     <div class="edit-entry">
       <div class="muted small">Le stock sera rectifié : l'ancienne quantité est rendue, la nouvelle retirée.</div>
-      <div class="edit-grid">{f('Dose', 'doseG', 'g')}{f('Tasse', 'yieldG', 'g')}{f('Temps', 'timeS', 's')}{value.syrupId ? f('Sirop', 'syrupMl', 'ml') : null}{f('Prix', 'price', '€')}</div>
+      <div class="edit-grid">{f('Dose', 'doseG', 'g')}{f('Tasse', 'yieldG', 'g')}{f('Temps', 'timeS', 's')}{value.syrupId ? f('Sirop', 'syrupMl', 'ml') : null}{f('Prix', 'price', '€')}{value.pastry ? f('Prix ' + value.pastry.toLowerCase(), 'pastryPrice', '€') : null}</div>
       <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={onCancel}>Annuler</button><button class="btn btn-primary small-btn" onClick={onSave}>Enregistrer</button></div>
     </div>
   );

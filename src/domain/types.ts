@@ -21,6 +21,7 @@ export interface Entry {
   syrupId?: number;
   syrupMl?: number;
   pastry?: string;
+  pastryPrice?: number;
   price?: number;
   note?: string;
   rating?: number;
