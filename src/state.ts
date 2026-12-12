@@ -33,10 +33,16 @@ export const weather = signal<import('./domain/context').Weather | undefined>(un
 export async function refreshWeather(ask = false) {
   if (!settings.value.weather) { weather.value = undefined; return; }
   const m = await import('./services/weather');
-  weather.value = m.readCache() ?? (ask ? await m.locateAndFetch() : undefined);
+  const fresh = m.readCache();
+  if (fresh) { weather.value = fresh; return; }
+  // Périmée : on recharge (position déjà accordée ou dernière position arrondie) ; en dernier recours on garde l'ancienne valeur.
+  weather.value = (ask ? await m.locateAndFetch() : await m.refreshQuietly()) ?? m.readCache(Infinity);
 }
 
 setInterval(() => { now.value = Date.now(); }, 60_000);
+// Météo : rechargée toutes les 30 min tant que l'app est ouverte (si elle est activée), pour que l'ambiance suive.
+setInterval(() => { void refreshWeather(false); }, 30 * 60_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void refreshWeather(false); });
 
 /** Abonnement à une requête Dexie : l'écran se met à jour dès que la base change. */
 export function useLive<T>(fn: () => Promise<T> | T, deps: unknown[] = []): T | undefined {
@@ -55,13 +61,23 @@ export async function updateSettings(patch: Partial<Settings>) {
   await db.settings.put(next);
 }
 
-export async function loadDemo() { await seedDemo(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
+/** Une fois le carnet vidé ou une sauvegarde importée, on ne propose plus les données de démo (mémorisé sur l'appareil). */
+const NODEMO = 'mogeum-nodemo';
+export const demoDismissed = signal<boolean>((() => { try { return localStorage.getItem(NODEMO) === '1'; } catch { return false; } })());
+export function dismissDemo(on = true) { demoDismissed.value = on; try { localStorage.setItem(NODEMO, on ? '1' : '0'); } catch { /* indisponible */ } }
+
+export async function loadDemo() { dismissDemo(false); await seedDemo(db); settings.value = (await db.settings.get('main')) ?? defaultSettings; }
 export async function loadEmpty() {
   await resetEmpty(db);
+  dismissDemo(true);
   try { for (const k of ['mogeum-share-id', 'mogeum-tea-id', 'mogeum-weather']) localStorage.removeItem(k); } catch { /* ignoré */ }
   settings.value = (await db.settings.get('main')) ?? defaultSettings; }
 
 /** Paramètres d'URL utiles à la démo et aux tests : ?demo=1 ?empty=1 ?ctx=halloween ?theme=dark */
+let resolveBooted!: () => void;
+/** Résolue quand la base est prête (données de démo ou carnet vide appliqués) : les liens directs écrivent après. */
+export const booted = new Promise<void>((r) => { resolveBooted = r; });
+
 export async function bootstrap() {
   startIdentities(db);
   const q = new URLSearchParams(location.search);
@@ -76,6 +92,7 @@ export async function bootstrap() {
   if (q.get('theme')) patch.theme = q.get('theme') as Settings['theme'];
   if (q.get('rm')) patch.reduceMotion = q.get('rm') === '1';
   settings.value = { ...s, ...patch };
+  resolveBooted();
   try { await navigator.storage?.persist?.(); } catch { /* ignoré */ }
 }
 

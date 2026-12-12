@@ -108,7 +108,7 @@ function Presets({ g, upd }: { g: GearState; upd: (p: Partial<GearState>) => voi
   const bv = g.baskets[g.basket];
   const setB = (i: 0 | 1, d: number) => { const a: [number, number] = [...bv]; a[i] = Math.max(4, Math.min(60, +(a[i] + d).toFixed(1))); upd({ baskets: { ...g.baskets, [g.basket]: a } }); };
   async function fromFile(e: Event) { const i = e.target as HTMLInputElement; const f = i.files?.[0]; i.value = ''; if (f) setTxt(await f.text()); }
-  function apply() { const r = parseProfile(txt); if (!r.ok) { setMsg(r.error); return; } upd(applyProfile(g, r.profile)); setMsg(`Profil « ${r.profile.modele} » appliqué.`); }
+  function apply() { const r = parseProfile(txt); if (!r.ok) { setMsg(r.error); return; } if (r.profile.outil !== 'moulin') { setMsg('Seul un profil « moulin » est pris en charge pour l’instant.'); return; } upd(applyProfile(g, r.profile)); setMsg(`Profil « ${r.profile.modele} » appliqué.`); }
   const exportProfile = () => JSON.stringify({ outil: 'moulin', modele: grinderLabel(g), reglages: Object.fromEntries(Object.entries(g.grind).map(([k, v]) => [k === 'esp' ? 'espresso' : k, v])), unite: 'clics' }, null, 2);
   return (
     <>

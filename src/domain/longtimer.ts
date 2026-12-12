@@ -7,9 +7,9 @@ export const isReady = (t: LongTimer, now: number) => remainingMs(t, now) === 0;
 
 /** « 11 h 42 », « 8 min », « moins d'une minute ». */
 export function fmtRemaining(ms: number): string {
+  if (ms <= 0) return 'prêt';
+  if (ms < 60_000) return 'moins d’une minute';
   const min = Math.ceil(ms / 60_000);
-  if (min <= 0) return 'prêt';
-  if (min < 1) return 'moins d’une minute';
   if (min < 60) return `${min} min`;
   return `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
 }

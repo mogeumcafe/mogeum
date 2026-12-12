@@ -12,6 +12,7 @@ const CREMA = '#8B5A3C';
 // Le cœur se tire vers l'avant (en s'éloignant du barista) : sa pointe est donc en haut.
 const FLIP = 'translate(0 180) scale(1 -1)';
 
+const LABEL: Record<string, string> = { base: 'verser le lait', center: 'verser au centre', spiral: 'verser en spirale', heart: 'cœur', rosetta: 'rosetta', tulip: 'tulipe', pullHeart: 'trait du cœur', pullRosetta: 'trait de la rosetta', pullTulip: 'trait de la tulipe' };
 const motifOf = (k: GestureKind) => (k === 'pullHeart' ? 'heart' : k === 'pullRosetta' ? 'rosetta' : k === 'pullTulip' ? 'tulip' : k);
 
 export function GestureAnim({ kind, size = 180 }: { kind: GestureKind | 'base'; size?: number }) {
@@ -19,7 +20,7 @@ export function GestureAnim({ kind, size = 180 }: { kind: GestureKind | 'base'; 
   const pull = typeof kind === 'string' && kind.startsWith('pull');
   const grow = !pull;
   return (
-    <svg class={`gesture g-${kind}`} viewBox="0 0 180 180" width={size} height={size} role="img" aria-label={`Geste : ${kind}`}>
+    <svg class={`gesture g-${kind}`} viewBox="0 0 180 180" width={size} height={size} role="img" aria-label={`Geste : ${LABEL[kind] ?? kind}`}>
       <circle cx="90" cy="90" r="80" fill="var(--s2)" stroke="var(--ln)" stroke-width="4" />
       <circle cx="90" cy="90" r="68" fill={CREMA} opacity=".9" />
       <circle cx="90" cy="90" r="68" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" />

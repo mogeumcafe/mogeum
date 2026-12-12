@@ -12,6 +12,11 @@ describe('classement', () => {
     expect(latte.count).toBe(2); expect(latte.avgRating).toBe(4.5);
     expect(r[0].items.find((i) => i.kind === 'pastry')?.label).toBe('Cookie');
   });
+  it('une seule note à 5 ne passe pas devant 40 visites à 4,6', () => {
+    const many = Array.from({ length: 40 }, (_, i) => e({ place: 'Rodé', rating: i < 24 ? 5 : 4, at: i + 1 }));
+    const r = rankPlaces([...many, e({ place: 'Neuf', rating: 5, at: 99 })]);
+    expect(r[0].place).toBe('Rodé');
+  });
   it('les invités ne comptent pas', () => { expect(rankPlaces([e({ place: 'X', guest: true })])).toEqual([]); });
   it('sachets : notes, grammes, archivés ou finis', () => {
     const beans = [{ id: 1, family: 'cafe', remainingG: 0, weightG: 250 }, { id: 2, family: 'cafe', remainingG: 100, weightG: 250, archived: true }, { id: 3, family: 'cafe', remainingG: 100, weightG: 250 }] as Bean[];

@@ -1,12 +1,13 @@
 import type { Weather } from '../domain/context';
 
 const KEY = 'mogeum-weather';
-const MAX_AGE = 3 * 3_600_000;
+/** Au-delà, on recharge : la météo reste d'actualité 45 minutes. */
+const MAX_AGE = 45 * 60_000;
 
 interface Cached { at: number; lat: number; lon: number; w: Weather }
 
-/** Arrondi grossier (~10 km) avant tout appel réseau : on n'envoie jamais la position exacte. */
-export const roundCoord = (v: number) => Math.round(v * 10) / 10;
+/** Arrondi à ~500 m (0,005°) avant tout appel réseau : on n'envoie jamais la position exacte. */
+export const roundCoord = (v: number) => Math.round(v * 200) / 200;
 
 /** Codes météo WMO → pluie / neige. */
 export function fromWmo(code: number, tempC: number): Weather {
@@ -15,8 +16,14 @@ export function fromWmo(code: number, tempC: number): Weather {
   return { tempC, rain, snow };
 }
 
-export function readCache(): Weather | undefined {
-  try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Cached | null; if (c && Date.now() - c.at < MAX_AGE) return c.w; } catch { /* ignoré */ }
+/** Météo en cache si elle est assez récente (par défaut 45 min) ; `Infinity` accepte une valeur périmée. */
+export function readCache(maxAge = MAX_AGE): Weather | undefined {
+  try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Cached | null; if (c && Date.now() - c.at < maxAge) return c.w; } catch { /* ignoré */ }
+  return undefined;
+}
+/** Dernière position (déjà arrondie à ~500 m) mémorisée avec la météo. */
+export function readCoords(): { lat: number; lon: number } | undefined {
+  try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Cached | null; if (c && Number.isFinite(c.lat) && Number.isFinite(c.lon)) return { lat: c.lat, lon: c.lon }; } catch { /* ignoré */ }
   return undefined;
 }
 
@@ -43,4 +50,20 @@ export function locateAndFetch(): Promise<Weather | undefined> {
       { maximumAge: 3_600_000, timeout: 8000, enableHighAccuracy: false }
     );
   });
+}
+
+/**
+ * Rechargement sans rien demander : si la permission de position est déjà accordée, on relit la position ; sinon on réutilise la
+ * dernière position arrondie (~500 m) mémorisée. Jamais de fenêtre de permission ici.
+ */
+export async function refreshQuietly(): Promise<Weather | undefined> {
+  try {
+    const perm = await (navigator.permissions as Permissions | undefined)?.query({ name: 'geolocation' });
+    if (perm?.state === 'granted' && navigator.geolocation) {
+      const w = await new Promise<Weather | undefined>((resolve) => navigator.geolocation.getCurrentPosition((p) => resolve(fetchWeather(p.coords.latitude, p.coords.longitude)), () => resolve(undefined), { maximumAge: 600_000, timeout: 8000 }));
+      if (w) return w;
+    }
+  } catch { /* permissions indisponibles */ }
+  const c = readCoords();
+  return c ? fetchWeather(c.lat, c.lon) : undefined;
 }

@@ -24,7 +24,7 @@ export function Ranking() {
           {places.map((p) => (
             <div class="entry">
               <button class="entry-row" aria-expanded={open === p.place} onClick={() => setOpen(open === p.place ? null : p.place)}>
-                <span class="grow"><span class="hd entry-name">{p.place}</span><span class="muted small">{p.visits} visite{p.visits > 1 ? 's' : ''} · {stars(p.avgRating)}</span></span>
+                <span class="grow"><span class="hd entry-name">{p.place}</span><span class="muted small">{p.visits} visite{p.visits > 1 ? 's' : ''} · {stars(p.avgRating)}{p.ratedCount ? ` (${p.ratedCount} note${p.ratedCount > 1 ? 's' : ''})` : ''}</span></span>
               </button>
               {open === p.place && <div class="entry-detail">{p.items.map((i) => (
                 <div class="my-run"><span class="grow"><b>{i.label}</b> <span class="muted small">{i.kind === 'pastry' ? 'pâtisserie' : 'boisson'}</span></span><span class="muted small">{i.count > 1 ? `×${i.count} · ` : ''}{i.kind === 'drink' ? stars(i.avgRating) : day(i.last)}</span></div>

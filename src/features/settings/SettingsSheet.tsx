@@ -1,7 +1,8 @@
-import { settings, settingsOpen, updateSettings, loadDemo, loadEmpty, refreshWeather } from '../../state';
+import { settings, settingsOpen, updateSettings, loadDemo, loadEmpty, refreshWeather, demoDismissed, dismissDemo } from '../../state';
 import { ALL_CONTEXT_KEYS, CONTEXTS } from '../../domain/contexts';
 import { Segmented, Sheet, Switch } from '../../components/Controls';
 import { useState } from 'preact/hooks';
+import { writeMeta } from '../../domain/backupReminder';
 import { experimental, setExperimental } from '../../services/experimental';
 import { nowPlayingEnabled, setNowPlayingEnabled } from '../../services/nowplaying';
 import { db } from '../../state';
@@ -23,6 +24,7 @@ export function SettingsSheet() {
       if (!confirm(`Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
       setMsg('Restauration en cours…');
       await importAll(db, v.backup);
+      dismissDemo(true);
       settings.value = (await db.settings.get('main')) ?? defaultSettings;
       setMsg(`Sauvegarde restaurée : ${v.backup.entries.length} boissons.`);
     } catch { setMsg('Fichier illisible.'); }
@@ -41,13 +43,14 @@ export function SettingsSheet() {
       <div class="set-row"><span class="grow"><b>Queue de Lemur-nim</b><span class="muted small">Elle passe de temps en temps à l’accueil.</span></span><Switch checked={experimental.value.tail} onChange={(v) => setExperimental('tail', v)} label="Queue de Lemur-nim" /></div>
       <div class="set-row"><span class="grow"><b>Chrono sur l’écran verrouillé</b><span class="muted small">Pendant un chrono, le temps s’affiche dans le lecteur « En lecture » (écran verrouillé, parfois l’îlot). Un son silencieux tourne : il remplace ta musique le temps du chrono. À tester sur ton iPhone.</span></span><Switch checked={npOn} onChange={(v) => { setNowPlayingEnabled(v); setNpOn(v); }} label="Chrono sur l’écran verrouillé" /></div>
       <div class="set-row"><span class="grow"><b>Niveau</b></span><Segmented small value={s.level} onChange={(v) => updateSettings({ level: v as typeof s.level })} options={[['guide', 'Guidé'], ['expert', 'Expert']]} /></div>
-      <div class="set-row"><span class="grow"><b>Météo réelle</b><span class="muted small">Position arrondie à ~10 km, demandée une fois</span></span><Switch checked={s.weather} onChange={async (v) => { await updateSettings({ weather: v }); refreshWeather(true); }} label="Météo réelle" /></div>
+      <div class="set-row"><span class="grow"><b>Météo réelle</b><span class="muted small">Position arrondie à ~500 m, demandée une fois ; recharge toute seule toutes les 30 min</span></span><Switch checked={s.weather} onChange={async (v) => { await updateSettings({ weather: v }); refreshWeather(true); }} label="Météo réelle" /></div>
       <div class="set-row"><span class="grow"><b>Contexte (démo)</b><span class="muted small">Forcer fête, météo ou saison</span></span>
         <select aria-label="Contexte" value={s.forcedContext ?? ''} onChange={(e) => updateSettings({ forcedContext: (e.target as HTMLSelectElement).value || undefined })}>
           <option value="">Automatique</option>
           {ALL_CONTEXT_KEYS.map((k) => <option value={k}>{CONTEXTS[k].label}</option>)}
         </select>
       </div>
+      <a class="set-row" href="#import" onClick={close}><span class="grow"><b>Importer des données</b><span class="muted small">JSON : adresses, recettes, outils, wishlist · SVG : accessoire de Lemur-nim</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#shortcuts" onClick={close}><span class="grow"><b>Raccourcis iPhone</b><span class="muted small">Mini-widgets : noter, sachet, minuteur</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#wardrobe" onClick={close}><span class="grow"><b>Garde-robe de Lemur-nim</b><span class="muted small">Thèmes par pays, accessoires fun</span></span><span class="muted">›</span></a>
       <a class="set-row" href="#custom" onClick={close}><span class="grow"><b>Mes boissons et pâtisseries</b><span class="muted small">Photo, icône ou logo, couleur</span></span><span class="muted">›</span></a>
@@ -56,12 +59,13 @@ export function SettingsSheet() {
       <a class="set-row" href="#gear" onClick={close}><span class="grow"><b>Matériel, réglages, lait et entretien</b><span class="muted small">Outils, mouture, températures, rappels</span></span><span class="muted">›</span></a>
       <div class="set-row"><span class="grow"><b>Sauvegarde</b><span class="muted small">Carnet, stocks, réglages et photos en un fichier JSON</span></span></div>
       <div class="set-actions" style="margin-top:0">
-        <button class="btn btn-secondary grow" onClick={() => downloadBackup(db).then(() => setMsg('Sauvegarde exportée.'))}>Exporter</button>
+        <button class="btn btn-secondary grow" onClick={() => downloadBackup(db).then(() => { writeMeta({ lastBackupAt: Date.now(), snoozedUntil: undefined }, Date.now()); setMsg('Sauvegarde exportée.'); })}>Exporter</button>
         <label class="btn btn-secondary grow" style="cursor:pointer">Importer<input type="file" accept="application/json,.json" class="sr-only" onChange={onImport} /></label>
       </div>
       {msg && <p class="muted small" role="status" style="margin:8px 4px 0">{msg}</p>}
+      {demoDismissed.value && <p class="muted small" style="margin:8px 4px 0">Mode perso : pour repartir à neuf, « Carnet vide », puis « Importer » ton fichier perso (<code>perso/mogeum-perso.json</code>).</p>}
       <div class="set-actions">
-        <button class="btn btn-secondary grow" onClick={() => { if (confirm('Remplacer le carnet par des données de démonstration ?')) void loadDemo(); }}>Données de démo</button>
+        {!demoDismissed.value && <button class="btn btn-secondary grow" onClick={() => { if (confirm('Remplacer le carnet par des données de démonstration ?')) void loadDemo(); }}>Données de démo</button>}
         <button class="btn btn-secondary grow" onClick={() => { if (confirm('Tout effacer : carnet, stocks, matériel, fêtes perso et photos ? Pense à exporter avant.')) void loadEmpty(); }}>Carnet vide</button>
       </div>
       <button class="btn btn-primary" style="width:100%;margin-top:10px" onClick={close}>Terminé</button>

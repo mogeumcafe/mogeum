@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { db, buyPreset } from '../../state';
 import { useKv } from '../../db/kv';
 import { fmtEur } from '../../domain/stock';
@@ -14,7 +14,7 @@ export function BuyCheck({ beans }: { beans: Bean[] }) {
   const pre = buyPreset.value;
   const [open, setOpen] = useState(!!pre);
   const [name, setName] = useState(pre?.name ?? ''); const [price, setPrice] = useState(pre?.price ?? ''); const [weight, setWeight] = useState(pre?.weight ?? '');
-  if (pre) buyPreset.value = null;
+  useEffect(() => { if (buyPreset.value) buyPreset.value = null; }, []);
   const [scan, setScan] = useState<'' | 'load' | 'fail' | 'done'>('');
   async function scanPhoto(file: File) {
     setScan('load');
@@ -22,8 +22,8 @@ export function BuyCheck({ beans }: { beans: Bean[] }) {
       const { createWorker } = await import('tesseract.js');
       const dir = `${import.meta.env.BASE_URL}ocr`;
       const worker = await createWorker('fra', 1, { workerPath: `${dir}/worker.min.js`, corePath: dir, langPath: dir, gzip: true, workerBlobURL: false });
-      const { data } = await worker.recognize(file);
-      await worker.terminate();
+      let data: { text: string };
+      try { ({ data } = await worker.recognize(file)); } finally { await worker.terminate(); }
       const g = parsePack(data.text);
       if (g.name) setName(g.name);
       if (g.price) setPrice(String(g.price).replace('.', ','));

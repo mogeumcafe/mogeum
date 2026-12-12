@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { db, homeMode, now, prepareOpen, setHomeMode, settings, settingsOpen, useLive, weather } from '../../state';
 import { LongTimers } from './LongTimers';
+import { BackupReminder } from './BackupReminder';
 import { experimental } from '../../services/experimental';
 import { QUICK_DRINKS, defaultBean, quickEntry } from '../../domain/prepare';
 import { saveEntry, deleteEntry } from '../../db/ops';
 import { defaultGear, migrateGear, type GearState } from '../../data/gear';
-import { useLook } from '../lemur/Wardrobe';
+import { useLook, useCustomAccessory, useMyThemes } from '../lemur/Wardrobe';
 import { country, resolveLook } from '../../domain/wardrobe';
+import { zoneById } from '../../domain/geotheme';
 import { groupPlaces } from '../../domain/places';
 import { Segmented } from '../../components/Controls';
 import { useKv } from '../../db/kv';
@@ -46,7 +48,8 @@ export function Today() {
   const grams = useCountUp(sum.gramsHome, ctx.key);
   const empty = total === 0;
   const [rawGear] = useKv<GearState>('gear', defaultGear());
-  const [guestMode, setGuestMode] = useState(true);
+  const [guestMode, setGuestModeRaw] = useState(() => { try { return localStorage.getItem('mogeum-guest') !== '0'; } catch { return true; } });
+  const setGuestMode = (v: boolean) => { setGuestModeRaw(v); try { localStorage.setItem('mogeum-guest', v ? '1' : '0'); } catch { /* indisponible */ } };
   const [served, setServed] = useState<{ id: number; name: string } | null>(null);
   async function serve(i: number) {
     const g = migrateGear(rawGear); const pk = QUICK_DRINKS[i];
@@ -54,11 +57,13 @@ export function Today() {
     setServed({ id, name: pk.name }); setTimeout(() => setServed((s) => (s?.id === id ? null : s)), 6000);
   }
   const [look] = useLook();
-  const worn = resolveLook(ctx.costume, look);
+  const customAcc = useCustomAccessory();
+  const myThemes = useMyThemes();
+  const worn = resolveLook(ctx.costume, look, myThemes);
   const out = homeMode.value === 'out';
   const open = (pick?: number) => { prepareOpen.value = { pick, where: out ? 'out' : 'home' }; };
   const outEntries = useLive(() => db.entries.where('where').equals('out').reverse().sortBy('at')) ?? [];
-  const places = groupPlaces(outEntries);
+  const places = groupPlaces(outEntries.filter((e) => !e.guest));
   const [favs] = useKv<FavPlace[]>('favplaces', []);
 
   const cafes = beans.filter((b) => b.family === 'cafe').sort((a, b) => b.remainingG - a.remainingG);
@@ -80,8 +85,8 @@ export function Today() {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>
           </button>
         </div>
-        <Lemur class={`bobby hero-lemur ${experimental.value.tail ? 'tail-on' : ''}`} size={214} costume={worn.costume} flag={worn.flag} />
-        <div class="hero-bubble rise" style="animation-delay:.9s"><span class="glass">{empty ? 'Je suis Lemur-nim. Prépare ton premier latte !' : (!ctx.costume.some((c) => c !== 'gat') && country(look.country)?.line) || ctx.bubble}</span></div>
+        <Lemur class={`bobby hero-lemur ${experimental.value.tail ? 'tail-on' : ''}`} size={214} costume={worn.costume} flag={worn.flag} custom={customAcc} />
+        <div class="hero-bubble rise" style="animation-delay:.9s"><span class="glass">{empty ? 'Je suis Lemur-nim. Prépare ton premier latte !' : (!ctx.costume.some((c) => c !== 'gat') && (zoneById(look.geo, myThemes) ?? country(look.country))?.line) || ctx.bubble}</span></div>
       </section>
 
       <div class="mode-bar glass"><Segmented value={homeMode.value} onChange={(v) => setHomeMode(v as 'home' | 'out')} options={[['home', 'Maison'], ['out', 'Dehors']]} /></div>
@@ -121,6 +126,7 @@ export function Today() {
         </>
       )}
       <LongTimers />
+      <BackupReminder />
       {out && empty && <div class="watch-empty"><LemurFace mood="ok" /> Ajoute d’abord un premier café pour commencer ton carnet.</div>}
       <section class="prep-zone rise" style={`animation-delay:.6s;${out ? 'display:none' : ''}`}>
         <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>

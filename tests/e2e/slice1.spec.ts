@@ -337,7 +337,7 @@ test('Mes recettes : créer une recette avec étapes en parallèle et chrono opt
 
 test('V60 Hoffmann : plein écran, versement à faire et source', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#recettes');
-  await page.getByRole('button', { name: /V60 Hoffmann/ }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: /^V60 Hoffmann \d/ }).click({ timeout: 40_000 });
   await expect(page.getByText('+ 60 g')).toBeVisible();
   await expect(page.getByText(/Source : James Hoffmann/)).toBeVisible();
   await page.getByRole('button', { name: 'Démarrer' }).click();
@@ -413,7 +413,7 @@ test('Guide animé : motif de latte art pendant la préparation', async ({ page 
 
 test('Guide animé : geste du pour over depuis le V60 Hoffmann', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#recettes');
-  await page.getByRole('button', { name: /V60 Hoffmann/ }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: /^V60 Hoffmann \d/ }).click({ timeout: 40_000 });
   await page.getByRole('button', { name: 'Guide du geste' }).click();
   await expect(page.getByRole('dialog', { name: 'Guide Versement en spirale' })).toBeVisible();
 });
@@ -430,8 +430,8 @@ test('Garde-robe : thème France appliqué à Lemur-nim', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#wardrobe');
   await page.getByRole('button', { name: 'France' }).click({ timeout: 40_000 });
   await expect(page.getByText(/Un petit crème et un croissant/)).toBeVisible();
-  await page.getByRole('button', { name: 'Casque' }).click();
-  await expect(page.getByRole('button', { name: 'Casque' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Casque', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Casque', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Débordements : aucun écran ne dépasse la largeur d\u2019un iPhone, champs à 16 px minimum', async ({ page }) => {
@@ -535,4 +535,107 @@ test('Expérimental : pilule d’état et queue de Lemur-nim, désactivées par 
   await page.getByRole('button', { name: 'Terminé' }).click();
   await expect(page.locator('.status-pill')).toContainText('Cold brew', { timeout: 20_000 });
   await expect(page.locator('.hero-lemur.tail-on')).toHaveCount(1);
+});
+
+test('Après un carnet vide, le bouton Données de démo disparaît (mode perso)', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click({ timeout: 40_000 });
+  await expect(page.getByRole('button', { name: 'Données de démo' })).toBeVisible();
+  await page.getByRole('button', { name: 'Carnet vide' }).click();
+  await expect(page.getByRole('button', { name: 'Données de démo' })).toHaveCount(0);
+  await expect(page.getByText(/Mode perso/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Exporter' })).toBeVisible();
+});
+
+test('Rappel de sauvegarde : apparaît après 30 jours, Plus tard le repousse', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('mogeum-backup-meta', JSON.stringify({ firstSeenAt: Date.now() - 40 * 86_400_000 })));
+  await page.goto('/?demo=1&rm=1#today');
+  await expect(page.getByText('Pense à sauvegarder')).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Plus tard' }).click();
+  await expect(page.getByText('Pense à sauvegarder')).toHaveCount(0);
+});
+
+test('Importer : JSON d’adresses et SVG nettoyé comme accessoire', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#import');
+  await page.getByLabel('Contenu à importer').fill('{"type":"favplaces","items":[{"name":"Joon","city":"Paris"}]}', { timeout: 40_000 });
+  await page.getByRole('button', { name: 'Importer', exact: true }).click();
+  await expect(page.getByText('1 adresse(s) importée(s).')).toBeVisible();
+  await page.getByLabel('Contenu à importer').fill('<svg viewBox="0 0 10 10"><script>alert(1)</script><circle r="3"/></svg>');
+  await expect(page.getByText(/Élément non autorisé/)).toBeVisible();
+  await page.getByLabel('Contenu à importer').fill('<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="#f00"/></svg>');
+  await expect(page.getByRole('heading', { name: 'Accessoire de Lemur-nim' })).toBeVisible();
+  await page.getByRole('button', { name: 'Utiliser comme accessoire' }).click();
+  await expect(page.getByText('Accessoire importé', { exact: true })).toBeVisible();
+});
+
+test('Captures : garde-robe avec accessoires (revue visuelle)', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto('/?demo=1&rm=1#wardrobe');
+  await expect(page.getByRole('button', { name: 'France' })).toBeVisible({ timeout: 40_000 });
+  const shots: [string, string[]][] = [['fr', ['France']], ['jp', ['Japon']], ['it', ['Italie']], ['et', ['Éthiopie']], ['co', ['Colombie']], ['misc', ['Aucun', 'Casque', 'Lunettes rondes', 'Moustache', 'Nœud papillon', 'Tasse de café']]];
+  for (const [name, clicks] of shots) {
+    for (const c of clicks) { await page.getByRole('button', { name: c, exact: true }).first().click(); await page.waitForTimeout(350); }
+    await page.locator('.card.pad').first().screenshot({ path: `test-results/lemur-${name}.png` });
+  }
+});
+
+test('Préparer : renommer la boisson sans passer par une recette', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  const sheet = page.getByRole('dialog', { name: 'Préparer' });
+  await page.waitForTimeout(800);
+  await sheet.getByLabel('Nom de la boisson').fill('Latte du dimanche');
+  await sheet.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.evaluate(() => { location.hash = '#journal'; });
+  await expect(page.locator('.entry-name', { hasText: 'Latte du dimanche' }).first()).toBeVisible({ timeout: 20_000 });
+});
+
+test('Boisson libre : nom et type choisis, enregistrée avec le bon type', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  const sheet = page.getByRole('dialog', { name: 'Préparer' });
+  await page.waitForTimeout(800);
+  await sheet.getByLabel('Nom de la boisson').fill('Mon allongé');
+  await sheet.getByRole('group', { name: 'Type de boisson' }).getByRole('button', { name: 'Filtre' }).click();
+  await sheet.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.evaluate(() => { location.hash = '#journal'; });
+  await page.getByRole('button', { name: 'Filtre', exact: true }).first().click({ timeout: 20_000 });
+  await expect(page.locator('.entry-name', { hasText: 'Mon allongé' }).first()).toBeVisible();
+});
+
+test('Compagnon optionnel : enregistrer un V60 Hoffmann sans lancer le guide', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.getByRole('button', { name: 'Juste enregistrer V60 Hoffmann' }).click({ timeout: 40_000 });
+  await expect(page.getByText(/« V60 Hoffmann » enregistré au carnet/)).toBeVisible();
+});
+
+test('Thème de lieu : Paris (béret, tour Eiffel) et Bretagne (marinière), captures', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#wardrobe');
+  await page.getByRole('button', { name: 'Paris', exact: true }).click({ timeout: 40_000 });
+  await expect(page.getByText(/La tour Eiffel est en vue/)).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.locator('.card.pad').first().screenshot({ path: 'test-results/lemur-geo-paris.png' });
+  await page.getByRole('button', { name: 'Bretagne', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.locator('.card.pad').first().screenshot({ path: 'test-results/lemur-geo-bretagne.png' });
+  await page.getByRole('button', { name: 'Londres', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.locator('.card.pad').first().screenshot({ path: 'test-results/lemur-geo-londres.png' });
+  await page.getByRole('button', { name: 'New York', exact: true }).click();
+  await page.waitForTimeout(400);
+  await page.locator('.card.pad').first().screenshot({ path: 'test-results/lemur-geo-newyork.png' });
+});
+
+test('Mes thèmes : créer un thème perso, l’appliquer, le supprimer', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#wardrobe');
+  await page.getByRole('button', { name: 'Créer un thème' }).click({ timeout: 40_000 });
+  await page.waitForTimeout(500);
+  await page.getByLabel('Nom du thème').fill('Chez moi');
+  await page.getByLabel('Phrase de Lemur-nim').fill('Le meilleur café, c’est ici.');
+  await page.getByRole('button', { name: 'Toque', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Enregistrer le thème' }).click();
+  await expect(page.getByText('Le meilleur café, c’est ici.')).toBeVisible();
+  await page.getByRole('button', { name: 'Supprimer Chez moi' }).click();
+  await expect(page.getByRole('button', { name: 'Supprimer Chez moi' })).toHaveCount(0);
 });

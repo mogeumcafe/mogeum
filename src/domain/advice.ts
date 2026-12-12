@@ -33,5 +33,5 @@ export function buildPrompt(e: Entry, beanName?: string): string {
     e.doseG ? `Dose ${e.doseG} g` : '', e.yieldG ? `sortie ${e.yieldG} g` : '', e.timeS ? `temps ${e.timeS} s` : '', e.grind ? `mouture ${e.grind}` : ''
   ].filter(Boolean);
   const taste = e.taste?.length ? `Ressenti : ${e.taste.join(', ')}.` : 'Ressenti : non noté.';
-  return `${parts[0]} ${parts.slice(1).join(', ')}.\n${taste}\nPropose UN seul paramètre à changer pour le prochain essai, et explique pourquoi en une phrase. Ne conclus rien avec si peu d’essais.`;
+  return `${parts[0]}${parts.length > 1 ? ' ' + parts.slice(1).join(', ') + '.' : ''}\n${taste}\nPropose UN seul paramètre à changer pour le prochain essai, et explique pourquoi en une phrase. Ne conclus rien avec si peu d’essais.`;
 }

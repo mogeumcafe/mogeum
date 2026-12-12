@@ -14,5 +14,16 @@ describe('garde-robe de Lemur-nim', () => {
     const r = resolveLook(['santa'], { head: 'beret', face: 'glasses', country: 'it' });
     expect(r.costume[0]).toBe('santa'); expect(r.costume).not.toContain('beret'); expect(r.costume).toContain('glasses');
   });
+  it('une zone de lieu habille : Paris = béret + tour Eiffel ; mes choix priment', () => {
+    const r = resolveLook(['gat'], { geo: 'paris' });
+    expect(r.costume).toEqual(['beret', 'flagscarf', 'eiffel']); expect(r.flag).toBeTruthy();
+    expect(resolveLook(['gat'], { geo: 'paris', hand: 'cup' }).costume).toEqual(['beret', 'flagscarf', 'cup']);
+    expect(resolveLook(['gat'], { geo: 'bretagne' }).costume).toEqual(['sailor', 'mariniere', 'cup']);
+  });
+  it('un thème perso s’applique avec ses couleurs d’écharpe', () => {
+    const z = { id: 'my-x', name: 'X', line: 'x', lat: 0, lng: 0, radiusKm: 0, head: 'toque' as const, neck: 'flagscarf' as const, flag: ['#111111', '#222222', '#333333'] as [string, string, string] };
+    const r = resolveLook(['gat'], { geo: 'my-x' }, [z]);
+    expect(r.costume).toEqual(['toque', 'flagscarf']); expect(r.flag).toEqual(['#111111', '#222222', '#333333']);
+  });
   it('chaque objet a un emplacement et un nom', () => { for (const i of ITEMS) { expect(i.name).toBeTruthy(); expect(['head', 'face', 'neck', 'hand']).toContain(i.slot); } });
 });

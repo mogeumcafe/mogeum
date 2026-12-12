@@ -8,6 +8,9 @@ import { startTimer, type LongTimer } from '../../domain/longtimer';
 import { now } from '../../state';
 import { POUROVERS, type PourRecipe } from '../../data/pourover';
 import { PourRunner } from './PourRunner';
+import { db, useLive } from '../../state';
+import { saveEntry } from '../../db/ops';
+import { defaultBean, pourEntry } from '../../domain/prepare';
 
 const toolName = (() => { const m = new Map<string, string>(); for (const c of GEAR_CATS) for (const i of c.items) m.set(i.id, i.name); return (id: string) => m.get(id) ?? id; })();
 
@@ -17,6 +20,8 @@ export function Recipes() {
   const [only, setOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [timers, setTimers] = useKv<LongTimer[]>('timers', []);
+  const beans = useLive(() => db.beans.toArray()) ?? [];
+  const [logged, setLogged] = useState('');
   const [pour, setPour] = useState<PourRecipe | null>(null);
   const [fam, setFam] = useState<'cafe' | 'the'>('cafe');
   const rows = RECIPES.filter((r) => r.family === fam).map((r) => ({ r, s: recipeStatus(r, g.own) })).filter((x) => !only || x.s.can);
@@ -53,15 +58,17 @@ export function Recipes() {
       {fam === 'cafe' && (
         <section class="block">
           <div class="block-head"><h2>Filtre à versements</h2></div>
+          {logged && <p class="muted small" role="status">« {logged} » enregistré au carnet ; le stock est décompté.</p>}
           <div class="card list">{POUROVERS.map((p) => (
-            <div class="entry"><button class="entry-row" onClick={() => setPour(p)}>
+            <div class="entry"><div class="entry-row">
               <span class="recipe-dot" style="background:var(--fil)" />
-              <span class="grow"><span class="hd entry-name">{p.name}</span><span class="muted small">{p.coffeeG} g · {p.waterG} g d’eau · {p.source.split(',')[0]}</span></span>
-            </button></div>
+              <button class="grow" style="text-align:left" onClick={() => setPour(p)}><span class="hd entry-name">{p.name}</span><span class="muted small" style="display:block">{p.coffeeG} g · {p.waterG} g d’eau · {p.source.split(',')[0]}</span></button>
+              <button class="btn btn-secondary small-btn" aria-label={`Juste enregistrer ${p.name}`} onClick={async () => { await saveEntry(db, pourEntry(p.name, p.coffeeG, defaultBean(beans), Date.now())); setLogged(p.name); }}>Juste enregistrer</button>
+            </div></div>
           ))}</div>
         </section>
       )}
-      {pour && <PourRunner r={pour} onClose={() => setPour(null)} />}
+      {pour && <PourRunner r={pour} onClose={() => setPour(null)} onSave={async () => { await saveEntry(db, pourEntry(pour.name, pour.coffeeG, defaultBean(beans), Date.now())); }} />}
       <MyRecipes />
       {rows.length === 0 && <div class="empty-note">Rien de faisable avec ce matériel. Coche des outils dans Matériel.</div>}
     </>

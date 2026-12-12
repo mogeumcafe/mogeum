@@ -9,7 +9,8 @@ import { POUR_GESTURE } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
 
 /** Plein écran, une action géante : eau cumulée en anneau, « + N g », chrono qui ne repart jamais à zéro. */
-export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void }) {
+export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () => void; onSave?: () => Promise<void> }) {
+  const [saved, setSaved] = useState(false);
   const [run, setRun] = useState(false);
   const [ms, setMs] = useState(0);
   const [guide, setGuide] = useState(false);
@@ -34,16 +35,17 @@ export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void 
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--s2)" stroke-width="14" />
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--fil)" stroke-width="14" stroke-linecap="round" stroke-dasharray={`${C * (target / r.waterG)} ${C}`} style="transition:stroke-dasharray .4s" />
       </svg>
-      <GestureAnim kind={k === 0 ? 'center' : 'spiral'} size={96} />
+      <GestureAnim kind={k === 0 ? 'center' : r.gesture} size={96} />
       <div class="hd huge" aria-live="polite">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
       <div class="big-add hd">+ {s.addG} g</div>
       <div class="muted">jusqu’à <b>{target} g</b> · {s.label}</div>
       {s.note && <div class="muted small">{s.note}</div>}
-      {done && <div class="muted small">{r.note}</div>}
+      <div class="muted small" style="max-width:340px">{r.note}</div>
       <div class="focus-actions">
         <button class="btn btn-primary btn-giant" onClick={() => setRun(!run)}>{run ? 'Pause' : ms > 0 ? 'Reprendre' : 'Démarrer'}</button>
+        {onSave && <button class="btn btn-secondary" disabled={saved} onClick={async () => { await onSave(); setSaved(true); }}>{saved ? 'Enregistré' : 'Enregistrer'}</button>}
         <button class="btn btn-secondary" onClick={() => setGuide(true)}>Guide du geste</button>
-        <button class="btn btn-secondary" onClick={onClose}>Fermer</button>
+        <button class="btn btn-secondary" onClick={() => { if (!run || confirm('Fermer le chrono en cours ?')) onClose(); }}>Fermer</button>
       </div>
       {guide && <TutorialView t={POUR_GESTURE} onClose={() => setGuide(false)} />}
       <div class="muted tiny">Source : {r.source}</div>

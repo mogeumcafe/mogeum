@@ -1,17 +1,20 @@
 import type { Costume } from './contexts';
+import { zoneById, type ThemeZone } from './geotheme';
 
 /** Garde-robe perso de Lemur-nim : un objet par emplacement + un thème de pays optionnel. */
 export type Slot = 'head' | 'face' | 'neck' | 'hand';
 export interface Item { id: Costume; name: string; slot: Slot }
 export interface Country { id: string; name: string; flag: [string, string, string]; head?: Costume; hand?: Costume; line: string }
-export interface Look { head?: Costume; face?: Costume; neck?: Costume; hand?: Costume; country?: string }
+/** Accessoire importé en SVG (déjà nettoyé) : un emplacement parmi tête, cou ou main. */
+export interface CustomAccessory { markup: string; viewBox: string; slot: 'head' | 'neck' | 'hand' }
+export interface Look { head?: Costume; face?: Costume; neck?: Costume; hand?: Costume; country?: string; /** Zone de lieu (voir geotheme.ts) : thème par position ou choisi à la main. */ geo?: string }
 
 export const ITEMS: Item[] = [
-  { id: 'gat', name: 'Gat coréen', slot: 'head' }, { id: 'beret', name: 'Béret', slot: 'head' }, { id: 'hachimaki', name: 'Bandeau', slot: 'head' },
+  { id: 'gat', name: 'Gat coréen', slot: 'head' }, { id: 'bobby', name: 'Casque de bobby', slot: 'head' }, { id: 'sailor', name: 'Bonnet de marin', slot: 'head' }, { id: 'newsboy', name: 'Casquette gavroche', slot: 'head' }, { id: 'beret', name: 'Béret', slot: 'head' }, { id: 'hachimaki', name: 'Bandeau', slot: 'head' },
   { id: 'sombrero', name: 'Chapeau de paille large', slot: 'head' }, { id: 'headphones', name: 'Casque', slot: 'head' }, { id: 'toque', name: 'Toque', slot: 'head' },
   { id: 'glasses', name: 'Lunettes noires', slot: 'face' }, { id: 'roundglasses', name: 'Lunettes rondes', slot: 'face' }, { id: 'mustache', name: 'Moustache', slot: 'face' },
-  { id: 'bowtie', name: 'Nœud papillon', slot: 'neck' }, { id: 'scarfR', name: 'Écharpe rouge', slot: 'neck' }, { id: 'flagscarf', name: 'Écharpe aux couleurs du pays', slot: 'neck' },
-  { id: 'cup', name: 'Tasse de café', slot: 'hand' }, { id: 'croissant', name: 'Croissant', slot: 'hand' }, { id: 'jebena', name: 'Cafetière jebena', slot: 'hand' }, { id: 'cake', name: 'Gâteau', slot: 'hand' }
+  { id: 'bowtie', name: 'Nœud papillon', slot: 'neck' }, { id: 'mariniere', name: 'Marinière', slot: 'neck' }, { id: 'scarfR', name: 'Écharpe rouge', slot: 'neck' }, { id: 'flagscarf', name: 'Écharpe aux couleurs du pays', slot: 'neck' },
+  { id: 'cup', name: 'Tasse de café', slot: 'hand' }, { id: 'eiffel', name: 'Tour Eiffel', slot: 'hand' }, { id: 'croissant', name: 'Croissant', slot: 'hand' }, { id: 'jebena', name: 'Cafetière jebena', slot: 'hand' }, { id: 'cake', name: 'Gâteau', slot: 'hand' }
 ];
 
 export const COUNTRIES: Country[] = [
@@ -20,6 +23,7 @@ export const COUNTRIES: Country[] = [
   { id: 'jp', name: 'Japon', flag: ['#FFFFFF', '#E8456B', '#FFFFFF'], head: 'hachimaki', hand: 'cup', line: 'Kissaten du jour : filtre lent.' },
   { id: 'it', name: 'Italie', flag: ['#2F9E5B', '#FFFFFF', '#E8456B'], head: 'toque', hand: 'cup', line: 'Un espresso, au comptoir.' },
   { id: 'et', name: 'Éthiopie', flag: ['#2F9E5B', '#FFC857', '#E8456B'], head: undefined, hand: 'jebena', line: 'Ici, le café est né : on prend le temps.' },
+  { id: 'uk', name: 'Royaume-Uni', flag: ['#3D6BFF', '#FFFFFF', '#E8456B'], head: 'bobby', hand: 'cup', line: 'Un café, et au rapport !' },
   { id: 'co', name: 'Colombie', flag: ['#FFC857', '#3D6BFF', '#E8456B'], head: 'sombrero', hand: 'cup', line: 'Un tinto pour commencer ?' }
 ];
 
@@ -29,15 +33,16 @@ export const country = (id?: string) => COUNTRIES.find((c) => c.id === id);
  * Costumes à afficher. Le contexte (fête, météo) garde la priorité sur la tête et l'objet en main ;
  * sans contexte particulier, c'est la garde-robe perso (et le thème de pays pour ce qui n'est pas choisi).
  */
-export function resolveLook(contextCostume: Costume[], look: Look): { costume: Costume[]; flag?: [string, string, string] } {
+export function resolveLook(contextCostume: Costume[], look: Look, custom: ThemeZone[] = []): { costume: Costume[]; flag?: [string, string, string] } {
   const festive = contextCostume.some((c) => c !== 'gat');
-  const c = country(look.country);
-  const head = look.head ?? c?.head ?? 'gat';
-  const hand = look.hand ?? c?.hand;
-  const neck = look.neck ?? (c ? 'flagscarf' : undefined);
-  const mine = [look.face, neck, hand].filter(Boolean) as Costume[];
+  const z = zoneById(look.geo, custom);
+  const c = country(look.country) ?? country(z?.flagId);
+  const head = look.head ?? z?.head ?? c?.head ?? 'gat';
+  const hand = look.hand ?? z?.hand ?? c?.hand;
+  const neck = look.neck ?? z?.neck ?? (c ? 'flagscarf' : undefined);
+  const mine = [look.face ?? z?.face, neck, hand].filter(Boolean) as Costume[];
   const base = festive ? contextCostume : [head];
   const extra = festive ? mine.filter((x) => !['cake'].includes(x) || !contextCostume.includes('cake')) : [...mine];
   const out = [...base, ...extra.filter((x) => !base.includes(x))];
-  return { costume: out, flag: out.includes('flagscarf') ? c?.flag ?? ['#E8456B', '#FFFFFF', '#3D9BFF'] : undefined };
+  return { costume: out, flag: out.includes('flagscarf') ? z?.flag ?? c?.flag ?? ['#E8456B', '#FFFFFF', '#3D9BFF'] : undefined };
 }

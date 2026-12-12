@@ -307,3 +307,8 @@ rendu moins translucide fonctionnels.
    mis en cache au premier scan, ≈ 5 Mo ; la photo n'est jamais envoyée) ; **fond de carte en ligne** OpenStreetMap
    activable dans Adresses (désactivé par défaut ; la zone affichée est demandée au serveur de tuiles) ; **adresses
    préférées** (liste perso) ; **guides animés** de geste (latte art : cœur, rosetta, tulipe ; pour over : spirale).
+
+7. **Principe : le mode compagnon est toujours optionnel.** Toute préparation (pas à pas, chrono, guide animé, versements) peut aussi
+   s'enregistrer directement, sans passer par le compagnon ni par une recette : boisson libre (nom et type modifiables dans
+   Préparer), « Servir vite », « Noter vite », « Juste enregistrer » sur une recette à versements. Le compagnon aide ; il ne
+   restreint jamais.

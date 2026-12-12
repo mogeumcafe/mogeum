@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft, quickEntry, QUICK_DRINKS } from '../../src/domain/prepare';
+import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft, quickEntry, QUICK_DRINKS, pourEntry } from '../../src/domain/prepare';
 import { defaultGear, migrateGear } from '../../src/data/gear';
 import type { Pick } from '../../src/domain/contexts';
 import type { Syrup } from '../../src/domain/types';
@@ -87,5 +87,11 @@ describe('servir vite', () => {
     expect(g.guest).toBe(true); expect(g.doseG).toBe(16); expect(g.yieldG).toBe(32); expect(g.grind).toBe(10); expect(g.beanId).toBe(4); expect(g.syrupId).toBeUndefined();
     expect(quickEntry(QUICK_DRINKS[4], bean, 'Avoine', 9, undefined, false, 5)).toMatchObject({ drink: 'Latte', doseG: 18, milkType: 'Avoine' });
     expect(quickEntry(QUICK_DRINKS[4], bean, 'Avoine', 9, undefined, false, 5).guest).toBeUndefined();
+  });
+});
+
+describe('recette à versements sans compagnon', () => {
+  it('s\u2019enregistre avec la dose de la recette, décomptée du sachet', () => {
+    expect(pourEntry('V60 Hoffmann', 30, { id: 2 } as never, 7)).toEqual({ at: 7, drink: 'V60 Hoffmann', cat: 'filtre', where: 'home', beanId: 2, doseG: 30 });
   });
 });

@@ -18,7 +18,7 @@ export const ART: Tutorial[] = [
   { id: 'rosetta', name: 'Rosetta', tip: 'Le balancement vient du poignet, pas du bras. Reste régulier : le motif suit le rythme.', steps: [
     ...BASE,
     { gesture: 'center', text: 'Quand le blanc apparaît, pichet près de la surface, commence un balancement régulier de gauche à droite.' },
-    { gesture: 'rosetta', text: 'Tout en balançant, recule lentement vers toi (côté anse) : les feuilles se forment l’une derrière l’autre.' },
+    { gesture: 'rosetta', text: 'Tout en balançant, recule lentement vers toi : les feuilles se forment l’une derrière l’autre.' },
     { gesture: 'pullRosetta', text: 'Relève le pichet et trace le trait final à travers le motif, dans l’axe, en t’éloignant de toi.' }
   ] },
   { id: 'tulip', name: 'Tulipe', tip: 'Chaque poussée fait un « pétale » : arrête de verser entre les deux pour qu’ils restent nets.', steps: [

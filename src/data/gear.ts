@@ -122,14 +122,14 @@ const grinderKey = (g: GearState) => String(g.grinder);
 export function switchGrinder(g: GearState, next: number): GearState {
   if (next === g.grinder) return g;
   const by = { ...(g.grindBy ?? {}), [grinderKey(g)]: { ...g.grind } };
-  const restored = by[String(next)] ?? defaultGear().grind;
+  const restored = { ...defaultGear().grind, ...(by[String(next)] ?? {}) };
   return { ...g, grinder: next, grind: { ...restored }, grindBy: by };
 }
 
 export function addCustomTool(g: GearState, name: string, cat: string): GearState {
   const n = name.trim();
   if (!n) return g;
-  const id = 'c-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + (g.custom?.length ?? 0);
+  const id = 'c-' + n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + Date.now().toString(36);
   return { ...g, custom: [...(g.custom ?? []), { id, name: n, cat }], own: { ...g.own, [id]: true } };
 }
 export function removeCustomTool(g: GearState, id: string): GearState {

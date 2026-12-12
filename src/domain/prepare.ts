@@ -60,6 +60,11 @@ export function quickEntry(pick: Pick, bean: Bean | undefined, defaultMilk: stri
   return guest ? { ...e, guest: true } : e;
 }
 
+/** Entrée d'une recette à versements (V60 Hoffmann, 4:6…) : dose de la recette, décomptée du sachet. Le mode compagnon n'est jamais obligatoire. */
+export function pourEntry(name: string, coffeeG: number, bean: Bean | undefined, at: number): Entry {
+  return { at, drink: name, cat: 'filtre', where: 'home', beanId: bean?.id, doseG: coffeeG };
+}
+
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
 export function defaultBean(beans: Bean[]): Bean | undefined {
   return beans.filter((b) => b.family === 'cafe' && b.remainingG >= 18).sort((a, b) => a.remainingG - b.remainingG)[0] ?? beans.find((b) => b.family === 'cafe');

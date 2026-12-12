@@ -1,10 +1,10 @@
 /** Recettes filtre à versements, avec leur source. Rien n'est inventé : chiffres publiés par leurs auteurs. */
 export interface PourStep { label: string; /** Eau ajoutée à cette étape (g). */ addG: number; /** Début du versement, depuis le départ du chrono (s). */ atS: number; note?: string }
-export interface PourRecipe { id: string; name: string; source: string; coffeeG: number; waterG: number; steps: PourStep[]; note: string }
+export interface PourRecipe { id: string; name: string; source: string; /** Geste après le premier versement : spirale (Hoffmann) ou au centre (4:6). */ gesture: 'spiral' | 'center'; coffeeG: number; waterG: number; steps: PourStep[]; note: string }
 
 export const POUROVERS: PourRecipe[] = [
   {
-    id: 'hoffmann', name: 'V60 Hoffmann', source: 'James Hoffmann, « The Ultimate V60 Technique »', coffeeG: 30, waterG: 500,
+    id: 'hoffmann', name: 'V60 Hoffmann', gesture: 'spiral', source: 'James Hoffmann, « The Ultimate V60 Technique »', coffeeG: 30, waterG: 500,
     note: 'Eau juste bouillie, mouture moyenne-fine. Après le dernier versement : remuer, tourner le dripper, laisser finir de couler (≈ 3 min 30).',
     steps: [
       { label: 'Bloom : mouille tout le café', addG: 60, atS: 0, note: 'Remue pour que tout soit mouillé.' },
@@ -13,7 +13,7 @@ export const POUROVERS: PourRecipe[] = [
     ]
   },
   {
-    id: '46', name: 'Méthode 4:6', source: 'Tetsu Kasuya (champion du monde de brew 2016)', coffeeG: 20, waterG: 300,
+    id: '46', name: 'Méthode 4:6', gesture: 'center', source: 'Tetsu Kasuya (champion du monde de brew 2016)', coffeeG: 20, waterG: 300,
     note: 'Les 2 premiers versements (40 %) règlent douceur et acidité ; les 3 suivants (60 %) règlent la force. Mouture moyenne-grosse.',
     steps: [0, 1, 2, 3, 4].map((i) => ({ label: `Versement ${i + 1} sur 5`, addG: 60, atS: i * 45 }))
   }

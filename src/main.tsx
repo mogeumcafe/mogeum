@@ -14,8 +14,7 @@ applyPrefs();
 // On affiche l'app tout de suite : un écran d'attente couvre la création des données de démonstration.
 // Pas de zoom au pincement ni au double toucher (ressenti app) : iOS ignore parfois user-scalable.
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, (e) => e.preventDefault());
-let lastTouch = 0;
-document.addEventListener('touchend', (e) => { const n = Date.now(); if (n - lastTouch < 300 && !(e.target as HTMLElement).closest('input,textarea,select')) e.preventDefault(); lastTouch = n; }, { passive: false });
+// Le zoom au double toucher est coupé en CSS (touch-action: manipulation) : bloquer touchend ferait perdre des clics.
 
 render(<App />, document.getElementById('app')!);
 bootstrap().then(() => refreshWeather());

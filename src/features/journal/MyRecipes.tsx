@@ -2,16 +2,20 @@ import { useEffect, useState } from 'preact/hooks';
 import { useKv } from '../../db/kv';
 import { cleanRecipe, fmtTimer, groupSteps, type MyRecipe, type MyStep } from '../../domain/myrecipes';
 import { signal } from '../../components/signal';
+import { useWakeLock } from '../../components/wakeLock';
 import { Switch } from '../../components/Controls';
 
 function StepTimer({ s }: { s: number }) {
-  const [left, setLeft] = useState<number | null>(null);
+  const [endAt, setEndAt] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(Date.now());
+  useWakeLock(endAt !== null && nowMs < endAt);
   useEffect(() => {
-    if (left == null || left <= 0) return;
-    const id = setTimeout(() => { if (left - 1 === 0) signal(); setLeft(left - 1); }, 1000);
-    return () => clearTimeout(id);
-  }, [left]);
-  return <button class="btn btn-secondary small-btn" onClick={() => setLeft(left == null || left <= 0 ? s : null)}>{left == null ? `Chrono ${fmtTimer(s)}` : left > 0 ? `${left} s · arrêter` : 'Terminé · relancer'}</button>;
+    if (endAt === null) return;
+    const id = setInterval(() => { const n = Date.now(); setNowMs(n); if (n >= endAt) { clearInterval(id); signal(); } }, 250);
+    return () => clearInterval(id);
+  }, [endAt]);
+  const left = endAt === null ? null : Math.max(0, Math.ceil((endAt - nowMs) / 1000));
+  return <button class="btn btn-secondary small-btn" onClick={() => { setNowMs(Date.now()); setEndAt(left === null || left <= 0 ? Date.now() + s * 1000 : null); }}>{left === null ? `Chrono ${fmtTimer(s)}` : left > 0 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · arrêter` : 'Terminé · relancer'}</button>;
 }
 
 export function MyRecipes() {

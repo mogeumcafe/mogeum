@@ -24,7 +24,7 @@ export function PrepareSheet() {
   const { ctx } = useMemo(() => resolveContext(date, settings.value, weather.value), [Math.floor(now.value / 60000), settings.value, weather.value]);
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
-  const places = groupPlaces(useLive(() => db.entries.where('where').equals('out').toArray()) ?? []);
+  const places = groupPlaces((useLive(() => db.entries.where('where').equals('out').toArray()) ?? []).filter((e) => !e.guest));
   const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
   const [rawGear] = useKv<GearState>('gear', defaultGear());
   const gearNow = migrateGear(rawGear);
@@ -61,7 +61,7 @@ export function PrepareSheet() {
   const mi = milkInfo(st.milk);
 
   async function save() {
-    await saveEntry(db, buildEntry(st, bean, syrup, Date.now()));
+    await saveEntry(db, buildEntry({ ...st, pick: { ...st.pick, name: st.pick.name.trim() || pick.name } }, bean, syrup, Date.now()));
     clearDraft();
     setSaved(true);
     const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;
@@ -96,6 +96,13 @@ export function PrepareSheet() {
         <p class="muted small" style="margin:6px 0 12px">{expert ? 'Tous les réglages sont à toi.' : 'Je te guide : valeurs conseillées pour ce café.'}</p>
 
         {resumed && <div class="advice" style="margin-bottom:8px"><b>Brouillon repris</b><span class="muted small">Tu avais commencé cette préparation sans l’enregistrer.</span><button class="btn btn-secondary small-btn" onClick={() => { clearDraft(); setResumed(false); setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); }}>Repartir de zéro</button></div>}
+        <label class="edit-field" style="margin-bottom:8px"><span class="muted tiny">Nom de la boisson (modifiable)</span>
+          <input type="text" aria-label="Nom de la boisson" maxLength={40} value={st.pick.name} onInput={(e) => set({ pick: { ...st.pick, name: (e.target as HTMLInputElement).value } })} /></label>
+        <div class="hscroll scr chips" role="group" aria-label="Type de boisson" style="margin-bottom:8px">
+          {([['espresso', 'Espresso', 'esp'], ['latte', 'Latte, cappuccino…', 'lat'], ['filtre', 'Filtre', 'fil'], ['autre', 'Autre', 'lil']] as const).map(([cat, label, color]) => (
+            <button class="chip" aria-pressed={st.pick.cat === cat} onClick={() => set({ pick: { ...st.pick, cat, color } })}>{label}</button>
+          ))}
+        </div>
         <Segmented value={st.where} onChange={(v) => set({ where: v as 'home' | 'out' })} options={[['home', 'Maison'], ['out', 'Extérieur']]} />
         {st.where === 'out' && (
           <div class="out-row">

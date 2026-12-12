@@ -18,7 +18,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return (
     <>
       <button class={`scrim ${open ? 'on' : ''}`} aria-label="Fermer" tabIndex={open ? 0 : -1} onClick={onClose} />
-      <div class={`sheet glass strong ${open ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open}>
+      <div class={`sheet glass strong ${open ? 'open' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-hidden={!open} {...(open ? {} : { inert: true })}>
         <div class="grab" />
         {children}
       </div>

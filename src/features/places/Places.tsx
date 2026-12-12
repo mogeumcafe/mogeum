@@ -14,7 +14,7 @@ const euro = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
 
 export function Places() {
   const entries = useLive(() => db.entries.where('where').equals('out').toArray()) ?? [];
-  const places = groupPlaces(entries);
+  const places = groupPlaces(entries.filter((e) => !e.guest));
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const roasters = [...new Set(beans.map((b) => b.roaster).filter(Boolean))];
   const [open, setOpen] = useState<string | null>(null);

@@ -354,3 +354,5 @@ html.rm .peek svg { animation: none; }
 @keyframes tailswish { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(-9deg); } 90% { transform: rotate(7deg); } 94% { transform: rotate(-5deg); } 97% { transform: rotate(0); } }
 .rm .tail-on .lm-tail { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tail-on .lm-tail { animation: none; } }
+
+.code-sample { margin: 6px 0 0; padding: 10px; border-radius: 14px; background: var(--s2); font-size: 12px; overflow-x: auto; white-space: pre; max-width: 100%; }

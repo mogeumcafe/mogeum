@@ -3,6 +3,7 @@ import { roundCoord } from './map';
 
 export interface MapLink { name?: string; coord?: Coord }
 
+const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
 const num = (s: string | null | undefined) => { const n = parseFloat((s ?? '').replace(',', '.')); return Number.isFinite(n) ? n : undefined; };
 const valid = (lat?: number, lng?: number): Coord | undefined => lat !== undefined && lng !== undefined && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? roundCoord(lat, lng) : undefined;
 const pair = (s: string | null): Coord | undefined => { const m = s?.match(/(-?\d+(?:[.,]\d+)?)\s*,\s*(-?\d+(?:[.,]\d+)?)/); return m ? valid(num(m[1]), num(m[2])) : undefined; };
@@ -23,7 +24,7 @@ export function parseMapLink(text: string): MapLink | null {
   if (host === 'google.com' || host.endsWith('.google.com') || host === 'google.fr' || host.endsWith('.google.fr')) {
     if (!u.pathname.startsWith('/maps')) return null;
     const place = u.pathname.match(/\/maps\/place\/([^/]+)/);
-    const name = place ? decodeURIComponent(place[1].replace(/\+/g, ' ')) : (u.searchParams.get('query') && !pair(u.searchParams.get('query')) ? u.searchParams.get('query')! : undefined);
+    const name = place ? dec(place[1].replace(/\+/g, ' ')) : (u.searchParams.get('query') && !pair(u.searchParams.get('query')) ? u.searchParams.get('query')! : undefined);
     const at = u.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
     const coord = at ? valid(num(at[1]), num(at[2])) : pair(u.searchParams.get('q')) ?? pair(u.searchParams.get('query'));
     return name || coord ? { name, coord } : null;
