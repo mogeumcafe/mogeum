@@ -290,3 +290,13 @@ rendu moins translucide fonctionnels.
    fêtes intégrées activables dans « Mes fêtes » ; le Studio et la météo sont chargés à la demande ; la comparaison de
    shots n'énonce aucune conclusion avant 3 essais ; Lemur-nim guette par-dessus les cartes selon le réglage de
    présence (jamais sur un graphique ni pendant l'extraction).
+
+6. **Écarts validés (planches v2, déc. 2026)** : présence de Lemur-nim **Normal par défaut** ; farceur adouci (un clin d'œil
+   par écran) ; interrupteur **Maison / Dehors** sur l'accueil (Dehors : Noter vite, découvertes récentes, lieux
+   favoris) ; **Mes recettes** : étapes libres, option « en même temps que la précédente », chrono optionnel par
+   étape, signal **son + flash** (pas de vibration : impossible en PWA iPhone) ; **prix de la pâtisserie** et
+   pâtisserie libre à l'enregistrement ; **modifier une boisson** du carnet (stock rectifié d'un bloc) ; **coût des
+   grains** dans Tendances (prix ÷ poids × dose, seulement si prix et poids connus, matière première seulement).
+   **Reste à faire** : carte Dehors avec épingles (fond en ligne à décider : la zone affichée serait envoyée à un serveur
+   de tuiles), scan du paquet (OCR local à mesurer), recettes structurées à sources (Hoffmann, 4:6), visites à
+   plusieurs éléments (`visitId`), session et bilan guidé, « Mes champs » personnalisables.
