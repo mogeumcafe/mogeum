@@ -57,13 +57,18 @@ function unpackPhotos<T>(rows: Json[]): T[] {
 export const isPartialBackup = (b: Backup) => b.entries.length === 0;
 
 /** Fusion de valeurs kv : listes réunies sans doublon (par id, sinon par nom, sinon par contenu), objets fusionnés clé à clé, le reste remplacé. */
-export function mergeKvValue(old: unknown, inc: unknown): unknown {
+export function mergeKvValue(old: unknown, inc: unknown, depth = 0): unknown {
   if (Array.isArray(old) && Array.isArray(inc)) {
     const id = (x: unknown) => { const o = x as { id?: unknown; name?: unknown } | null; return typeof o === 'object' && o ? String(o.id ?? o.name ?? JSON.stringify(x)).toLowerCase() : String(x); };
     const seen = new Set(old.map(id));
     return [...old, ...inc.filter((x) => !seen.has(id(x)))];
   }
-  if (old && inc && typeof old === 'object' && typeof inc === 'object' && !Array.isArray(old) && !Array.isArray(inc)) return { ...(old as object), ...(inc as object) };
+  if (old && inc && typeof old === 'object' && typeof inc === 'object' && !Array.isArray(old) && !Array.isArray(inc)) {
+    // Un niveau plus bas aussi (matériel : own, grind, baskets, doses ; réglages : listes de fêtes et d'anniversaires).
+    const out: Record<string, unknown> = { ...(old as object) };
+    for (const [k, v] of Object.entries(inc as object)) { const o = out[k]; out[k] = (Array.isArray(o) && Array.isArray(v)) || (o && v && typeof o === 'object' && typeof v === 'object' && !Array.isArray(o) && !Array.isArray(v) && depth < 2) ? mergeKvValue(o, v, depth + 1) : v; }
+    return out;
+  }
   return inc;
 }
 
@@ -88,7 +93,7 @@ export async function importAll(db: MogeumDB, backup: Backup): Promise<{ entries
     const haveSyrups = new Set((await db.syrups.toArray()).map((b) => b.name.toLowerCase()));
     for (const b of unpackPhotos<{ name: string }>(backup.syrups)) if (!haveSyrups.has(b.name.toLowerCase())) await db.syrups.add(noId(b) as never);
     for (const t of backup.tasks as { key: string }[]) { const cur = await db.tasks.where('key').equals(t.key).first(); if (!cur) await db.tasks.add(noId(t) as never); }
-    for (const st of backup.settings as { key: string }[]) { const cur = await db.settings.get(st.key); await db.settings.put({ ...(cur ?? {}), ...st } as never); }
+    for (const st of backup.settings as { key: string }[]) { const cur = await db.settings.get(st.key); await db.settings.put((cur ? mergeKvValue(cur, st) : st) as never); }
     for (const row of backup.kv as { key: string; value: unknown }[]) { const cur = await db.kv.get(row.key); await db.kv.put({ key: row.key, value: cur ? mergeKvValue(cur.value, row.value) : row.value } as never); }
   });
   return { entries: backup.entries.length, merged };

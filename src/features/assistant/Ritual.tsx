@@ -5,11 +5,14 @@ import { useWakeLock } from '../../components/wakeLock';
 import { PRESET_LANES, LANE_LABEL, addLane, finish, laneMs, removeLane, restartLane, running, startLane, stopLane, totalMs, type LaneKind, type Ritual as R } from '../../domain/ritual';
 import { ART } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
+import { POUROVERS } from '../../data/pourover';
+import { PourRunner } from '../journal/PourRunner';
 
 /** Voies parallèles : chacune a son chrono, le total tourne depuis le premier geste. */
 export function RitualView({ r, setR, onFinish, onBack }: { r: R; setR: (r: R) => void; onFinish: () => void; onBack: () => void }) {
   const [t, setT] = useState(Date.now());
-  const [guide, setGuide] = useState(false);
+  const [guide, setGuide] = useState(false); const [pour, setPour] = useState(false);
+  const pourRecipe = POUROVERS.find((p) => r.name.toLowerCase().includes(p.name.toLowerCase().slice(0, 8)));
   const [custom, setCustom] = useState(''); const [noTimer, setNoTimer] = useState(false);
   const alerted = useRef(new Set<string>());
   const anyRunning = r.lanes.some(running);
@@ -38,6 +41,7 @@ export function RitualView({ r, setR, onFinish, onBack }: { r: R; setR: (r: R) =
               {!run && !done && <button class="btn btn-primary grow" onClick={() => go((x) => { const n = Date.now(); const y = startLane(x, l.id, n); return l.noTimer ? stopLane(y, l.id, n) : y; })}>{l.noTimer ? 'Fait' : 'Lancer'}</button>}
               {run && <button class="btn btn-primary grow" onClick={() => go((x) => stopLane(x, l.id, Date.now()))}>{l.noTimer ? 'Fait' : 'Arrêter'}</button>}
               {done && <><span class="muted small grow">Terminé{l.noTimer ? '' : ` · ${fmtChrono(laneMs(l, t))}`}</span><button class="btn btn-secondary small-btn" onClick={() => go((x) => restartLane(x, l.id))}>Refaire</button></>}
+              {l.kind === 'versement' && pourRecipe && <button class="btn btn-secondary small-btn" onClick={() => setPour(true)}>Guide de versement</button>}
               {l.kind === 'lait' && art && <button class="btn btn-secondary small-btn" onClick={() => setGuide(true)}>Guide latte art</button>}
               {r.free && !run && <button class="btn btn-secondary small-btn" aria-label={`Retirer ${l.label}`} onClick={() => go((x) => removeLane(x, l.id))}>Retirer</button>}
             </div>
@@ -57,6 +61,7 @@ export function RitualView({ r, setR, onFinish, onBack }: { r: R; setR: (r: R) =
         <button class="btn btn-secondary" onClick={onBack}>{started ? 'Abandonner' : 'Retour'}</button>
         <button class="btn btn-primary grow" disabled={!started} onClick={() => { setR(finish(r, Date.now())); onFinish(); }}>Terminer et noter</button>
       </div>
+      {pour && pourRecipe && <PourRunner r={pourRecipe} onClose={() => setPour(false)} />}
       {guide && art && <TutorialView t={art} onClose={() => setGuide(false)} />}
     </div>
   );

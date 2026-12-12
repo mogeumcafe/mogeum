@@ -41,8 +41,8 @@ export function Import() {
       else if (res.kind === 'backup') {
         const v = validateBackup(res.json); if (!v.ok) { setMsg(v.error); return; }
         const part = isPartialBackup(v.backup);
-        if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu (matériel, adresses, rappels…) sans rien effacer. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
-        await importAll(db, v.backup); if (!part) dismissDemo(true); settings.value = (await db.settings.get('main')) ?? defaultSettings; setMsg(part ? 'Contenu ajouté, rien n’a été effacé.' : 'Sauvegarde restaurée.');
+        if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu (matériel, adresses, rappels…) sans rien effacer. Si tu viens d’installer l’app, choisis d’abord « Carnet vide » dans les Réglages pour ne pas mélanger les données de démonstration. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
+        await importAll(db, v.backup); dismissDemo(true); settings.value = (await db.settings.get('main')) ?? defaultSettings; setMsg(part ? 'Contenu ajouté, rien n’a été effacé.' : 'Sauvegarde restaurée.');
       }
       setRes(null); setText('');
     } catch { setMsg('Import impossible.'); }

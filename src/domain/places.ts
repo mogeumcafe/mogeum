@@ -4,12 +4,14 @@ export interface Place { name: string; visits: number; last: number; avgPrice?: 
 
 /** Regroupe les boissons prises à l'extérieur par adresse. Le prix moyen n'existe que si des prix ont été saisis. */
 export function groupPlaces(entries: Entry[]): Place[] {
-  const m = new Map<string, { e: Entry[] }>();
+  // Regroupement insensible à la casse et aux espaces : « Café X » et « café x » sont un seul lieu.
+  const m = new Map<string, { name: string; e: Entry[] }>();
   for (const e of entries) {
     if (e.where !== 'out' || !e.place) continue;
-    (m.get(e.place) ?? m.set(e.place, { e: [] }).get(e.place)!).e.push(e);
+    const k = e.place.trim().replace(/\s+/g, ' ').toLowerCase();
+    (m.get(k) ?? m.set(k, { name: e.place.trim(), e: [] }).get(k)!).e.push(e);
   }
-  return [...m.entries()].map(([name, { e }]) => {
+  return [...m.values()].map(({ name, e }) => {
     const drinks: Record<string, number> = {};
     for (const x of e) drinks[x.drink] = (drinks[x.drink] ?? 0) + 1;
     const priced = e.filter((x) => x.price != null);
@@ -57,7 +59,9 @@ export function buildPlaceItems(visited: Place[], favsRaw: unknown, roasters: st
   for (const f of favs) { const k = placeKey(f.name); m.set(k, { ...(m.get(k) ?? base(f.name)), name: f.name, kind: favKind(f), city: f.city, fav: true }); }
   for (const p of visited) {
     const k = placeKey(p.name); const cur = m.get(k) ?? base(p.name);
-    m.set(k, { ...cur, visits: p.visits, last: p.last, avgPrice: p.avgPrice, usual: p.usual });
+    // Deux graphies d'un même lieu (casse différente) : les visites s'additionnent, le plus visité donne l'habituel.
+    if (cur.visits > 0) { const big = p.visits > cur.visits; m.set(k, { ...cur, visits: cur.visits + p.visits, last: Math.max(cur.last ?? 0, p.last), avgPrice: big ? p.avgPrice ?? cur.avgPrice : cur.avgPrice ?? p.avgPrice, usual: big ? p.usual : cur.usual }); }
+    else m.set(k, { ...cur, visits: p.visits, last: p.last, avgPrice: p.avgPrice, usual: p.usual });
   }
   return [...m.values()].sort((a, b) => b.visits - a.visits || (b.last ?? 0) - (a.last ?? 0) || a.name.localeCompare(b.name));
 }

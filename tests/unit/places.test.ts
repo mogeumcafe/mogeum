@@ -22,3 +22,11 @@ describe('visites à plusieurs éléments', () => {
     expect(gp([e(1, 'a'), e(2, 'a'), e(3)])[0].visits).toBe(2);
   });
 });
+
+import { buildPlaceItems } from '../../src/domain/places';
+describe('lieux à casse différente', () => {
+  it('additionne les visites de « Café X » et « café x »', () => {
+    const it = buildPlaceItems([{ name: 'Café X', visits: 5, last: 10, usual: 'Latte', drinks: {} }, { name: 'café x', visits: 1, last: 20, usual: 'Espresso', drinks: {} }], [], [], {});
+    expect(it).toHaveLength(1); expect(it[0].visits).toBe(6); expect(it[0].usual).toBe('Latte'); expect(it[0].last).toBe(20);
+  });
+});

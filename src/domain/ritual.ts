@@ -4,7 +4,7 @@ import type { MyStep } from './myrecipes';
 /** Rituel : un chrono total et des voies (Moudre, Shot, Lait…) qui se lancent indépendamment et peuvent tourner en même temps. */
 export type LaneKind = 'moudre' | 'shot' | 'lait' | 'versement' | 'infusion' | 'libre';
 export interface Lane { id: string; kind: LaneKind; label: string; hint?: string; startAt?: number; endAt?: number; /** durée cible, en secondes (signal à la fin) */ targetS?: number; noTimer?: boolean }
-export interface Ritual { v: 1; createdAt?: number; startAt?: number; endAt?: number; lanes: Lane[]; name: string; cat: Cat; iced: boolean; free: boolean }
+export interface Ritual { v: 1; createdAt?: number; /** contexte de la boisson, gardé pour la reprise après fermeture de l'app */ syrup?: string; beanId?: number; redoId?: number; startAt?: number; endAt?: number; lanes: Lane[]; name: string; cat: Cat; iced: boolean; free: boolean }
 
 export const LANE_LABEL: Record<LaneKind, string> = { moudre: 'Moudre', shot: 'Shot', lait: 'Lait', versement: 'Versement', infusion: 'Infusion', libre: 'Étape libre' };
 export const PRESET_LANES: LaneKind[] = ['moudre', 'shot', 'lait', 'versement', 'infusion'];
@@ -16,7 +16,7 @@ const mk = (kind: LaneKind, hint?: string, targetS?: number): Lane => ({ id: kin
 export function lanesFor(cat: Cat, hints: { grind?: string; milk?: string; shot?: string } = {}): Lane[] {
   if (cat === 'latte') return [mk('moudre', hints.grind), mk('shot', hints.shot, 30), mk('lait', hints.milk)];
   if (cat === 'espresso') return [mk('moudre', hints.grind), mk('shot', hints.shot, 30)];
-  if (cat === 'filtre') return [mk('moudre', hints.grind), mk('versement', 'Ouvre le guide de versement dans Recettes.')];
+  if (cat === 'filtre') return [mk('moudre', hints.grind), mk('versement', 'Pesée, chrono et versements pas à pas.')];
   return [mk('infusion')];
 }
 

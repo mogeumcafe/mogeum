@@ -27,7 +27,7 @@ export function SettingsSheet() {
       if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu sans rien effacer. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
       setMsg('Restauration en cours…');
       await importAll(db, v.backup);
-      if (!part) dismissDemo(true);
+      dismissDemo(true);
       settings.value = (await db.settings.get('main')) ?? defaultSettings;
       setMsg(`Sauvegarde restaurée : ${v.backup.entries.length} boissons.`);
     } catch { setMsg('Fichier illisible.'); }

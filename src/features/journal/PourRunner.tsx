@@ -45,7 +45,7 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
       <div class="muted small" style="max-width:340px">{r.note}</div>
       <div class="focus-actions">
         <button class="btn btn-primary btn-giant" onClick={() => setRun(!run)}>{run ? 'Pause' : ms > 0 ? 'Reprendre' : 'Démarrer'}</button>
-        {onSave && <button class="btn btn-secondary" disabled={saved} onClick={async () => { await onSave(); setSaved(true); }}>{saved ? 'Enregistré' : 'Enregistrer'}</button>}
+        {onSave && <button class="btn btn-secondary" disabled={saved} onClick={async () => { if (saved) return; setSaved(true); try { await onSave(); } catch { setSaved(false); } }}>{saved ? 'Enregistré' : 'Enregistrer'}</button>}
         <button class="btn btn-secondary" onClick={() => setGuide(true)}>Guide du geste</button>
         <button class="btn btn-secondary" onClick={() => { if (!run || confirm('Fermer le chrono en cours ?')) onClose(); }}>Fermer</button>
       </div>

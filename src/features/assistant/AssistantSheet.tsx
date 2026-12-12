@@ -42,15 +42,16 @@ export function AssistantSheet() {
   const [rating, setRating] = useState(0); const [note, setNote] = useState(''); const [asRecipe, setAsRecipe] = useState(''); const [saved, setSaved] = useState(false);
   const last = lastHomeEntry(homeEntries);
   const setR = (x: Ritual | null) => { setRState(x); try { if (x) localStorage.setItem(KEY, JSON.stringify(x)); else localStorage.removeItem(KEY); } catch { /* plein */ } };
-  const saving = useRef(false);
-  const method = (p: Pick) => (/cold/i.test(p.name) ? 'cold' : /chemex/i.test(p.name) ? 'chemex' : /aero/i.test(p.name) ? 'aero' : /piston|french/i.test(p.name) ? 'piston' : /kalita/i.test(p.name) ? 'kalita' : 'v60');
+  const saving = useRef(false); const closeTimer = useRef(0);
+  const method = (p: Pick) => (/cold/i.test(p.name) ? 'cold' : /chemex/i.test(p.name) ? 'chemex' : /aero/i.test(p.name) ? 'aero' : /piston|french/i.test(p.name) ? 'piston' : /kalita/i.test(p.name) ? 'kalita' : /moka/i.test(p.name) ? 'moka' : 'v60');
+  const pourOf = (p: Pick) => POUROVERS.find((x) => p.name.toLowerCase().startsWith(x.name.toLowerCase().slice(0, 10)));
   const hints = (p: Pick, milkName = settings.value.defaultMilk) => ({ grind: p.cat === 'filtre' ? (g.grind[method(p)] !== undefined ? `Mouture ${g.grind[method(p)]} sur le moulin` : undefined) : `Mouture ${g.grind.esp} sur le moulin`, shot: g.baskets[g.basket] ? `${g.baskets[g.basket][0]} g → ${g.baskets[g.basket][1]} g` : undefined, milk: p.iced ? 'Lait froid : mousse légère, sans chauffer' : `Après le shot · ${fmtTemp(milkInfo(milkName)?.tempC ?? 60, settings.value.tempUnit)} environ : un peu d’air, puis tourbillon` });
 
   useEffect(() => {
     if (!open) return;
-    setSaved(false); setRating(0); setNote(''); setAsRecipe(''); setRecipe(null); setRedoId(null);
+    clearTimeout(closeTimer.current); setSaved(false); setRating(0); setNote(''); setAsRecipe(''); setRecipe(null); setRedoId(null);
     const resumed = readRitual(localStorage.getItem(KEY), Date.now());
-    if (resumed && !req?.door && !req?.pickObj && req?.pick === undefined && req?.redo === undefined && !req?.recipeId && !req?.presetName) { setRState(resumed); setPick(mkPick(resumed.name, resumed.cat, resumed.iced)); setView(resumed.endAt !== undefined ? 'recap' : 'ritual'); return; }
+    if (resumed && !req?.door && !req?.pickObj && req?.pick === undefined && req?.redo === undefined && !req?.recipeId && !req?.presetName) { setRState(resumed); setRedoId(resumed.redoId ?? null); setPick(mkPick(resumed.name, resumed.cat, resumed.iced, resumed.syrup)); setView(resumed.endAt !== undefined ? 'recap' : 'ritual'); return; }
     setRState(null); setPick(null); setView('what');
     if (req?.pickObj) choose(req.pickObj);
     else if (req?.pick !== undefined && ctx.picks[req.pick]) choose(ctx.picks[req.pick]);
@@ -70,24 +71,27 @@ export function AssistantSheet() {
   function note1(p: Pick) { close(); prepareOpen.value = { where: 'home', custom: p, redo: redoId ?? undefined, resume: redoId === null }; }
   function start(p: Pick, free: boolean, rec: MyRecipe | null) {
     const lanes = free ? [] : rec ? rec.steps.map((s, i) => ({ id: `s${i}`, kind: 'libre' as const, label: s.text, noTimer: !s.timerS, targetS: s.timerS })) : lanesFor(p.cat, hints(p));
-    setR(newRitual(p.name, p.cat, p.iced, lanes, free)); setView('ritual');
+    setR({ ...newRitual(p.name, p.cat, p.iced, lanes, free), syrup: p.syrup, beanId: req?.beanId, redoId: redoId ?? undefined }); setView('ritual');
   }
   async function save() {
     if (!r || !pick || saving.current) return;
     saving.current = true;
     const old = redoId ? homeEntries.find((x) => x.id === redoId) : undefined;
     let st: PrepareState = initialPrepare(pick, settings.value.defaultMilk, g.grind.esp, g.baskets[g.basket]);
-    if (pick.cat === 'filtre') st = { ...st, dose: g.doses[method(pick)] ?? 15 };
+    if (pick.cat === 'filtre') st = { ...st, dose: pourOf(pick)?.coffeeG ?? g.doses[method(pick)] ?? 15 };
     if (old) st = { ...st, dose: old.doseG ?? st.dose, yieldG: old.yieldG ?? st.yieldG, grind: old.grind ?? st.grind, milk: old.milkType ?? st.milk, auto: old.milkAuto ?? st.auto };
-    const bean = beans.find((b) => b.id === (req?.beanId ?? old?.beanId) && b.family === 'cafe' && !b.archived && b.remainingG > 0) ?? defaultBean(beans, st.dose);
+    const bean = beans.find((b) => b.id === (req?.beanId ?? r.beanId ?? old?.beanId) && b.family === 'cafe' && !b.archived && b.remainingG > 0) ?? defaultBean(beans, st.dose);
     const oldSyrup = old?.syrupId ? syrups.find((s) => s.id === old.syrupId) : undefined;
     let e = buildEntry(oldSyrup ? { ...st, syrupOn: true } : st, bean, oldSyrup ?? findSyrup(syrups, pick.syrup), Date.now());
     if (e.cat === 'espresso' || e.cat === 'latte') e.basket = g.basket;
     e = applyToEntry(e, r, Date.now());
     if (rating) e.rating = rating; if (note.trim()) e.note = note.trim().slice(0, 500);
-    await saveEntry(db, e);
-    if (asRecipe.trim()) { const rec = cleanRecipe({ id: `r${Date.now()}`, name: asRecipe.trim(), steps: toRecipeSteps(r, Date.now()), createdAt: Date.now(), cat: pick.cat }); if (rec) await setKv('myrecipes', [...mine, rec]); }
-    setR(null); setSaved(true); saving.current = false; setTimeout(() => { setSaved(false); close(); }, document.documentElement.classList.contains('rm') ? 500 : 1200);
+    try {
+      await saveEntry(db, e);
+      try { localStorage.removeItem(KEY); } catch { /* rien */ }
+      if (asRecipe.trim()) { const rec = cleanRecipe({ id: `r${Date.now()}`, name: asRecipe.trim(), steps: toRecipeSteps(r, Date.now()), createdAt: Date.now(), cat: pick.cat }); if (rec) await setKv('myrecipes', [...mine, rec]); }
+    } finally { saving.current = false; }
+    setSaved(true); closeTimer.current = window.setTimeout(() => { setSaved(false); setR(null); close(); }, document.documentElement.classList.contains('rm') ? 500 : 1200);
   }
 
   const chip = (p: Pick, label = p.name, redo: number | null = null) => <button class="chip" onClick={() => { setRecipe(null); setRedoId(redo); choose(p); }}>{label}</button>;
@@ -132,7 +136,7 @@ export function AssistantSheet() {
             <div class="stars" role="group" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button class="chip" aria-pressed={rating === n} aria-label={`${n} sur 5`} onClick={() => setRating(rating === n ? 0 : n)}>{n}</button>)}</div>
             <label class="edit-field"><span class="muted tiny">Note (facultatif)</span><input type="text" maxLength={500} value={note} onInput={(e) => setNote((e.target as HTMLInputElement).value)} /></label>
             {r.free && <label class="edit-field"><span class="muted tiny">Enregistrer comme recette (donne-lui un nom)</span><input type="text" maxLength={40} value={asRecipe} onInput={(e) => setAsRecipe((e.target as HTMLInputElement).value)} /></label>}
-            <div class="sheet-actions"><button class="btn btn-secondary" onClick={() => { setR({ ...r, endAt: undefined }); setView('ritual'); }}>Retour</button><button class="btn btn-primary grow" onClick={save} disabled={saved}>{saved ? 'Enregistré' : 'Enregistrer'}</button></div>
+            <div class="sheet-actions"><button class="btn btn-secondary" disabled={saved} onClick={() => { setR({ ...r, endAt: undefined }); setView('ritual'); }}>Retour</button><button class="btn btn-primary grow" onClick={save} disabled={saved}>{saved ? 'Enregistré' : 'Enregistrer'}</button></div>
           </>
         )}
       </div>
