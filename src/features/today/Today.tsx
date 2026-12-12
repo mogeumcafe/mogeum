@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { db, now, prepareOpen, settings, settingsOpen, useLive, weather } from '../../state';
+import { db, homeMode, now, prepareOpen, setHomeMode, settings, settingsOpen, useLive, weather } from '../../state';
+import { groupPlaces } from '../../domain/places';
+import { Segmented } from '../../components/Controls';
 import { resolveContext } from '../../domain/context';
 import { buckets, startOfWeek, summarize, DAY_MS } from '../../domain/stats';
 import { taskStatus } from '../../domain/maintenance';
@@ -34,7 +36,10 @@ export function Today() {
   const lat = useCountUp(sum.byCat.latte, ctx.key), esp = useCountUp(sum.byCat.espresso, ctx.key), fil = useCountUp(sum.byCat.filtre, ctx.key);
   const grams = useCountUp(sum.gramsHome, ctx.key);
   const empty = total === 0;
-  const open = (pick?: number) => { prepareOpen.value = { pick }; };
+  const out = homeMode.value === 'out';
+  const open = (pick?: number) => { prepareOpen.value = { pick, where: out ? 'out' : 'home' }; };
+  const outEntries = useLive(() => db.entries.where('where').equals('out').reverse().sortBy('at')) ?? [];
+  const places = groupPlaces(outEntries);
 
   const cafes = beans.filter((b) => b.family === 'cafe').sort((a, b) => b.remainingG - a.remainingG);
   const status = tasks.map((t) => taskStatus(t, now.value)).filter((s) => s.mood !== 'ok');
@@ -59,14 +64,37 @@ export function Today() {
         <div class="hero-bubble rise" style="animation-delay:.9s"><span class="glass">{empty ? 'Je suis Lemur-nim. Prépare ton premier latte !' : ctx.bubble}</span></div>
       </section>
 
-      <section class="prep-zone rise" style="animation-delay:.6s">
+      <div class="mode-bar glass"><Segmented value={homeMode.value} onChange={(v) => setHomeMode(v as 'home' | 'out')} options={[['home', 'Maison'], ['out', 'Dehors']]} /></div>
+      {out && !empty && (
+        <>
+          <section class="prep-zone rise">
+            <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>Noter vite</button>
+            <p class="muted small" style="margin:8px 4px 0">Lieu, boisson, prix, pâtisserie : en quelques touches.</p>
+          </section>
+          <section class="block">
+            <div class="block-head"><h2>Découvertes récentes</h2><a class="muted bold" href="#places">Adresses ›</a></div>
+            {outEntries.length === 0 && <div class="watch-empty"><LemurFace mood="ok" /> Rien noté dehors pour l’instant.</div>}
+            {outEntries.slice(0, 5).map((e) => (
+              <div class="watch-row"><LemurFace mood="happy" /><span class="grow"><b>{e.drink}</b><span class="small muted">{e.place ?? 'Dehors'}{e.price != null ? ` · ${e.price.toFixed(2).replace('.', ',')} €` : ''}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span></div>
+            ))}
+          </section>
+          {places.length > 0 && (
+            <section class="block">
+              <div class="block-head"><h2>Lieux favoris</h2></div>
+              <div class="hscroll scr chips">{places.slice(0, 6).map((p) => <button class="chip" onClick={() => { location.hash = '#places'; }}>{p.name} · {p.visits}</button>)}</div>
+            </section>
+          )}
+        </>
+      )}
+      {out && empty && <div class="watch-empty"><LemurFace mood="ok" /> Ajoute d’abord un premier café pour commencer ton carnet.</div>}
+      <section class="prep-zone rise" style={`animation-delay:.6s;${out ? 'display:none' : ''}`}>
         <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3" /></svg>
           {empty ? 'Préparer mon premier latte' : 'Préparer'}
         </button>
       </section>
 
-      {!empty && (
+      {!empty && !out && (
         <>
           <section class="block rise" style="animation-delay:.8s">
             <div class="block-head"><h2>Suggestions du moment</h2><span class="muted">{ctx.label}</span></div>

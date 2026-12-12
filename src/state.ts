@@ -14,7 +14,11 @@ const bootSolid = (() => { try { return localStorage.getItem('mogeum-solid') ===
 export const settings = signal<Settings>({ ...defaultSettings, theme: bootTheme, reduceMotion: bootRm, solid: bootSolid });
 export const now = signal(Date.now());
 export const extraction = signal<import('./domain/prepare').PrepareState | null>(null);
-export const prepareOpen = signal<{ pick?: number } | null>(null);
+export const prepareOpen = signal<{ pick?: number; where?: 'home' | 'out' } | null>(null);
+/** Mode de l'accueil : Maison (préparer) ou Dehors (noter vite). Mémorisé sur l'appareil. */
+const readMode = (): 'home' | 'out' => { try { return localStorage.getItem('mogeum-mode') === 'out' ? 'out' : 'home'; } catch { return 'home'; } };
+export const homeMode = signal<'home' | 'out'>(readMode());
+export const setHomeMode = (m: 'home' | 'out') => { homeMode.value = m; try { localStorage.setItem('mogeum-mode', m); } catch { /* stockage indisponible */ } };
 export const settingsOpen = signal(false);
 export const toast = signal<string | null>(null);
 /** Vrai pendant la création des données de démonstration (premier lancement). */

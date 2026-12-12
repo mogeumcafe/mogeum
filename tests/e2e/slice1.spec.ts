@@ -308,3 +308,11 @@ test('Hors ligne : après une première visite, l’app se recharge sans réseau
   await expect(page.getByRole('heading', { name: 'Carnet' })).toBeVisible({ timeout: 40_000 });
   await expect(page.locator('.entry-row').first()).toBeVisible();
 });
+
+test('Dehors : l’accueil propose Noter vite et ouvre Préparer en extérieur', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await expect(page.getByRole('button', { name: 'Dehors', exact: true })).toBeVisible({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Dehors', exact: true }).click();
+  await page.getByRole('button', { name: 'Noter vite' }).click();
+  await expect(page.getByPlaceholder(/Adresse/)).toBeVisible();
+});

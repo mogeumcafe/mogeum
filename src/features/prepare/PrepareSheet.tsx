@@ -29,7 +29,7 @@ export function PrepareSheet() {
   const [saved, setSaved] = useState(false);
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt(initialPrepare(pick, settings.value.defaultMilk, espGrind)); setSaved(false); } }, [open, req?.pick, ctx.key]);
+  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind), where: req?.where ?? 'home' }); setSaved(false); } }, [open, req?.pick, req?.where, ctx.key]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
