@@ -355,3 +355,14 @@ test('Préparer : brouillon repris et champ perso', async ({ page }) => {
   await page.getByRole('button', { name: 'Ajouter' }).click();
   await expect(page.getByText('Ambiance', { exact: true })).toBeVisible();
 });
+
+test('Stock : comparer un paquet puis le mettre en wishlist', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#stock');
+  await page.getByRole('button', { name: 'Comparer un paquet' }).click({ timeout: 40_000 });
+  await page.getByLabel('Nom du paquet').fill('Kenya AA');
+  await page.getByLabel('Prix du paquet').fill('15');
+  await page.getByLabel('Poids du paquet').fill('250');
+  await expect(page.getByText(/60,00 € \/ kg/)).toBeVisible();
+  await page.getByRole('button', { name: 'Wishlist' }).click();
+  await expect(page.locator('.entry-name', { hasText: 'Kenya AA' })).toBeVisible();
+});
