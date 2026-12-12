@@ -1,0 +1,40 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { cumulative, stepAt, type PourRecipe } from '../../data/pourover';
+import { signal } from '../../components/signal';
+
+/** Plein écran, une action géante : eau cumulée en anneau, « + N g », chrono qui ne repart jamais à zéro. */
+export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void }) {
+  const [run, setRun] = useState(false);
+  const [ms, setMs] = useState(0);
+  const t0 = useRef(0); const last = useRef(-1);
+  useEffect(() => {
+    if (!run) return;
+    t0.current = performance.now() - ms;
+    const id = setInterval(() => setMs(performance.now() - t0.current), 100);
+    return () => clearInterval(id);
+  }, [run]);
+  const t = ms / 1000; const cum = cumulative(r); const k = stepAt(r, t); const s = r.steps[k];
+  useEffect(() => { if (run && k !== last.current) { if (last.current !== -1 || k > 0) signal(); last.current = k; } }, [k, run]);
+  const done = t >= r.steps[r.steps.length - 1].atS + 90;
+  const target = cum[k]; const C = 2 * Math.PI * 70;
+  const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
+  return (
+    <div class="focus pour" role="dialog" aria-modal="true" aria-label={r.name}>
+      <div class="muted small">{r.name} · {r.coffeeG} g de café · {r.waterG} g d’eau</div>
+      <svg viewBox="0 0 180 180" width="240" height="240" style="transform:rotate(-90deg)" aria-hidden="true">
+        <circle cx="90" cy="90" r="70" fill="none" stroke="var(--s2)" stroke-width="14" />
+        <circle cx="90" cy="90" r="70" fill="none" stroke="var(--fil)" stroke-width="14" stroke-linecap="round" stroke-dasharray={`${C * (target / r.waterG)} ${C}`} style="transition:stroke-dasharray .4s" />
+      </svg>
+      <div class="hd huge" aria-live="polite">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
+      <div class="big-add hd">+ {s.addG} g</div>
+      <div class="muted">jusqu’à <b>{target} g</b> · {s.label}</div>
+      {s.note && <div class="muted small">{s.note}</div>}
+      {done && <div class="muted small">{r.note}</div>}
+      <div class="focus-actions">
+        <button class="btn btn-primary btn-giant" onClick={() => setRun(!run)}>{run ? 'Pause' : ms > 0 ? 'Reprendre' : 'Démarrer'}</button>
+        <button class="btn btn-secondary" onClick={onClose}>Fermer</button>
+      </div>
+      <div class="muted tiny">Source : {r.source}</div>
+    </div>
+  );
+}

@@ -308,3 +308,8 @@ html.rm .peek svg { animation: none; }
 .flash-fx { position: fixed; inset: 0; background: var(--ac); opacity: .55; z-index: 999; pointer-events: none; animation: flashfx .7s ease-out forwards; }
 @keyframes flashfx { to { opacity: 0; } }
 .rm .flash-fx { animation-duration: .01s; }
+
+/* Filtre à versements : plein écran, action géante */
+.focus.pour { position: fixed; }
+.big-add { font-size: 64px; line-height: 1; }
+.btn-giant { flex: 1; min-height: 88px; font-size: 22px; }

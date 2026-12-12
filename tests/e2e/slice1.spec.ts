@@ -332,3 +332,12 @@ test('Mes recettes : créer une recette avec étapes en parallèle et chrono opt
   await expect(page.getByText('En même temps')).toBeVisible();
   await expect(page.getByRole('button', { name: /Chrono 30 s/ })).toBeVisible();
 });
+
+test('V60 Hoffmann : plein écran, versement à faire et source', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.getByRole('button', { name: /V60 Hoffmann/ }).click({ timeout: 40_000 });
+  await expect(page.getByText('+ 60 g')).toBeVisible();
+  await expect(page.getByText(/Source : James Hoffmann/)).toBeVisible();
+  await page.getByRole('button', { name: 'Démarrer' }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+});

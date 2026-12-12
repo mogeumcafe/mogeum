@@ -4,6 +4,8 @@ import { defaultGear, GEAR_CATS, migrateGear, type GearState } from '../../data/
 import { RECIPES, recipeStatus } from '../../data/recipes';
 import { Switch } from '../../components/Controls';
 import { MyRecipes } from './MyRecipes';
+import { POUROVERS, type PourRecipe } from '../../data/pourover';
+import { PourRunner } from './PourRunner';
 
 const toolName = (() => { const m = new Map<string, string>(); for (const c of GEAR_CATS) for (const i of c.items) m.set(i.id, i.name); return (id: string) => m.get(id) ?? id; })();
 
@@ -12,6 +14,7 @@ export function Recipes() {
   const g = migrateGear(raw);
   const [only, setOnly] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  const [pour, setPour] = useState<PourRecipe | null>(null);
   const [fam, setFam] = useState<'cafe' | 'the'>('cafe');
   const rows = RECIPES.filter((r) => r.family === fam).map((r) => ({ r, s: recipeStatus(r, g.own) })).filter((x) => !only || x.s.can);
   return (
@@ -38,6 +41,18 @@ export function Recipes() {
           </div>
         ))}
       </div>
+      {fam === 'cafe' && (
+        <section class="block">
+          <div class="block-head"><h2>Filtre à versements</h2></div>
+          <div class="card list">{POUROVERS.map((p) => (
+            <div class="entry"><button class="entry-row" onClick={() => setPour(p)}>
+              <span class="recipe-dot" style="background:var(--fil)" />
+              <span class="grow"><span class="hd entry-name">{p.name}</span><span class="muted small">{p.coffeeG} g · {p.waterG} g d’eau · {p.source.split(',')[0]}</span></span>
+            </button></div>
+          ))}</div>
+        </section>
+      )}
+      {pour && <PourRunner r={pour} onClose={() => setPour(null)} />}
       <MyRecipes />
       {rows.length === 0 && <div class="empty-note">Rien de faisable avec ce matériel. Coche des outils dans Matériel.</div>}
     </>
