@@ -133,15 +133,23 @@ export function GestureAnim({ kind, size = 180, view = 'top' }: { kind: GestureK
 
 const Ico = ({ d }: { d: string }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
-/** Lecteur : dessus (et côté), Lecture/Pause, Rejouer, ×0,5. À monter avec une `key` par étape pour rejouer à chaque changement. */
-export function GesturePlayer({ kind, top, side, compact = false, size }: { kind: GestureKind; top?: string; side?: string; compact?: boolean; size?: number }) {
-  const [n, setN] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [slow, setSlow] = useState(false);
-  const [forced, setForced] = useState(false);
+/** Commandes pilotées de l'extérieur (guide plein écran) : pause, ralenti, compteur de relecture, lecture forcée en mouvements réduits. */
+export interface GestureCtl { paused: boolean; slow: boolean; n: number; forced: boolean }
+export const isReducedMotion = isRm;
+
+/**
+ * Lecteur : dessus (et côté), Lecture/Pause, Rejouer, ×0,5. À monter avec une `key` par étape pour rejouer à chaque changement.
+ * Avec `ctl`, les commandes sont fournies par le parent (barre du guide) et le lecteur n'affiche que les vues.
+ */
+export function GesturePlayer({ kind, top, side, compact = false, size, ctl }: { kind: GestureKind; top?: string; side?: string; compact?: boolean; size?: number; ctl?: GestureCtl }) {
+  const [n0, setN] = useState(0);
+  const [paused0, setPaused] = useState(false);
+  const [slow0, setSlow] = useState(false);
+  const [forced0, setForced] = useState(false);
+  const n = ctl ? ctl.n : n0, paused = ctl ? ctl.paused : paused0, slow = ctl ? ctl.slow : slow0, forced = ctl ? ctl.forced : forced0;
   const rm = isRm();
   const two = hasSide(kind) && !compact;
-  const replay = () => { setPaused(false); if (rm) setForced(true); setN(n + 1); };
+  const replay = () => { setPaused(false); if (rm) setForced(true); setN(n0 + 1); };
   const px = size ?? (two ? 170 : 160);
   return (
     <div class={`gp ${forced ? 'gplay' : ''} ${paused ? 'gpause' : ''}`} style={`--k:${slow ? 2 : 1}`}>
@@ -149,15 +157,17 @@ export function GesturePlayer({ kind, top, side, compact = false, size }: { kind
         <figure><GestureAnim kind={kind} view="top" size={px} />{top && !compact && <figcaption><b>Dessus</b> · {top}</figcaption>}</figure>
         {two && <figure><GestureAnim kind={kind} view="side" size={px} />{side && <figcaption><b>Côté</b> · {side}</figcaption>}</figure>}
       </div>
-      <div class="gp-bar">
-        {rm && !forced ? <button class="btn btn-secondary small-btn" onClick={replay}>Lire l’animation</button> : (
-          <>
-            {!compact && <button class="btn btn-secondary gp-ib" aria-label={paused ? 'Lecture' : 'Pause'} onClick={() => setPaused(!paused)}><Ico d={paused ? 'M8 5v14l11-7z' : 'M8 5v14M16 5v14'} /></button>}
-            <button class="btn btn-secondary gp-ib" aria-label="Rejouer l’étape" onClick={replay}><Ico d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" /></button>
-            {!compact && <button class="btn btn-secondary gp-ib" aria-label="Vitesse de l’animation" aria-pressed={slow} onClick={() => { setSlow(!slow); setN(n + 1); }}>{slow ? '×0,5' : '×1'}</button>}
-          </>
-        )}
-      </div>
+      {!ctl && (
+        <div class="gp-bar">
+          {rm && !forced ? <button class="btn btn-secondary small-btn" onClick={replay}>Lire l’animation</button> : (
+            <>
+              {!compact && <button class="btn btn-secondary gp-ib" aria-label={paused ? 'Lecture' : 'Pause'} onClick={() => setPaused(!paused)}><Ico d={paused ? 'M8 5v14l11-7z' : 'M8 5v14M16 5v14'} /></button>}
+              <button class="btn btn-secondary gp-ib" aria-label="Rejouer l’étape" onClick={replay}><Ico d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5" /></button>
+              {!compact && <button class="btn btn-secondary gp-ib" aria-label="Vitesse de l’animation" aria-pressed={slow} onClick={() => { setSlow(!slow); setN(n0 + 1); }}>{slow ? '×0,5' : '×1'}</button>}
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

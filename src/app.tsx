@@ -82,7 +82,7 @@ export function App() {
       <StatusPill />
       <main key={tab} class="view">
         {tab === 'today' && <Today />}
-        {tab === 'recettes' && <div class="screen scr"><div class="page-head"><div><div class="muted small">Comment on fait ?</div><h1>Recettes</h1></div></div><Recipes /></div>}
+        {tab === 'recettes' && <div class="screen scr"><div class="page-head"><div><div class="muted small">Recettes · Maison</div><h1>Comment on fait ?</h1></div></div><Recipes /></div>}
         {tab === 'journal' && <Journal />}
         {tab === 'trends' && <Trends />}
         {tab === 'places' && <Places />}

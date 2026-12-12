@@ -2,7 +2,7 @@ import { homeMode, openAssistant, prepareOpen } from '../state';
 
 export type Tab = 'today' | 'recettes' | 'journal' | 'trends' | 'places';
 const TABS: { id: Tab; label: string; d: string }[] = [
-  { id: 'today', label: 'Aujourd’hui', d: 'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z' },
+  { id: 'today', label: 'Accueil', d: 'M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z' },
   { id: 'recettes', label: 'Recettes', d: 'M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h5M9 13h5' },
   { id: 'journal', label: 'Carnet', d: 'M6 4h11a1 1 0 0 1 1 1v15H7a1 1 0 0 1-1-1zM9 8h6M9 12h6' },
   { id: 'trends', label: 'Tendances', d: 'M4 19V5M4 19h16M8 15l4-4 3 3 5-6' },

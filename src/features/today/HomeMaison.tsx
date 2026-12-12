@@ -10,10 +10,12 @@ import { startOfWeek, summarize, DAY_MS } from '../../domain/stats';
 import type { MyRecipe } from '../../domain/myrecipes';
 import { DrinkTile } from '../../components/DrinkIcon';
 import { LemurFace } from '../../components/Lemur';
+import type { Pick } from '../../domain/contexts';
+import type { Entry } from '../../domain/types';
 import { Segmented } from '../../components/Controls';
 import { LongTimers } from './LongTimers';
 import { BackupReminder } from './BackupReminder';
-import { BeanRing, Hero, ModeBar, StockRow, useHomeContext } from './home';
+import { HomeHead, ModeBar, Scene, SettingsButton, StockCard, StockRow, useHomeContext } from './home';
 
 const COLOR = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' } as const;
 
@@ -45,84 +47,82 @@ export function HomeMaison() {
   const lowBeans = cafes.filter((b) => b.doseG > 0 && b.remainingG <= b.doseG * 2);
   const watchN = status.length + lowSyrups.length + lowBeans.length;
 
+  const presence = settings.value.presence;
+  const toPick = (e: Entry): Pick => ({ name: e.drink, reason: '', iced: !!e.iced, color: COLOR[e.cat], cat: e.cat });
+  const others = homeEntries.filter((e) => !e.guest && last && e.drink !== last.drink).sort((x, y) => y.at - x.at).filter((e, i, arr) => arr.findIndex((z) => z.drink === e.drink) === i).slice(0, 2);
+  const presets = [{ n: 'Chai maison', line: 'Chai · recette', c: 'lil' }, { n: 'V60 Hoffmann', line: 'Filtre · versements', c: 'fil' }, { n: 'Cold brew', line: 'Infusion à froid', c: 'ice' }];
+  const catColor: Record<string, string> = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' };
+  const tint: Record<string, string> = { lat: 'var(--lat-t)', fil: 'var(--fil-t)', esp: 'var(--esp-t)' };
+
   return (
-    <div class="screen scr today">
-      <Hero empty={empty} />
+    <div class="screen scr today home-v3">
       <ModeBar />
-      <section class="block rise" style="animation-delay:.5s">
+      <SettingsButton />
+      <HomeHead title={empty ? 'Bienvenue' : 'Je me fais quoi ?'} />
+      <Scene empty={empty} />
+      <section class="rise" style="animation-delay:.3s">
         {last ? (
-          <div class="card pad redo">
-            <div class="muted small">{whenLabel(last.at, now.value)}</div>
-            <div class="redo-main"><DrinkTile iced={!!last.iced} color={COLOR[last.cat]} /><div class="grow"><div class="hd pick-name">{last.drink}</div>
-              <div class="muted small">{last.doseG ? `${last.doseG} g` : ''}{last.yieldG ? ` → ${last.yieldG} g` : ''}{last.rating ? ` · ${last.rating}/5` : ''}</div></div></div>
+          <div class="card redo">
+            <div class="redo-when">{whenLabel(last.at, now.value)}</div>
+            <div class="redo-main"><DrinkTile iced={!!last.iced} color={COLOR[last.cat]} size={58} /><div class="grow"><div class="hd redo-name">{last.drink}</div>
+              <div class="muted redo-det">{[last.doseG ? `${last.doseG} g${last.yieldG ? ` → ${last.yieldG} g` : ''}` : '', last.rating ? `${last.rating} sur 5` : ''].filter(Boolean).join(' · ')}</div></div></div>
             <div class="redo-actions">
-              <button class="btn btn-primary grow" onClick={() => openAssistant({ redo: last.id })}>Refaire celle-là</button>
-              <button class="btn btn-secondary grow" onClick={() => openAssistant()}>Autre chose</button>
+              <button class="redo-main-btn press" onClick={() => openAssistant({ redo: last.id })}>Refaire celle-là</button>
+              <button class="redo-alt press" onClick={() => openAssistant()}>Autre chose</button>
             </div>
+            {others.length > 0 && <div class="redo-chips">{others.map((e) => <button class="chip" onClick={() => openAssistant({ pickObj: toPick(e) })}><span class="dot" style={`background:var(--${catColor[e.cat]})`} />{e.drink}</button>)}</div>}
           </div>
         ) : (
-          <div class="card pad redo">
-            <div class="hd pick-name">{empty ? 'Lance ton premier café' : 'Que prépares-tu ?'}</div>
-            <p class="muted small" style="margin:4px 0 10px">L’assistant t’accompagne pas à pas, ou note juste ce que tu viens de boire.</p>
-            <button class="btn btn-primary" style="width:100%" onClick={() => openAssistant()}>Ouvrir l’assistant</button>
+          <div class="card redo">
+            <div class="hd redo-name">{empty ? 'Lance ton premier café' : 'Que prépares-tu ?'}</div>
+            <p class="muted small" style="margin:0">L’assistant t’accompagne pas à pas, ou note juste ce que tu viens de boire.</p>
+            <button class="redo-main-btn press" onClick={() => openAssistant()}>Ouvrir l’assistant</button>
           </div>
         )}
       </section>
+      <section class="block3">
+        <div class="block3-head"><span class="blabel">Mes recettes favorites</span>{presence !== 'sobre' && <span class="wink" aria-hidden="true"><LemurFace mood="happy" size={38} /></span>}<a class="muted bold toutes" href="#recettes">Toutes ›</a></div>
+        <div class="hscroll scr fav-row">
+          {mine.slice(0, 6).map((r) => <button class="card fav" style={`border-top-color:var(--${catColor[r.cat ?? 'autre']})`} onClick={() => openAssistant({ recipeId: r.id, door: 'rituel' })}><span class="hd fav-name">{r.name}</span><span class="fav-det">Ma recette · {r.steps.length} étape{r.steps.length > 1 ? 's' : ''}</span><span class="fav-ok" style={`color:${tint[catColor[r.cat ?? 'autre']] ?? 'var(--sub)'}`}>Prêt</span></button>)}
+          {presets.map((x) => <button class="card fav" style={`border-top-color:var(--${x.c})`} onClick={() => openAssistant({ presetName: x.n, door: 'rituel' })}><span class="hd fav-name">{x.n}</span><span class="fav-det">{x.line}</span><span class="fav-ok" style={`color:${tint[x.c] ?? 'var(--sub)'}`}>Prêt</span></button>)}
+        </div>
+      </section>
       {!empty && (
-        <section class="block">
-          <div class="block-head"><h2>Servir vite</h2><Segmented small value={guestMode ? 'guest' : 'me'} onChange={(v) => setGuestMode(v === 'guest')} options={[['guest', 'Invité'], ['me', 'Pour moi']]} /></div>
+        <section class="envie rise" style="animation-delay:.8s">
+          {presence === 'farceur' && <svg class="envie-tail" aria-hidden="true" width="16" height="44" viewBox="0 0 16 44"><rect x="2" y="0" width="12" height="42" rx="6" fill="#F6EEE2" /><rect x="2" y="6" width="12" height="7" fill="#3B3247" /><rect x="2" y="19" width="12" height="7" fill="#3B3247" /><rect x="2" y="32" width="12" height="10" rx="5" fill="#3B3247" /></svg>}
+          <div class="envie-head"><span class="blabel">Envie du moment</span><span class="envie-tag">suggestion</span></div>
+          <div class="envie-chips">
+            {ctx.picks.map((p, i) => <button class="chip envie-chip" title={p.reason} onClick={() => openAssistant({ pick: i })}>{p.name}</button>)}
+          </div>
+        </section>
+      )}
+      {!empty && (
+        <section class="block3">
+          <div class="block3-head"><span class="blabel">Servir vite</span><span class="grow" /><Segmented small value={guestMode ? 'guest' : 'me'} onChange={(v) => setGuestMode(v === 'guest')} options={[['guest', 'Invité'], ['me', 'Pour moi']]} /></div>
           <div class="hscroll scr chips">{QUICK_DRINKS.map((d, i) => <button class="chip" onClick={() => serve(i)}>{d.name}</button>)}</div>
           <p class="muted tiny" style="margin:4px 0 0">Une touche : dose du panier, mouture du matériel, stock décompté.{guestMode ? ' Un invité ne compte pas dans tes stats ni tes classements.' : ''}</p>
           {served && <div class="advice" role="status"><b>{served.name} servi{guestMode ? ' (invité)' : ''}</b><button class="btn btn-secondary small-btn" onClick={async () => { await deleteEntry(db, served.id); setServed(null); }}>Annuler</button></div>}
         </section>
       )}
-      <section class="block">
-        <div class="block-head"><h2>Mes recettes</h2><a class="muted bold" href="#recettes">Toutes ›</a></div>
-        <div class="hscroll scr chips">
-          {mine.slice(0, 6).map((r) => <button class="chip" onClick={() => openAssistant({ recipeId: r.id, door: 'rituel' })}>{r.name}</button>)}
-          {['Chai maison', 'V60 Hoffmann', 'Cold brew'].map((n) => <button class="chip" onClick={() => openAssistant({ presetName: n, door: 'rituel' })}>{n}</button>)}
-        </div>
-      </section>
-      {!empty && (
-        <section class="block rise" style="animation-delay:.8s">
-          <div class="block-head"><h2>Envie du moment</h2><span class="muted small">suggestion · {ctx.label}</span></div>
-          <div class="hscroll scr">
-            {ctx.picks.map((p, i) => (
-              <button class="card pick suggestion" onClick={() => openAssistant({ pick: i })}>
-                <DrinkTile iced={p.iced} color={p.color} />
-                <span class="hd pick-name">{p.name}</span>
-                <span class="muted small">{p.reason}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
-      <LongTimers />
-      <BackupReminder />
+      <div class="v3-pad"><LongTimers /><BackupReminder /></div>
       {!empty && (
         <>
-          <section class="block rise" style="animation-delay:1.1s">
-            <div class="block-head"><h2>Sachets ouverts</h2><a class="muted bold" href="#stock">Stock ›</a></div>
-            <div class="sachets">{cafes.slice(0, 3).map((b) => <BeanRing bean={b} />)}</div>
-          </section>
-          <section class="block rise" style="animation-delay:1.2s">
-            <div class="block-head"><h2>À surveiller</h2></div>
-            {watchN === 0 && <div class="watch-empty"><LemurFace mood="happy" /> Rien à surveiller : Lemur-nim fait la sieste.</div>}
-            {status.map((s) => (
-              <div class="watch-row">
-                <LemurFace mood={s.mood} class={s.mood === 'angry' ? 'shk' : ''} />
-                <span class="grow"><b>{s.task.title}</b><span class="small" style={`color:${s.mood === 'angry' ? 'var(--esp-t)' : s.mood === 'happy' ? 'var(--fil-t)' : 'var(--sub)'}`}>{s.task.where} · {s.label}</span></span>
-                <button class="btn btn-secondary small-btn" onClick={() => markTask(db, s.task.key, s.mood !== 'happy')}>{s.mood === 'happy' ? 'Défaire' : 'Fait'}</button>
-              </div>
-            ))}
-            {lowSyrups.map((s) => <StockRow s={s} />)}
-            {lowBeans.map((b) => <div class="watch-row"><LemurFace mood="worry" /><span class="grow"><b>{b.name}</b><span class="small muted">{b.remainingG} g · presque vide</span></span></div>)}
-          </section>
-          <a class="card pad week-link" href="#trends"><span class="muted">Cette semaine</span><b>{sum.total} boisson{sum.total > 1 ? 's' : ''} · {sum.gramsHome} g de grains</b><span class="muted bold">Tendances ›</span></a>
+          {cafes.slice(0, 2).map((b) => <StockCard bean={b} />)}
+          {status.map((s) => (
+            <div class="card watch-card">
+              <LemurFace mood={s.mood} size={36} class={s.mood === 'angry' ? 'shk' : ''} />
+              <span class="grow"><b>{s.task.title}</b><span class="small" style={`color:${s.mood === 'angry' ? 'var(--esp-t)' : s.mood === 'happy' ? 'var(--fil-t)' : 'var(--sub)'}`}>{s.task.where} · {s.label}</span></span>
+              <button class="btn btn-secondary small-btn" onClick={() => markTask(db, s.task.key, s.mood !== 'happy')}>{s.mood === 'happy' ? 'Défaire' : 'Fait'}</button>
+            </div>
+          ))}
+          {lowSyrups.map((s) => <StockRow s={s} />)}
+          {lowBeans.map((b) => <div class="card watch-card"><LemurFace mood="worry" size={36} /><span class="grow"><b>{b.name}</b><span class="small muted">{b.remainingG} g · presque vide</span></span></div>)}
+          {watchN === 0 && <div class="card watch-card"><LemurFace mood="happy" size={36} /><span class="grow"><b>Rien à surveiller</b><span class="small muted">Lemur-nim fait la sieste.</span></span></div>}
+          <a class="week-link press" href="#trends"><span class="muted">Cette semaine</span><b>{sum.total} boisson{sum.total > 1 ? 's' : ''} · {sum.gramsHome} g de grains</b><span class="week-go">Tendances <span aria-hidden="true">›</span></span></a>
         </>
       )}
       {empty && (
-        <section class="block rise" style="animation-delay:1s">
+        <section class="block3 rise" style="animation-delay:1s">
           <a class="add-row" href="#stock"><span class="add-plus">+</span><span><b>Ajoute un sachet</b><br /><span class="muted small">pour suivre ton stock, ton prix et tes doses</span></span></a>
         </section>
       )}

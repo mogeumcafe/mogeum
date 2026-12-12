@@ -1,7 +1,7 @@
 import type { Costume } from './contexts';
 
 /** Thèmes de lieu pour Lemur-nim : une zone se devine UNE fois à partir d'une position arrondie ; seul l'identifiant de zone est gardé. */
-export interface ThemeZone { id: string; name: string; lat: number; lng: number; radiusKm: number; head?: Costume; face?: Costume; neck?: Costume; hand?: Costume; flagId?: string; /** Couleurs de l'écharpe (thème perso). */ flag?: [string, string, string]; line: string; custom?: boolean; /** Conditions facultatives : toutes doivent être remplies. */ cond?: ThemeCond }
+export interface ThemeZone { id: string; name: string; lat: number; lng: number; radiusKm: number; head?: Costume; face?: Costume; neck?: Costume; hand?: Costume; flagId?: string; /** Couleurs de l'écharpe (thème perso). */ flag?: [string, string, string]; line: string; custom?: boolean; /** Thème coupé (interrupteur de la liste) : jamais appliqué tout seul. */ off?: boolean; /** Conditions facultatives : toutes doivent être remplies. */ cond?: ThemeCond }
 
 export const ZONES: ThemeZone[] = [
   { id: 'paris', name: 'Paris', lat: 48.8566, lng: 2.3522, radiusKm: 25, head: 'beret', hand: 'eiffel', neck: 'flagscarf', flagId: 'fr', line: 'La tour Eiffel est en vue : béret de rigueur !' },
@@ -79,6 +79,7 @@ export function conditionsMet(c: ThemeCond | undefined, now: Date, weather?: Wea
  */
 export function autoTheme(pos: { lat: number; lon: number } | undefined, themes: ThemeZone[], now: Date, weather?: WeatherLike | null): ThemeZone | null {
   const ok = themes.filter((t) => {
+    if (t.off) return false;
     const geo = t.radiusKm > 0; if (!geo && !hasCond(t.cond)) return false;
     if (geo && (!pos || distanceKm(pos.lat, pos.lon, t.lat, t.lng) > t.radiusKm)) return false;
     return conditionsMet(t.cond, now, weather);
