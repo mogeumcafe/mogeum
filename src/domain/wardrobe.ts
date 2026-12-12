@@ -29,19 +29,24 @@ export const COUNTRIES: Country[] = [
 
 export const country = (id?: string) => COUNTRIES.find((c) => c.id === id);
 
+/** Costumes propres aux fêtes : eux seuls prennent le pas sur un thème perso. La météo et la saison (parapluie, bonnet, fleurs…) passent après. */
+export const FESTIVE_COSTUMES: Costume[] = ['santa', 'witch', 'pumpkin', 'bunny', 'egg', 'crescent', 'lantern', 'hearts', 'sign', 'party', 'cake', 'cap'];
+
 /**
- * Costumes à afficher. Le contexte (fête, météo) garde la priorité sur la tête et l'objet en main ;
- * sans contexte particulier, c'est la garde-robe perso (et le thème de pays pour ce qui n'est pas choisi).
+ * Costumes à afficher. Priorité : fête > thème perso (choisi à la main, ou automatique si `auto`) > météo > saison.
+ * Sans thème ni choix perso, la météo ou la saison habille Lemur-nim comme avant.
  */
-export function resolveLook(contextCostume: Costume[], look: Look, custom: ThemeZone[] = []): { costume: Costume[]; flag?: [string, string, string] } {
-  const festive = contextCostume.some((c) => c !== 'gat');
-  const z = zoneById(look.geo, custom);
+export function resolveLook(contextCostume: Costume[], look: Look, custom: ThemeZone[] = [], auto?: ThemeZone | null, festiveKey?: boolean): { costume: Costume[]; flag?: [string, string, string] } {
+  const festive = festiveKey ?? contextCostume.some((c) => FESTIVE_COSTUMES.includes(c));
+  const z = zoneById(look.geo, custom) ?? auto ?? undefined;
   const c = country(look.country) ?? country(z?.flagId);
+  const themed = !!(z || c || look.head);
   const head = look.head ?? z?.head ?? c?.head ?? 'gat';
   const hand = look.hand ?? z?.hand ?? c?.hand;
   const neck = look.neck ?? z?.neck ?? (c ? 'flagscarf' : undefined);
   const mine = [look.face ?? z?.face, neck, hand].filter(Boolean) as Costume[];
-  const base = festive ? contextCostume : [head];
+  const plain = !festive && !themed && contextCostume.some((x) => x !== 'gat'); // météo ou saison seules
+  const base = festive || plain ? contextCostume : [head];
   const extra = festive ? mine.filter((x) => !['cake'].includes(x) || !contextCostume.includes('cake')) : [...mine];
   const out = [...base, ...extra.filter((x) => !base.includes(x))];
   return { costume: out, flag: out.includes('flagscarf') ? z?.flag ?? c?.flag ?? ['#E8456B', '#FFFFFF', '#3D9BFF'] : undefined };

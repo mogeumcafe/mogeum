@@ -72,6 +72,7 @@ export function MyRecipes() {
                 <div class="detail-actions">
                   <button class="btn btn-primary small-btn" disabled={logged === r.id} onClick={async () => { const g = migrateGear(rawGear); await saveEntry(db, myRecipeEntry(r, defaultBean(beans, g.baskets[g.basket]?.[0] ?? 18), { basket: g.baskets[g.basket], v60: g.doses.v60 }, Date.now())); setLogged(r.id); }}>{logged === r.id ? 'Enregistré' : 'Enregistrer sans suivre'}</button>
                   <button class="btn btn-secondary small-btn" onClick={() => { setDraft({ ...r }); setOpen(null); }}>Modifier</button>
+                  <button class="btn btn-secondary small-btn" onClick={() => setList([...list, { ...r, id: String(Date.now()), name: `${r.name} (copie)`, createdAt: Date.now(), steps: r.steps.map((x) => ({ ...x })) }])}>Dupliquer</button>
                   <button class="btn btn-secondary small-btn" onClick={() => setList(list.filter((x) => x.id !== r.id))}>Supprimer</button>
                 </div>
               </div>

@@ -4,7 +4,7 @@ import { sanitizeSvg } from './svgsafe';
  * Une sauvegarde importée n'est pas une source de confiance : on ne garde que les clés connues, et on revalide
  * ce qui finit dans du HTML, une image ou une couleur (SVG d'accessoire, images d'identité, couleurs, carte en ligne).
  */
-const KEYS = new Set(['favplaces', 'fields', 'gear', 'identities', 'lemurcustom', 'lemurlook', 'maponline', 'myrecipes', 'mythemes', 'placecoords', 'recipes', 'timers', 'tools', 'wishlist']);
+const KEYS = new Set(['favplaces', 'fields', 'gear', 'identities', 'lemurcustom', 'lemurlook', 'maponline', 'geosearch', 'autocostumes', 'myrecipes', 'mythemes', 'placecoords', 'recipes', 'timers', 'tools', 'wishlist']);
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const FAMILY = /^(lat|esp|fil|ice|lil)$/;
 const IMG = /^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
@@ -38,6 +38,8 @@ export function sanitizeKv(rows: unknown[]): { key: string; value: unknown }[] {
     const row = r as { key?: unknown; value?: unknown } | null;
     if (!row || typeof row.key !== 'string' || !KEYS.has(row.key)) continue;
     if (row.key === 'maponline') { out.push({ key: row.key, value: false }); continue; } // jamais activé par un fichier
+    if (row.key === 'geosearch') { out.push({ key: row.key, value: false }); continue; } // la recherche d'adresse n'est jamais activée par un fichier
+    if (row.key === 'autocostumes') { if (row.value === false) out.push({ key: row.key, value: false }); continue; }
     if (row.key === 'identities') { out.push({ key: row.key, value: cleanIdentities(row.value) }); continue; }
     if (row.key === 'lemurcustom') { const a = cleanAccessory(row.value); out.push({ key: row.key, value: a }); continue; }
     out.push({ key: row.key, value: row.value });

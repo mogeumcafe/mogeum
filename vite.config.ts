@@ -20,7 +20,7 @@ function csp(): Plugin {
         const hash = inline ? ` 'sha256-${createHash('sha256').update(inline[1]).digest('base64')}'` : '';
         const policy = [
           "default-src 'self'", `script-src 'self'${hash} 'wasm-unsafe-eval'`, "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data: blob: https://tile.openstreetmap.org", "connect-src 'self' https://api.open-meteo.com",
+          "img-src 'self' data: blob: https://tile.openstreetmap.org", "connect-src 'self' https://api.open-meteo.com https://nominatim.openstreetmap.org",
           "media-src 'self' blob:", "worker-src 'self' blob:", "font-src 'self' data:", "object-src 'none'", "base-uri 'none'", "form-action 'none'"
         ].join('; ');
         return html.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Policy" content="${policy}" />`);

@@ -42,7 +42,7 @@ chai, thé, matcha, ube, bubble tea et pâtisseries.
 | **But** | « Qu'est-ce que je me fais ? » | « Noter vite » |
 | **Outils** | Préparer (Guidé ou Expert), recettes selon ton matériel, guides animés (latte art, pour over), minuteurs, **Servir vite** pour un invité | Noter en quelques touches, visites à plusieurs éléments (boisson + pâtisserie), adresses préférées et carte, comparer un paquet en boutique |
 
-Un interrupteur **Maison / Dehors** sur l'accueil bascule entre les deux. Pendant une préparation (mains occupées) :
+Un interrupteur **Maison / Dehors** sur l'accueil bascule entre les deux, et **change les onglets** : Maison = Accueil, Recettes, Carnet, Tendances (bouton carré : **Assistant**) ; Dehors = Accueil, Adresses, Carnet, Tendances (bouton carré : **Noter**). L'**Assistant** a trois portes : *Juste noter*, *M'accompagner* (chrono total et voies en parallèle : moudre, shot, lait…) et *Mode libre* (voies à ta façon, enregistrables comme recette). Les suggestions du moment restent des suggestions. Pendant une préparation (mains occupées) :
 plein écran, un seul gros bouton, écran maintenu allumé pendant les chronos de versement et les guides ; **son + flash** à chaque étape du pour over et à la fin des chronos d'étape de « Mes recettes ».
 
 **Lemur-nim**, un maki coiffé d'un gat coréen, t'accompagne : coach du geste, humeurs d'entretien, garde-robe par pays.
@@ -185,6 +185,8 @@ espace cloisonné de l'iPhone. Un widget qui affiche tes chiffres demanderait un
 | --- | --- | --- |
 | Météo réelle (Open-Meteo) | Ta position arrondie à ~500 m (0,005°) et ton adresse IP, à l'activation, au lancement, au retour au premier plan et toutes les 30 min si la météo a plus de 45 min. Si la permission de position n'est plus accordée, la dernière position arrondie, gardée sur l'appareil, est réutilisée | Désactivée |
 | Fond de carte en ligne (Adresses) | Les tuiles de la zone affichée, demandées à `tile.openstreetmap.org` (donc ton adresse IP) | **Désactivé** |
+| Recherche d'adresse (Adresses, **facultative**) | Le texte que tu valides, envoyé à `nominatim.openstreetmap.org` (jamais pendant la frappe, au plus 1 requête/s, sans autre donnée). Un navigateur ne peut pas fixer l'User-Agent : le serveur identifie l'app par le Referer (l'origine GitHub Pages). Jamais activée par un fichier de sauvegarde | **Désactivée** |
+| Thèmes de Lemur-nim selon le lieu | **Rien** : réutilise la dernière position et météo déjà mémorisées | Activé (« Costumes automatiques ») |
 | « Ouvrir dans Plans » | Rien, tant que tu ne touches pas le lien | : |
 | Scan de paquet (OCR) | **Rien** : la lecture se fait sur l'appareil | : |
 
@@ -196,7 +198,7 @@ espace cloisonné de l'iPhone. Un widget qui affiche tes chiffres demanderait un
 ### Sauvegarde
 
 iOS peut vider le stockage d'une app peu utilisée. **Exporte régulièrement** : Réglages › **Exporter** (fichier JSON avec
-photos), puis range-le dans **Fichiers / iCloud**. **Importer** restaure le carnet complet (stock, réglages, adresses, recettes,
+photos), puis range-le dans **Fichiers / iCloud**. **Importer** restaure le carnet complet ; un fichier sans aucune boisson (comme `perso/mogeum-perso.json`) s'ajoute **sans rien effacer** (stock, réglages, adresses, recettes,
 garde-robe…).
 
 ### Démarrer avec ton fichier perso

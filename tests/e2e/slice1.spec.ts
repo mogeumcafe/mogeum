@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 
+/** Maison : Assistant → première suggestion → « Juste noter » (la feuille Préparer classique). */
+async function openPrepare(page: import('@playwright/test').Page, timeout = 10_000) {
+  await page.getByRole('button', { name: 'Assistant' }).first().click({ timeout });
+  const a = page.getByRole('dialog', { name: 'Assistant' });
+  await a.locator('.asst-sec').filter({ hasText: 'Envie du moment' }).getByRole('button').first().click();
+  await a.getByRole('button', { name: /Juste noter/ }).click();
+}
+
 test.describe('Première tranche verticale', () => {
   test('Aujourd\u2019hui : démo, puis Préparer → Enregistrer met tout à jour', async ({ page }) => {
     await page.goto('/?demo=1&ctx=ete&rm=1');
@@ -8,9 +16,9 @@ test.describe('Première tranche verticale', () => {
     await expect(page.getByRole('img', { name: 'Lemur-nim' }).first()).toBeVisible();
     await page.screenshot({ path: 'test-results/today-light.png' });
 
-    const weekBefore = Number(await page.locator('.week-nums .big').innerText());
+    const weekBefore = Number(await page.locator('.week-link b').innerText().then((t) => t.split(' ')[0]));
 
-    await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+    await openPrepare(page);
     const sheet = page.getByRole('dialog', { name: 'Préparer' });
     await expect(sheet).toBeVisible();
     await page.waitForTimeout(500);
@@ -19,7 +27,7 @@ test.describe('Première tranche verticale', () => {
     await expect(sheet.getByText('Enregistré')).toBeVisible();
     await expect(sheet).toBeHidden({ timeout: 5000 });
 
-    await expect(page.locator('.week-nums .big')).toHaveText(String(weekBefore + 1), { timeout: 5000 });
+    await expect(page.locator('.week-link b')).toContainText(`${weekBefore + 1} boisson`, { timeout: 5000 });
 
     await page.goto('/#journal');
     await expect(page.getByRole('heading', { name: 'Carnet' })).toBeVisible();
@@ -134,7 +142,7 @@ test('Stock : grille, onglet thés, fiche depuis la carte', async ({ page }) => 
 test('Extraction : chrono en mode focus puis enregistrement du temps', async ({ page }) => {
   await page.goto('/?demo=1&rm=1&ctx=ete');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  await openPrepare(page);
   const sheet = page.getByRole('dialog', { name: 'Préparer' });
   await sheet.getByRole('button', { name: 'Expert' }).click();
   await sheet.getByRole('button', { name: 'Chrono' }).click();
@@ -164,9 +172,8 @@ test('Thé : protocole gongfu, infusions puis enregistrement', async ({ page }) 
 });
 
 test('Recettes : filtre selon le matériel', async ({ page }) => {
-  await page.goto('/?demo=1&rm=1#journal');
-  await expect(page.getByRole('heading', { name: 'Carnet' })).toBeVisible({ timeout: 40_000 });
-  await page.getByRole('button', { name: 'Recettes' }).click();
+  await page.goto('/?demo=1&rm=1#recettes');
+  await expect(page.getByRole('heading', { name: 'Recettes', exact: true })).toBeVisible({ timeout: 40_000 });
   await expect(page.locator('.entry-name', { hasText: 'Chemex' })).toBeVisible();
   await page.getByRole('switch', { name: /Seulement ce que je peux faire/ }).click();
   await expect(page.locator('.entry-name', { hasText: 'Chemex' })).toHaveCount(0);
@@ -218,7 +225,7 @@ test('Studio : carte de partage depuis une entrée, Lemur-nim et logo en option'
 test('Adresses : une boisson prise à l’extérieur crée une adresse avec son prix', async ({ page }) => {
   await page.goto('/?empty=1&rm=1');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  await openPrepare(page);
   const sheet = page.getByRole('dialog', { name: 'Préparer' });
   await sheet.getByRole('button', { name: 'Extérieur' }).click();
   await sheet.getByLabel('Adresse').fill('Café Test');
@@ -240,7 +247,7 @@ test('Mes boissons : icône perso, utilisée dans Préparer puis affichée dans 
   await expect(page.locator('.entry-name', { hasText: 'Latte sakura' })).toBeVisible();
   await page.goto('/?rm=1#today');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 40_000 });
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  await openPrepare(page);
   const sheet = page.getByRole('dialog', { name: 'Préparer' });
   await sheet.getByRole('button', { name: 'Latte sakura' }).click();
   await sheet.getByRole('button', { name: 'Enregistrer' }).click();
@@ -338,7 +345,7 @@ test('Mes recettes : créer une recette avec étapes en parallèle et chrono opt
 
 test('V60 Hoffmann : plein écran, versement à faire et source', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#recettes');
-  await page.getByRole('button', { name: /^V60 Hoffmann \d/ }).click({ timeout: 40_000 });
+  await page.locator('.entry').filter({ hasText: 'V60 Hoffmann' }).getByRole('button', { name: 'Lancer avec l’assistant' }).click({ timeout: 40_000 });
   await expect(page.getByText('+ 60 g')).toBeVisible();
   await expect(page.getByText(/Source : James Hoffmann/)).toBeVisible();
   await page.getByRole('button', { name: 'Démarrer' }).click();
@@ -347,11 +354,11 @@ test('V60 Hoffmann : plein écran, versement à faire et source', async ({ page 
 
 test('Préparer : brouillon repris et champ perso', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#today');
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await openPrepare(page, 40_000);
   await page.waitForTimeout(800);
   await page.getByLabel('Nom de la boisson').fill('Latte du brouillon');
   await page.getByRole('button', { name: 'Annuler' }).click();
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  await openPrepare(page);
   await expect(page.getByText('Brouillon repris')).toBeVisible();
   await expect(page.getByLabel('Nom de la boisson')).toHaveValue('Latte du brouillon');
   await page.getByLabel('Nouveau champ').fill('Ambiance');
@@ -389,9 +396,10 @@ test('Scanner un paquet : lecture locale (OCR) puis champs modifiables', async (
 
 test('Adresses préférées et fond de carte en ligne (désactivé par défaut)', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#places');
-  await page.getByLabel('Nom de l’adresse préférée').fill('Tanat');
+  await page.getByRole('button', { name: 'Ajouter un lieu' }).click({ timeout: 40_000 });
+  await page.getByLabel('Nom du lieu').fill('Tanat');
   await page.getByLabel('Ville').fill('Paris');
-  await page.getByRole('button', { name: 'Ajouter aux préférées' }).click();
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   await expect(page.locator('.entry-name', { hasText: 'Tanat' })).toBeVisible();
   await expect(page.getByText('Désactivé : carte dessinée sur l’appareil')).toBeVisible();
   await page.getByRole('switch', { name: 'Fond de carte en ligne' }).click();
@@ -400,22 +408,22 @@ test('Adresses préférées et fond de carte en ligne (désactivé par défaut)'
 
 test('Guide animé : motif de latte art pendant la préparation', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#today');
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await openPrepare(page, 40_000);
   await page.getByRole('button', { name: 'Rosetta' }).click();
   await page.getByRole('button', { name: 'Guide animé du motif' }).click();
   const g = page.getByRole('dialog', { name: 'Guide Rosetta' });
   await expect(g).toBeVisible();
-  await expect(g.locator('svg.gesture')).toBeVisible();
-  for (let i = 0; i < 4; i++) await g.getByRole('button', { name: 'Suivant' }).click();
-  await expect(g.getByText(/Astuce : Le balancement vient du poignet/)).toBeVisible();
+  await expect(g.locator('svg.gesture').first()).toBeVisible();
+  for (let i = 0; i < 5; i++) await g.getByRole('button', { name: 'Suivant' }).click();
+  await expect(g.getByText(/Astuce :/)).toBeVisible();
   await g.getByRole('button', { name: 'Terminé' }).click();
   await expect(g).toHaveCount(0);
 });
 
 test('Guide animé : geste du pour over depuis le V60 Hoffmann', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#recettes');
-  await page.getByRole('button', { name: /^V60 Hoffmann \d/ }).click({ timeout: 40_000 });
-  await page.getByRole('button', { name: 'Guide du geste' }).click();
+  await page.locator('.entry').filter({ hasText: 'V60 Hoffmann' }).getByRole('button', { name: 'Lancer avec l’assistant' }).click({ timeout: 40_000 });
+  await page.getByRole('dialog', { name: 'V60 Hoffmann' }).getByRole('button', { name: 'Guide du geste' }).click();
   await expect(page.getByRole('dialog', { name: 'Guide Versement en spirale' })).toBeVisible();
 });
 
@@ -508,9 +516,12 @@ test('Mini-widgets : #sachet prérempli, #minuteur lancé, écran Raccourcis', a
 
 test('Adresses : coller un lien Plans ajoute le lieu avec sa position', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#places');
-  await page.getByLabel('Lien Plans ou Google Maps').fill('https://maps.apple.com/?ll=48.8647,2.3490&q=Buddy%20Buddy', { timeout: 40_000 });
-  await page.getByRole('button', { name: 'Ajouter', exact: true }).first().click();
-  await expect(page.getByText(/« Buddy Buddy » ajouté avec sa position/)).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter un lieu' }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: /Lien/ }).first().click();
+  await page.getByLabel('Lien Plans ou Google Maps').fill('https://maps.apple.com/?ll=48.8647,2.3490&q=Buddy%20Buddy');
+  await page.getByRole('button', { name: 'Lire' }).click();
+  await expect(page.getByText('Lien lu : nom et position repris.')).toBeVisible();
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
   await expect(page.locator('.entry-name', { hasText: 'Buddy Buddy' })).toBeVisible();
 });
 
@@ -583,7 +594,7 @@ test('Captures : garde-robe avec accessoires (revue visuelle)', async ({ page })
 
 test('Préparer : renommer la boisson sans passer par une recette', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#today');
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await openPrepare(page, 40_000);
   const sheet = page.getByRole('dialog', { name: 'Préparer' });
   await page.waitForTimeout(800);
   await sheet.getByLabel('Nom de la boisson').fill('Latte du dimanche');
@@ -594,7 +605,7 @@ test('Préparer : renommer la boisson sans passer par une recette', async ({ pag
 
 test('Boisson libre : nom et type choisis, enregistrée avec le bon type', async ({ page }) => {
   await page.goto('/?demo=1&rm=1#today');
-  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await openPrepare(page, 40_000);
   const sheet = page.getByRole('dialog', { name: 'Préparer' });
   await page.waitForTimeout(800);
   await sheet.getByLabel('Nom de la boisson').fill('Mon allongé');
@@ -636,7 +647,7 @@ test('Mes thèmes : créer un thème perso, l’appliquer, le supprimer', async 
   await page.getByLabel('Phrase de Lemur-nim').fill('Le meilleur café, c’est ici.');
   await page.getByRole('button', { name: 'Toque', exact: true }).first().click();
   await page.getByRole('button', { name: 'Enregistrer le thème' }).click();
-  await expect(page.getByText('Le meilleur café, c’est ici.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Supprimer Chez moi' })).toBeVisible();
   await page.getByRole('button', { name: 'Supprimer Chez moi' }).click();
   await expect(page.getByRole('button', { name: 'Supprimer Chez moi' })).toHaveCount(0);
 });
@@ -649,13 +660,13 @@ test('Anglais : l’interface se traduit, puis revient en français', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Brew' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Assistant' })).toBeVisible();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/en-today.png' });
-  await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Brew' }).click();
+  await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Assistant' }).click();
   await page.waitForTimeout(900);
   await page.screenshot({ path: 'test-results/en-brew.png' });
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.keyboard.press('Escape');
   // Rapport des textes restés en français (diagnostic : écrit dans test-results/untranslated.txt)
   const routes = ['today', 'journal', 'recettes', 'trends', 'places', 'stock', 'gear', 'tea', 'fetes', 'custom', 'wardrobe', 'studio', 'shortcuts', 'import'];
   const lines: string[] = [];

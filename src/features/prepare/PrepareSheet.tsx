@@ -25,7 +25,12 @@ export function PrepareSheet() {
   const beans = useLive(() => db.beans.toArray()) ?? [];
   const syrups = useLive(() => db.syrups.toArray()) ?? [];
   const places = groupPlaces((useLive(() => db.entries.where('where').equals('out').toArray()) ?? []).filter((e) => !e.guest));
-  const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
+  // Les suggestions restent des suggestions : sans choix explicite, on part de la dernière boisson faite dans ce mode.
+  const recent = useLive(() => db.entries.orderBy('at').reverse().limit(40).toArray()) ?? [];
+  const lastSame = recent.find((e) => e.where === (req?.where ?? 'home') && !e.guest);
+  const redoEntry = req?.redo !== undefined ? recent.find((e) => e.id === req.redo) : undefined;
+  const lastPick: Pick | undefined = lastSame ? { name: lastSame.drink, reason: '', iced: !!lastSame.iced, color: ({ latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' } as const)[lastSame.cat], cat: lastSame.cat } : undefined;
+  const pick: Pick = req?.custom ?? (req?.pick === undefined ? lastPick ?? { name: 'Ma boisson', reason: '', iced: false, color: 'lat', cat: 'latte' } : ctx.picks[Math.min(req.pick, ctx.picks.length - 1)]);
   const [rawGear] = useKv<GearState>('gear', defaultGear());
   const gearNow = migrateGear(rawGear);
   const espGrind = gearNow.grind.esp;
@@ -41,11 +46,11 @@ export function PrepareSheet() {
   const [guide, setGuide] = useState(false);
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home', place: req?.preset?.place?.slice(0, 80) ?? '', price: req?.preset?.price?.slice(0, 10) ?? '', pastry: req?.preset?.pastry?.slice(0, 40) ?? null }); setSaved(false); setAdded(0); dirty.current = false;
+  useEffect(() => { if (open) { const base = initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow); setSt({ ...base, ...(redoEntry ? { dose: redoEntry.doseG ?? base.dose, yieldG: redoEntry.yieldG ?? base.yieldG, grind: redoEntry.grind ?? base.grind, milk: redoEntry.milkType ?? base.milk, beanId: redoEntry.beanId ?? base.beanId, syrupOn: redoEntry.syrupId ? true : base.syrupOn } : {}), where: req?.where ?? 'home', place: req?.preset?.place?.slice(0, 80) ?? '', price: req?.preset?.price?.slice(0, 10) ?? '', pastry: req?.preset?.pastry?.slice(0, 40) ?? null }); setSaved(false); setAdded(0); dirty.current = false;
     const d = readDraft(localStorage.getItem('mogeum-draft'), Date.now());
     // Un brouillon n'est repris que pour le même mode (Maison / Dehors) : « Noter vite » ne tombe jamais sur un brouillon de Maison.
-    if (d && req?.pick === undefined && !req?.preset?.place && !req?.preset?.price && (req?.where === undefined || req.where === d.where)) { setSt(d); setResumed(true); } else setResumed(false);
-  } }, [open, req?.pick, req?.where, basketNow?.[0], basketNow?.[1], espGrind]);
+    if (d && req?.pick === undefined && (!req?.custom || (req.resume && d.pick.cat === req.custom.cat)) && !req?.preset?.place && !req?.preset?.price && (req?.where === undefined || req.where === d.where)) { setSt(d); setResumed(true); } else setResumed(false);
+  } }, [open, req?.pick, req?.custom, req?.redo, req?.where, basketNow?.[0], basketNow?.[1], espGrind]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -186,7 +191,7 @@ export function PrepareSheet() {
 
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>
-          {expert && st.where === 'home' && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
+          {st.where === 'home' && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
           {st.where === 'out' && st.place.trim() && <button class="btn btn-secondary" onClick={saveAndNext}>+ Autre élément</button>}
           <button class="btn btn-primary grow" onClick={save}>{added ? `Enregistrer (visite : ${added + 1})` : 'Enregistrer'}</button>
         </div>

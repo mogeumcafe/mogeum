@@ -17,7 +17,7 @@ import { Stock } from './features/stock/Stock';
 import { StatusPill } from './components/StatusPill';
 import { Wardrobe } from './features/lemur/Wardrobe';
 import { Extraction } from './features/extract/Extraction';
-import { seeding, prepareOpen, setHomeMode, buyPreset, booted, db } from './state';
+import { seeding, prepareOpen, setHomeMode, openAssistant, buyPreset, booted, db } from './state';
 import { parseDeepLink } from './domain/deeplink';
 import { addFav, type FavPlace } from './domain/favplaces';
 import type { Coord } from './domain/map';
@@ -26,10 +26,12 @@ import { startTimer, type LongTimer } from './domain/longtimer';
 import { Shortcuts } from './features/shortcuts/Shortcuts';
 import { Import } from './features/import/Import';
 import { Wrapped } from './features/wrapped/Wrapped';
+import { Recipes } from './features/journal/Recipes';
+import { AssistantSheet } from './features/assistant/AssistantSheet';
 
 type Route = Tab | 'gear' | 'stock' | 'tea' | 'fetes' | 'studio' | 'custom' | 'wardrobe' | 'shortcuts' | 'import' | 'wrapped';
-const ROUTES: Route[] = ['today', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom', 'wardrobe', 'shortcuts', 'import', 'wrapped'];
-const readTab = (): Route => { const h = location.hash.replace('#', '') as Route | 'recettes'; if (h === 'recettes') return 'journal'; return ROUTES.includes(h as Route) ? (h as Route) : 'today'; };
+const ROUTES: Route[] = ['today', 'recettes', 'journal', 'trends', 'places', 'gear', 'stock', 'tea', 'fetes', 'studio', 'custom', 'wardrobe', 'shortcuts', 'import', 'wrapped'];
+const readTab = (): Route => { const h = location.hash.replace('#', '') as Route; return ROUTES.includes(h as Route) ? (h as Route) : 'today'; };
 const barTab = (r: Route): Tab => (r === 'gear' || r === 'stock' || r === 'tea' || r === 'fetes' || r === 'studio' || r === 'custom' || r === 'wardrobe' || r === 'shortcuts' || r === 'import' || r === 'wrapped' ? 'today' : r);
 
 /** Charge un écran à la demande (studio, carte…) : il reste hors du cœur hors ligne initial. */
@@ -45,10 +47,11 @@ function applyDeepLink(): string | null {
   if (!d) return null;
   let to = '#today';
   if (d.kind === 'noter') { setHomeMode('out'); prepareOpen.value = { where: 'out', preset: { place: d.place, price: d.price, pastry: d.pastry } }; }
-  else if (d.kind === 'preparer') { setHomeMode('home'); prepareOpen.value = {}; }
+  else if (d.kind === 'preparer') { setHomeMode('home'); openAssistant(); }
   else if (d.kind === 'sachet') { buyPreset.value = { name: d.name, price: d.price, weight: d.weight }; to = '#stock'; }
   else if (d.kind === 'entretien') to = '#gear';
   else if (d.kind === 'adresse') {
+    setHomeMode('out');
     void booted.then(() => db.transaction('rw', db.kv, async () => {
       await setKv('favplaces', addFav(await getKv<FavPlace[]>('favplaces', []), d.name, d.city));
       if (d.coord) await setKv('placecoords', { ...(await getKv<Record<string, Coord>>('placecoords', {})), [d.name]: d.coord });
@@ -79,6 +82,7 @@ export function App() {
       <StatusPill />
       <main key={tab} class="view">
         {tab === 'today' && <Today />}
+        {tab === 'recettes' && <div class="screen scr"><div class="page-head"><div><div class="muted small">Comment on fait ?</div><h1>Recettes</h1></div></div><Recipes /></div>}
         {tab === 'journal' && <Journal />}
         {tab === 'trends' && <Trends />}
         {tab === 'places' && <Places />}
@@ -95,6 +99,7 @@ export function App() {
       </main>
       <TabBar tab={barTab(tab)} />
       <PrepareSheet />
+      <AssistantSheet />
       <SettingsSheet />
       <Extraction />
     </div>

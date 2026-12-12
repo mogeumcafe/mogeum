@@ -27,6 +27,7 @@ export const GEAR_CATS: GearCat[] = [
     { id: 'tamper', name: 'Tamper', sub: 'De base', d: 'M12 3v8M7 11h10v4H7zM9 15v5h6v-5' },
     { id: 'balance', name: 'Balance', sub: 'Avec minuteur', d: 'M5 17h14l-2-8H7zM12 9V6M10 6h4' },
     { id: 'pichet', name: 'Pichet à lait', sub: '350 ml', d: 'M7 8h10l-1 11H8zM17 10h3v5h-3M7 8l2-3h6l2 3' },
+    { id: 'casserole', name: 'Casserole', sub: 'Lait, chai', d: 'M5 9h12l-1 10H6zM17 11h3' },
     { id: 'thermo', name: 'Thermomètre', sub: 'Lait et thé', d: 'M12 4v11a3 3 0 1 0 0 0M10 4h4' },
     { id: 'wdt', name: 'Outil WDT', sub: 'Aiguilles', d: 'M12 3v9M8 12l4 9 4-9' },
     { id: 'tapis', name: 'Tapis de tamper', sub: '', d: 'M4 16h16v3H4zM8 16l1-5h6l1 5' },

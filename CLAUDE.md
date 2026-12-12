@@ -145,8 +145,8 @@ porté par Lemur-nim.
 
 ## 3. Navigation
 
-Logo en haut. Barre flottante en verre : **Aujourd'hui, Carnet, Tendances, Adresses** ; l'onglet actif
-s'étire pour afficher son libellé. **Préparer** est un bouton squircle distinct à droite. Lisible à une
+Logo en haut. Barre flottante en verre, **selon le mode** : Maison = **Aujourd'hui, Recettes, Carnet, Tendances** ; Dehors = **Aujourd'hui, Adresses, Carnet, Tendances** ; l'onglet actif
+s'étire pour afficher son libellé. Le bouton squircle à droite est l'**Assistant** (Maison) ou **Noter** (Dehors). Changer de mode ramène à l'Accueil. Lisible à une
 main, sans masquer le contenu.
 
 ## 4. Écrans
@@ -324,3 +324,6 @@ rendu moins translucide fonctionnels.
    (un panier pressurisé change le conseil de mouture), Wrapped du mois, teintes de texte AA (`--lat-t` #AD4410, `--fil-t` #08735A).
    **Reste à faire** : traduction complète des phrases dynamiques ; test sur un vrai iPhone (Raccourcis dans la feuille de partage, chrono
    verrouillé, stockage Safari contre app installée).
+
+9. **Refonte v3 (déc. 2026, planches « Parcours v3 » validées)** : deux accueils distincts (`HomeMaison` : refaire la dernière boisson, mes recettes, « Envie du moment » = suggestion jamais par défaut ; `HomeDehors` : fond ville, Noter vite, adresses, découvertes, grains à essayer) ; **Assistant** à trois portes (Juste noter, M'accompagner = rituel à voies parallèles avec chrono total, Mode libre) ; Entry gagne `timings` et `totalMs` ; Recettes promues en onglet (Tout par défaut, matériel manquant affiché sans masquer, chai sans théière, matcha latte, ube latte, bubble tea, thé noir) ; guides de geste précis (6 étapes, vue de dessus et de côté, une lecture par étape, lecture manuelle si mouvements réduits) ; Adresses : type de lieu, toucher la carte, recherche Nominatim **facultative** ; thèmes de Lemur-nim par zone et conditions, appliqués automatiquement (fête > thème perso > météo > saison) ; une sauvegarde sans boisson **fusionne** au lieu d'effacer ; Journal : recherche et bande des 7 jours ; Tendances : carte Lattes ; sachets : process, notes, parfum, date limite, dernières préparations.
+   **Écarts assumés v3** : l'accueil Maison remplace les anneaux « Cette semaine » par une ligne de chiffres menant à Tendances (les anneaux restent dans Tendances) ; la carte « Lattes » n'affiche un lait ou un sirop « habituel » qu'au-delà de la moitié des lattes (deux au minimum) ; le guide de latte art de la voie Lait s'ouvre toujours sur la rosetta.

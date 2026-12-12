@@ -4,7 +4,7 @@ import { signal } from '../../components/signal';
 import { useWakeLock } from '../../components/wakeLock';
 import { useNowPlaying } from '../../services/nowplaying';
 import { fmtClock } from '../../domain/nowplaying';
-import { GestureAnim } from '../../components/GestureAnim';
+import { GesturePlayer } from '../../components/GestureAnim';
 import { pourGuide } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
 
@@ -37,7 +37,7 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--s2)" stroke-width="14" />
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--fil)" stroke-width="14" stroke-linecap="round" stroke-dasharray={`${C * (target / r.waterG)} ${C}`} style="transition:stroke-dasharray .4s" />
       </svg>
-      <GestureAnim kind={k === 0 ? 'center' : r.gesture} size={96} />
+      <GesturePlayer key={k} kind={k === 0 ? 'center' : r.gesture} size={96} compact />
       <div class="hd huge">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
       <div class="big-add hd" aria-live="polite">+ {s.addG} g</div>
       <div class="muted">jusqu’à <b>{target} g</b> · {s.label}</div>

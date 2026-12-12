@@ -53,18 +53,45 @@ function unpackPhotos<T>(rows: Json[]): T[] {
   return rows.map((r) => { const { photo, ...rest } = r as Json & { photo?: unknown }; return { ...rest, ...(typeof photo === 'string' ? { photo: dataUrlToBlob(photo) } : {}) } as T; });
 }
 
-/** Remplace tout le contenu local par celui de la sauvegarde (transaction unique : tout ou rien). */
-export async function importAll(db: MogeumDB, backup: Backup): Promise<{ entries: number }> {
+/** Une sauvegarde sans aucune entrée (ex. perso.json : matériel, recettes, adresses) est partielle : elle se fusionne sans rien effacer. */
+export const isPartialBackup = (b: Backup) => b.entries.length === 0;
+
+/** Fusion de valeurs kv : listes réunies sans doublon (par id, sinon par nom, sinon par contenu), objets fusionnés clé à clé, le reste remplacé. */
+export function mergeKvValue(old: unknown, inc: unknown): unknown {
+  if (Array.isArray(old) && Array.isArray(inc)) {
+    const id = (x: unknown) => { const o = x as { id?: unknown; name?: unknown } | null; return typeof o === 'object' && o ? String(o.id ?? o.name ?? JSON.stringify(x)).toLowerCase() : String(x); };
+    const seen = new Set(old.map(id));
+    return [...old, ...inc.filter((x) => !seen.has(id(x)))];
+  }
+  if (old && inc && typeof old === 'object' && typeof inc === 'object' && !Array.isArray(old) && !Array.isArray(inc)) return { ...(old as object), ...(inc as object) };
+  return inc;
+}
+
+/** Sauvegarde complète : remplace tout le contenu local (transaction unique : tout ou rien). Sauvegarde sans boisson : complète l'existant sans rien supprimer ni écraser d'identifiant. */
+export async function importAll(db: MogeumDB, backup: Backup): Promise<{ entries: number; merged: boolean }> {
+  const merged = isPartialBackup(backup);
   await db.transaction('rw', [db.entries, db.beans, db.syrups, db.tasks, db.settings, db.kv], async () => {
-    await Promise.all([db.entries.clear(), db.beans.clear(), db.syrups.clear(), db.tasks.clear(), db.settings.clear(), db.kv.clear()]);
-    await db.entries.bulkAdd(backup.entries as never[]);
-    await db.beans.bulkAdd(unpackPhotos(backup.beans));
-    await db.syrups.bulkAdd(unpackPhotos(backup.syrups));
-    await db.tasks.bulkAdd(backup.tasks as never[]);
-    await db.settings.bulkAdd(backup.settings as never[]);
-    await db.kv.bulkAdd(backup.kv as never[]);
+    if (!merged) {
+      await Promise.all([db.entries.clear(), db.beans.clear(), db.syrups.clear(), db.tasks.clear(), db.settings.clear(), db.kv.clear()]);
+      await db.entries.bulkAdd(backup.entries as never[]);
+      await db.beans.bulkAdd(unpackPhotos(backup.beans));
+      await db.syrups.bulkAdd(unpackPhotos(backup.syrups));
+      await db.tasks.bulkAdd(backup.tasks as never[]);
+      await db.settings.bulkAdd(backup.settings as never[]);
+      await db.kv.bulkAdd(backup.kv as never[]);
+      return;
+    }
+    // Fusion : jamais d'écrasement par identifiant (les entrées existantes pointent vers leurs sachets).
+    const noId = <T extends object>(r: T) => { const { id: _id, ...rest } = r as T & { id?: unknown }; return rest; };
+    const haveBeans = new Set((await db.beans.toArray()).map((b) => `${b.name}|${b.roaster}`.toLowerCase()));
+    for (const b of unpackPhotos<{ name: string; roaster: string }>(backup.beans)) if (!haveBeans.has(`${b.name}|${b.roaster}`.toLowerCase())) await db.beans.add(noId(b) as never);
+    const haveSyrups = new Set((await db.syrups.toArray()).map((b) => b.name.toLowerCase()));
+    for (const b of unpackPhotos<{ name: string }>(backup.syrups)) if (!haveSyrups.has(b.name.toLowerCase())) await db.syrups.add(noId(b) as never);
+    for (const t of backup.tasks as { key: string }[]) { const cur = await db.tasks.where('key').equals(t.key).first(); if (!cur) await db.tasks.add(noId(t) as never); }
+    for (const st of backup.settings as { key: string }[]) { const cur = await db.settings.get(st.key); await db.settings.put({ ...(cur ?? {}), ...st } as never); }
+    for (const row of backup.kv as { key: string; value: unknown }[]) { const cur = await db.kv.get(row.key); await db.kv.put({ key: row.key, value: cur ? mergeKvValue(cur.value, row.value) : row.value } as never); }
   });
-  return { entries: backup.entries.length };
+  return { entries: backup.entries.length, merged };
 }
 
 export const backupFileName = (d = new Date()) => `mogeum-${d.toISOString().slice(0, 10)}.json`;

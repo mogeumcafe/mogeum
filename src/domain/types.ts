@@ -37,7 +37,12 @@ export interface Entry {
   rating?: number;
   /** Ressenti en bouche (puces du bilan). */
   taste?: string[];
+  /** Temps relevés par l'assistant, voie par voie, et temps total de la préparation. */
+  timings?: Timing[];
+  totalMs?: number;
 }
+
+export interface Timing { kind: string; label: string; ms: number }
 
 export interface Bean {
   id?: number;
@@ -55,6 +60,8 @@ export interface Bean {
   // thé
   type?: string; tempC?: number; timeS?: number; infusions?: number;
   altitude?: string; variety?: string; harvest?: string;
+  /** Process (lavé, natural…), notes de dégustation et date limite (AAAA-MM-JJ). */
+  process?: string; notes?: string; bestBefore?: string;
   photo?: Blob;
   /** Sachet rangé dans les archives (un sachet vide y va aussi). */
   archived?: boolean;
@@ -69,6 +76,8 @@ export interface Syrup {
   remainingMl: number;
   doseMl: number;
   color: string;
+  /** Parfum, notes et date limite de consommation (AAAA-MM-JJ). */
+  flavor?: string; notes?: string; bestBefore?: string;
   photo?: Blob;
 }
 

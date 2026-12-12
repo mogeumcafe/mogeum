@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { latteStats } from '../../domain/lattes';
 import { loc } from '../../i18n';
 import { db, now, useLive } from '../../state';
 import { buckets, canConclude, filterEntries, shotsFor, summarize, doseCost, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
@@ -30,6 +31,8 @@ export function Trends() {
   const maxV = Math.max(1, ...bs.map((b) => (where !== 'out' ? b.home : 0) + (where !== 'home' ? b.out : 0)));
   const weeks = useMemo(() => weeklyTotals(filtered, t, 8), [filtered.length, where, Math.floor(t / 3_600_000)]);
   const wsel = wk ?? 7;
+  const syrupsAll = useLive(() => db.syrups.toArray()) ?? [];
+  const lat = useMemo(() => latteStats(inPeriod, syrupsAll), [inPeriod.length, syrupsAll.length, period, where]);
   const catTotal = Math.max(1, sum.byCat.latte + sum.byCat.espresso + sum.byCat.filtre + sum.byCat.autre);
   const cats: Cat[] = ['latte', 'espresso', 'filtre'];
   const C = 276.46; let acc = 0;
@@ -103,6 +106,19 @@ export function Trends() {
           <h2>Coût des grains</h2>
           <div class="trend-top"><div><div class="muted small">{PER_LABEL[period]}</div><div class="hd huge">{eur(cost.total)}</div></div><div class="trend-side muted"><div><b>{eur(cost.avg)}</b> par boisson maison</div><div>{cost.count} boisson{cost.count > 1 ? 's' : ''} avec prix connu</div></div></div>
           <p class="muted small">Matière première seulement (prix du sachet ÷ poids × dose) : hors lait, eau, énergie et machine.{cost.skipped ? ` ${cost.skipped} sans prix de sachet, non comptée${cost.skipped > 1 ? 's' : ''}.` : ''}</p>
+        </section>
+      )}
+
+      {lat && (
+        <section class="card pad">
+          <h2>Lattes</h2>
+          <div class="vals">
+            <div><span class="muted tiny">Notés</span><b class="hd">{lat.count}</b></div>
+            <div><span class="muted tiny">Glacés</span><b class="hd">{lat.icedShare} %</b></div>
+            {lat.milk && <div><span class="muted tiny">Lait habituel</span><b class="hd">{lat.milk}</b></div>}
+            {lat.syrup && <div><span class="muted tiny">Sirop habituel</span><b class="hd">{lat.syrup}</b></div>}
+            {lat.lastRating && <div><span class="muted tiny">Dernière note</span><b class="hd">{lat.lastRating}/5</b></div>}
+          </div>
         </section>
       )}
 

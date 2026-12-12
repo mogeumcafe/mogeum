@@ -23,6 +23,26 @@ describe('sauvegarde JSON', () => {
     expect((await db.beans.toArray()).map((x) => x.remainingG)).toEqual(before.b);
     expect((await db.kv.get('gear'))?.value).toEqual({ grinder: 0 });
   });
+  it('une sauvegarde sans boisson fusionne sans rien effacer (Mes recettes survivent)', async () => {
+    await setKvRaw(db, 'myrecipes', [{ id: 'r1', name: 'Chai maison' }]);
+    const n = await db.entries.count();
+    const v = validateBackup({ app: 'mogeum', version: 1, entries: [], beans: [], syrups: [], tasks: [], settings: [], kv: [{ key: 'favplaces', value: [] }] });
+    if (!v.ok) throw new Error(v.error);
+    const r = await importAll(db, v.backup);
+    expect(r.merged).toBe(true);
+    expect(await db.entries.count()).toBe(n);
+    expect((await db.kv.get('myrecipes'))?.value).toEqual([{ id: 'r1', name: 'Chai maison' }]);
+    expect(await db.kv.get('favplaces')).toBeTruthy();
+  });
+  it('fusion : tâches par clé (pas de doublon), réglages champ à champ, listes réunies', async () => {
+    await setKvRaw(db, 'favplaces', [{ name: 'Joon', city: 'Paris' }]);
+    const nb = await db.tasks.count(); const k = (await db.tasks.toArray())[0]?.key ?? 'rin';
+    const v = validateBackup({ app: 'mogeum', version: 1, entries: [], beans: [], syrups: [], tasks: [{ key: k, title: 'x', where: 'y', everyDays: 1, lastDoneAt: 1 }], settings: [], kv: [{ key: 'favplaces', value: [{ name: 'Tanat', city: 'Paris' }, { name: 'joon', city: 'Paris' }] }] });
+    if (!v.ok) throw new Error(v.error);
+    await importAll(db, v.backup);
+    expect(await db.tasks.count()).toBe(nb);
+    expect(((await db.kv.get('favplaces'))?.value as { name: string }[]).map((x) => x.name)).toEqual(['Joon', 'Tanat']);
+  });
   it('refuse un fichier qui n’est pas une sauvegarde', () => {
     expect(validateBackup({ app: 'autre' }).ok).toBe(false);
     expect(validateBackup(null).ok).toBe(false);

@@ -14,7 +14,7 @@ const bootSolid = (() => { try { return localStorage.getItem('mogeum-solid') ===
 export const settings = signal<Settings>({ ...defaultSettings, theme: bootTheme, reduceMotion: bootRm, solid: bootSolid });
 export const now = signal(Date.now());
 export const extraction = signal<import('./domain/prepare').PrepareState | null>(null);
-export const prepareOpen = signal<{ pick?: number; where?: 'home' | 'out'; preset?: { place?: string; price?: string; pastry?: string } } | null>(null);
+export const prepareOpen = signal<{ pick?: number; where?: 'home' | 'out'; preset?: { place?: string; price?: string; pastry?: string }; /** boisson choisie dans l'assistant */ custom?: import('./domain/contexts').Pick; /** id d'une entrée maison à refaire */ redo?: number; /** reprendre un brouillon existant malgré la boisson choisie */ resume?: boolean } | null>(null);
 /** Mode de l'accueil : Maison (préparer) ou Dehors (noter vite). Mémorisé sur l'appareil. */
 const readMode = (): 'home' | 'out' => { try { return localStorage.getItem('mogeum-mode') === 'out' ? 'out' : 'home'; } catch { return 'home'; } };
 /** Préremplissage du formulaire « Comparer un paquet » (lien direct #sachet). */
@@ -116,3 +116,10 @@ export function applyPrefs() {
   effect(run);
   mq.addEventListener('change', run);
 }
+
+/** Assistant (Maison) : une seule feuille, trois portes (juste noter, rituel, mode libre). */
+export interface AssistantReq { door?: 'noter' | 'rituel' | 'libre'; /** index d'une suggestion du moment */ pick?: number; /** refaire une boisson déjà notée */ redo?: number; beanId?: number; recipeId?: string; presetName?: string; /** boisson déjà choisie (ex. depuis une recette) */ pickObj?: import('./domain/contexts').Pick }
+export const assistantOpen = signal<AssistantReq | null>(null);
+export const openAssistant = (r: AssistantReq = {}) => { assistantOpen.value = r; };
+/** Passer de Maison à Dehors (ou l'inverse) ramène toujours à l'Accueil : les onglets ne sont pas les mêmes. */
+export const switchMode = (m: 'home' | 'out') => { setHomeMode(m); if (location.hash !== '#today') location.hash = '#today'; };

@@ -4,25 +4,31 @@ import { db, useLive } from '../../state';
 import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
 import { deleteEntry, updateEntry } from '../../db/ops';
-import { Recipes } from './Recipes';
 import { Ranking } from './Ranking';
 import { TASTES, buildPrompt, dialIn } from '../../domain/advice';
 import { Peek } from '../../components/Peek';
+import { fmtChrono } from '../../domain/chrono';
 import { Segmented } from '../../components/Controls';
 
 const CAT_COLOR: Record<Cat, string> = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' };
 const dayLabel = (t: number) => new Date(t).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
 const hour = (t: number) => new Date(t).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
 
+/** Recherche libre : boisson, lieu, pâtisserie, note (sans accents ni casse). */
+const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const matches = (e: Entry, q: string) => { const n = fold(q.trim()); return !n || fold([e.drink, e.place, e.pastry, e.note].filter(Boolean).join(' ')).includes(n); };
+
 export function Journal({ initialDay }: { initialDay?: number }) {
   const [where, setWhere] = useState<'all' | 'home' | 'out'>('all');
   const [cat, setCat] = useState<Cat | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   const [edit, setEdit] = useState<Entry | null>(null);
-  const [view, setView] = useState<'journal' | 'recettes' | 'classement'>(() => (location.hash.includes('recettes') ? 'recettes' : 'journal'));
+  const [view, setView] = useState<'journal' | 'classement'>('journal');
   const [limit, setLimit] = useState(40);
+  const [q, setQ] = useState('');
+  const [day, setDay] = useState<number | null>(initialDay ?? null);
   const all = useLive(() => db.entries.orderBy('at').reverse().toArray()) ?? [];
-  const list = all.filter((e) => (where === 'all' || e.where === where) && (!cat || e.cat === cat) && (!initialDay || (e.at >= initialDay && e.at < initialDay + 86_400_000)));
+  const list = all.filter((e) => (where === 'all' || e.where === where) && (!cat || e.cat === cat) && (!day || (e.at >= day && e.at < day + 86_400_000)) && matches(e, q));
   const shown = list.slice(0, limit);
   const groups: { h: string; items: Entry[] }[] = [];
   for (const e of shown) {
@@ -35,8 +41,12 @@ export function Journal({ initialDay }: { initialDay?: number }) {
   return (
     <div class="screen scr journal">
       <div class="page-head"><div><div class="muted small">{all.length} boissons dans le carnet</div><h1>Carnet</h1></div></div>
-      <div class="glass period-bar"><Segmented value={view} onChange={(v) => setView(v as 'journal' | 'recettes' | 'classement')} options={[['journal', 'Journal'], ['recettes', 'Recettes'], ['classement', 'Classement']]} /></div>
-      {view === 'recettes' ? <Recipes /> : view === 'classement' ? <Ranking /> : <>
+      <div class="glass period-bar"><Segmented value={view} onChange={(v) => setView(v as 'journal' | 'classement')} options={[['journal', 'Journal'], ['classement', 'Classement']]} /></div>
+      {view === 'classement' ? <Ranking /> : <>
+      <div class="week-strip" role="group" aria-label="7 derniers jours">
+        {Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); const t = d.getTime(); const n = all.filter((e) => !e.guest && e.at >= t && e.at < t + 86_400_000).length; return <button class={`wk-day ${day === t ? 'on' : ''}`} aria-pressed={day === t} aria-label={`${d.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric' })} : ${n} boisson${n > 1 ? 's' : ''}`} onClick={() => setDay(day === t ? null : t)}><span class="tiny muted">{d.toLocaleDateString(loc(), { weekday: 'narrow' })}</span><b class="hd">{n}</b></button>; })}
+      </div>
+      <input class="my-input journal-search" type="search" aria-label="Rechercher dans le carnet" placeholder="Rechercher (boisson, lieu, note)" maxLength={60} value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
       <div class="hscroll scr chips">
         {chip('Tout', where === 'all' && !cat, () => { setWhere('all'); setCat(null); })}
         {chip('Maison', where === 'home', () => setWhere(where === 'home' ? 'all' : 'home'))}
@@ -65,6 +75,8 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                         {e.doseG != null && <div><span class="muted tiny">Dose</span><b class="hd">{e.doseG} g</b></div>}
                         {e.yieldG != null && <div><span class="muted tiny">Tasse</span><b class="hd">{e.yieldG} g</b></div>}
                         {e.timeS != null && <div><span class="muted tiny">Temps</span><b class="hd">{e.timeS} s</b></div>}
+                        {e.totalMs != null && <div><span class="muted tiny">Total</span><b class="hd">{fmtChrono(e.totalMs)}</b></div>}
+                        {(e.timings ?? []).map((t) => <div><span class="muted tiny">{t.label}</span><b class="hd">{fmtChrono(t.ms)}</b></div>)}
                         {e.pastryPrice != null && <div><span class="muted tiny">Pâtisserie</span><b class="hd">{e.pastryPrice.toFixed(2).replace('.', ',')} €</b></div>}
                         {Object.entries(e.extra ?? {}).map(([k, v]) => <div><span class="muted tiny">{k}</span><b class="hd">{v}</b></div>)}
                         {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}

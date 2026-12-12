@@ -1,6 +1,7 @@
+import { loc } from '../../i18n';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Peek } from '../../components/Peek';
-import { db, now, settings, updateSettings, useLive } from '../../state';
+import { db, now, settings, updateSettings, useLive, openAssistant } from '../../state';
 import { beanFacts, fmtEur, restDays, shrinkPhoto, syrupFacts, type StockKind } from '../../domain/stock';
 import type { Bean, Syrup } from '../../domain/types';
 import { PageHead, Segmented } from '../../components/Controls';
@@ -95,6 +96,7 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
   const table = sy ? db.syrups : db.beans;
   const patch = (p: Record<string, unknown>) => void (table as unknown as { update: (id: number, p: object) => Promise<number> }).update(item.id!, p);
   async function onPhoto(e: Event) { const i = e.target as HTMLInputElement; const file = i.files?.[0]; i.value = ''; if (file) patch({ photo: await shrinkPhoto(file) }); }
+  const lastUses = useLive(() => db.entries.orderBy('at').reverse().filter((e) => (sy ? e.syrupId : e.beanId) === item.id).limit(3).toArray(), [item.id, sy]) ?? [];
   const rest = !sy ? restDays(bean.roastedOn, now.value) : undefined;
   const clip = on ? 'inset(0px 0px 0px 0px round 0px)' : `inset(${t}px ${r}px ${b}px ${l}px round 24px)`;
 
@@ -123,24 +125,27 @@ function Fiche({ item, rect, root, onClose }: { item: Item; rect: DOMRect; root:
         <div class="fields">
           {field('Nom', item.name, 'name')}
           {sy ? (<>
-            {field('Marque', syrup.brand, 'brand')}{field('Prix (€)', syrup.price, 'price', { num: true })}
+            {field('Marque', syrup.brand, 'brand')}{field('Parfum', syrup.flavor, 'flavor')}{field('À consommer avant (AAAA-MM-JJ)', syrup.bestBefore, 'bestBefore')}{field('Prix (€)', syrup.price, 'price', { num: true })}
             {info('Prix par boisson', fmtEur((f as ReturnType<typeof syrupFacts>).pricePerDrink))}
             {expert && <>{field('Volume (ml)', syrup.volumeMl, 'volumeMl', { num: true })}{field('Restant (ml)', syrup.remainingMl, 'remainingMl', { num: true })}{field('Dose (ml)', syrup.doseMl, 'doseMl', { num: true })}{info('Prix aux 100 ml', fmtEur((f as ReturnType<typeof syrupFacts>).pricePer100ml))}</>}
           </>) : (<>
             {field(item.kind === 'the' ? 'Fournisseur' : 'Torréfacteur', bean.roaster, 'roaster')}{field('Prix (€)', bean.price, 'price', { num: true })}
             {item.kind === 'the' ? info('Prix par infusion', fmtEur((f as ReturnType<typeof beanFacts>).pricePerDose)) : info('Prix au kg', fmtEur((f as ReturnType<typeof beanFacts>).pricePerKg))}
             {field('Origine', bean.origin, 'origin')}
+            {item.kind === 'cafe' && field('Process (lavé, natural…)', bean.process, 'process')}
+            {field('Notes de dégustation', item.kind === 'the' ? bean.notes : bean.notes, 'notes')}
             {item.kind === 'the' && <>{field('Type', bean.type, 'type')}{field('Température (°C)', bean.tempC, 'tempC', { num: true })}{field('Temps (s)', bean.timeS, 'timeS', { num: true })}</>}
             {expert && <>{field('Dose de référence (g)', bean.doseG, 'doseG', { num: true })}{field('Restant (g)', bean.remainingG, 'remainingG', { num: true })}{field('Poids du paquet (g)', bean.weightG, 'weightG', { num: true })}
               {field(item.kind === 'the' ? 'Cultivar' : 'Variété', bean.variety, 'variety')}{field('Altitude', bean.altitude, 'altitude')}
               {field(item.kind === 'the' ? 'Récolte' : 'Torréfié le (AAAA-MM-JJ)', item.kind === 'the' ? bean.harvest : bean.roastedOn, item.kind === 'the' ? 'harvest' : 'roastedOn')}
-              {field('Ouvert le (AAAA-MM-JJ)', bean.openedOn, 'openedOn')}
+              {field('Ouvert le (AAAA-MM-JJ)', bean.openedOn, 'openedOn')}{field('À consommer avant (AAAA-MM-JJ)', bean.bestBefore, 'bestBefore')}
               {item.kind === 'cafe' && rest !== undefined && info('Repos', `${rest} jours`)}
               {info('Prix aux 100 g', fmtEur((f as ReturnType<typeof beanFacts>).pricePer100g))}</>}
           </>)}
         </div>
+        {lastUses.length > 0 && <div class="fields"><div class="lbl">Dernières préparations</div>{lastUses.map((e) => <div class="field"><span class="muted tiny">{new Date(e.at).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span><b>{e.drink}</b></div>)}</div>}
         <div class="set-actions">
-          {item.kind === 'the' ? <a class="btn btn-primary grow" href="#tea" onClick={() => localStorage.setItem('mogeum-tea-id', String(item.id))}>Préparer ce thé</a> : !sy && <button class="btn btn-primary grow" onClick={() => { location.hash = '#today'; }}>Préparer avec ce café</button>}
+          {item.kind === 'the' ? <a class="btn btn-primary grow" href="#tea" onClick={() => localStorage.setItem('mogeum-tea-id', String(item.id))}>Préparer ce thé</a> : !sy && <button class="btn btn-primary grow" onClick={() => { location.hash = '#today'; openAssistant({ beanId: item.id }); }}>Préparer avec ce café</button>}
           {!sy && <button class="btn btn-secondary" onClick={() => { patch({ archived: !bean.archived }); close(); }}>{bean.archived ? 'Sortir des archives' : 'Archiver'}</button>}
           <button class="btn btn-secondary" onClick={async () => { if (confirm(`Supprimer « ${item.name} » ?`)) { await table.delete(item.id!); close(); } }}>Supprimer</button>
         </div>

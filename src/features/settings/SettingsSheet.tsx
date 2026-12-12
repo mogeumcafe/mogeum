@@ -6,7 +6,7 @@ import { writeMeta } from '../../domain/backupReminder';
 import { experimental, setExperimental } from '../../services/experimental';
 import { nowPlayingEnabled, setNowPlayingEnabled } from '../../services/nowplaying';
 import { db } from '../../state';
-import { downloadBackup, importAll, validateBackup } from '../../db/backup';
+import { downloadBackup, importAll, isPartialBackup, validateBackup } from '../../db/backup';
 import { defaultSettings } from '../../db/schema';
 
 /** Réglages minimaux de la première livraison (CLAUDE.md §4.9). */
@@ -21,10 +21,11 @@ export function SettingsSheet() {
     try {
       const v = validateBackup(JSON.parse(await f.text()));
       if (!v.ok) { setMsg(v.error); return; }
-      if (!confirm(`Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
+      const part = isPartialBackup(v.backup);
+      if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu sans rien effacer. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
       setMsg('Restauration en cours…');
       await importAll(db, v.backup);
-      dismissDemo(true);
+      if (!part) dismissDemo(true);
       settings.value = (await db.settings.get('main')) ?? defaultSettings;
       setMsg(`Sauvegarde restaurée : ${v.backup.entries.length} boissons.`);
     } catch { setMsg('Fichier illisible.'); }
