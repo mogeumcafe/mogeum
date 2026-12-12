@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { cumulative, stepAt, type PourRecipe } from '../../data/pourover';
 import { signal } from '../../components/signal';
 import { useWakeLock } from '../../components/wakeLock';
@@ -30,7 +31,7 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
   useEffect(() => { if (run && done && !doneFired.current) { doneFired.current = true; signal(); } }, [run, done]);
   const target = cum[k]; const C = 2 * Math.PI * 70;
   const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
-  return (
+  return createPortal(
     <div class="focus pour" role="dialog" aria-modal="true" aria-label={r.name}>
       <div class="muted small">{r.name} · {r.coffeeG} g de café · {r.waterG} g d’eau</div>
       <svg viewBox="0 0 180 180" width="240" height="240" style="transform:rotate(-90deg)" aria-hidden="true">
@@ -51,6 +52,7 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
       </div>
       {guide && <TutorialView t={pourGuide(r.gesture)} onClose={() => setGuide(false)} />}
       <div class="muted tiny">Source : {r.source}</div>
-    </div>
+    </div>,
+    document.body
   );
 }

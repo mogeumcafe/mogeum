@@ -78,7 +78,7 @@ export const POUR_GESTURE: Tutorial = {
   ]
 };
 
-/** Feuilles de la rosetta : un chemin par feuille, dessiné l'un après l'autre (du bas vers le haut). */
+/** Feuilles de la rosetta : un chemin par feuille, dessiné l'un après l'autre (de loin vers soi, retournée par FLIP). */
 export const ROSETTA_PATHS: string[] = [
   'M90 118 C70 112 66 104 74 98 C80 94 90 100 90 104', 'M90 118 C110 112 114 104 106 98 C100 94 90 100 90 104',
   'M90 96 C72 90 68 82 76 77 C82 73 90 79 90 83', 'M90 96 C108 90 112 82 104 77 C98 73 90 79 90 83',

@@ -16,7 +16,7 @@ const mk = (kind: LaneKind, hint?: string, targetS?: number): Lane => ({ id: kin
 export function lanesFor(cat: Cat, hints: { grind?: string; milk?: string; shot?: string } = {}): Lane[] {
   if (cat === 'latte') return [mk('moudre', hints.grind), mk('shot', hints.shot, 30), mk('lait', hints.milk)];
   if (cat === 'espresso') return [mk('moudre', hints.grind), mk('shot', hints.shot, 30)];
-  if (cat === 'filtre') return [mk('moudre', hints.grind), mk('versement', 'Pesée, chrono et versements pas à pas.')];
+  if (cat === 'filtre') return [mk('moudre', hints.grind), mk('versement', 'Verse à ton rythme ; pour Hoffmann ou 4:6, le guide donne la pesée et le chrono.')];
   return [mk('infusion')];
 }
 

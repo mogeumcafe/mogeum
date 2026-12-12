@@ -72,6 +72,8 @@ describe('fusion profonde', () => {
   it('le matériel local survit à l’import d’un matériel partiel', async () => {
     const { mergeKvValue } = await import('../../src/db/backup');
     const r = mergeKvValue({ own: { a: true, 'c-x': true }, grind: { esp: 9, v60: 22 }, grinder: 'c5' }, { own: { a: false }, grind: { esp: 10 } }) as { own: Record<string, boolean>; grind: Record<string, number>; grinder: string };
+    const pair = mergeKvValue({ baskets: { dn: [18, 36] } }, { baskets: { dn: [18, 40] } }) as { baskets: { dn: number[] } };
+    expect(pair.baskets.dn).toEqual([18, 40]);
     expect(r.own['c-x']).toBe(true); expect(r.own.a).toBe(false); expect(r.grind).toEqual({ esp: 10, v60: 22 }); expect(r.grinder).toBe('c5');
   });
 });

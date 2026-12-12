@@ -58,7 +58,7 @@ function TopView({ kind }: { kind: GestureKind }) {
       {m !== 'rosetta' && <circle cx="90" cy="90" r="16" fill="rgba(251,248,244,.9)" />}
       {m === 'heart' && <g transform={FLIP}><path class={pull ? '' : 'ga gs'} d={HEART} fill="rgba(255,255,255,.92)" style={a('growA', 2, 0, '--g0:.15')} /></g>}
       {m === 'tulip' && <g transform={FLIP}>{TULIP.map((d, i) => <path class={pull ? '' : 'ga gs'} d={d} fill="rgba(255,255,255,.92)" style={a('growA', 0.7, i * 0.9, '--g0:.1')} />)}</g>}
-      {m === 'rosetta' && ROSETTA_PATHS.map((d, i) => <path class={pull ? 'gd' : 'ga gd'} d={d} pathLength="1" fill="none" stroke={MILK} stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" style={a('drawA', 0.7, Math.floor(i / 2) * 0.55 + (i % 2) * 0.2, '--ez:ease-out')} />)}
+      {m === 'rosetta' && <g transform={FLIP}>{ROSETTA_PATHS.map((d, i) => <path class={pull ? 'gd' : 'ga gd'} d={d} pathLength="1" fill="none" stroke={MILK} stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" style={a('drawA', 0.7, Math.floor(i / 2) * 0.55 + (i % 2) * 0.2, '--ez:ease-out')} />)}</g>}
       {pull && <path class="ga gd" d="M90 134 L90 52" pathLength="1" fill="none" stroke={CREMA} stroke-width="4" stroke-linecap="round" style={a('drawA', 1.1, 0.2, '--ez:ease-in-out')} />}
     </>
   );

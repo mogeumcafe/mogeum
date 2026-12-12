@@ -89,7 +89,8 @@ export function AssistantSheet() {
     try {
       await saveEntry(db, e);
       try { localStorage.removeItem(KEY); } catch { /* rien */ }
-      if (asRecipe.trim()) { const rec = cleanRecipe({ id: `r${Date.now()}`, name: asRecipe.trim(), steps: toRecipeSteps(r, Date.now()), createdAt: Date.now(), cat: pick.cat }); if (rec) await setKv('myrecipes', [...mine, rec]); }
+      setSaved(true);
+      try { if (asRecipe.trim()) { const rec = cleanRecipe({ id: `r${Date.now()}`, name: asRecipe.trim(), steps: toRecipeSteps(r, Date.now()), createdAt: Date.now(), cat: pick.cat }); if (rec) await setKv('myrecipes', [...mine, rec]); } } catch { /* la boisson est enregistrée ; seule la recette a échoué */ }
     } finally { saving.current = false; }
     setSaved(true); closeTimer.current = window.setTimeout(() => { setSaved(false); setR(null); close(); }, document.documentElement.classList.contains('rm') ? 500 : 1200);
   }

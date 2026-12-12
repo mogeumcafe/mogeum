@@ -24,7 +24,7 @@ export function SettingsSheet() {
       const v = validateBackup(JSON.parse(await f.text()));
       if (!v.ok) { setMsg(v.error); return; }
       const part = isPartialBackup(v.backup);
-      if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu sans rien effacer. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
+      if (!confirm(part ? 'Ce fichier ne contient aucune boisson : on ajoute son contenu sans rien effacer. Si tu viens d’installer l’app, choisis d’abord « Carnet vide » pour ne pas mélanger les données de démonstration. Continuer ?' : `Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;
       setMsg('Restauration en cours…');
       await importAll(db, v.backup);
       dismissDemo(true);

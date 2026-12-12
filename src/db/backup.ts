@@ -59,6 +59,8 @@ export const isPartialBackup = (b: Backup) => b.entries.length === 0;
 /** Fusion de valeurs kv : listes réunies sans doublon (par id, sinon par nom, sinon par contenu), objets fusionnés clé à clé, le reste remplacé. */
 export function mergeKvValue(old: unknown, inc: unknown, depth = 0): unknown {
   if (Array.isArray(old) && Array.isArray(inc)) {
+    // Paires de nombres de taille fixe (panier : dose et sortie ; position : lat et lng) : la valeur du fichier remplace.
+    if ([...old, ...inc].every((x) => typeof x === 'number')) return inc;
     const id = (x: unknown) => { const o = x as { id?: unknown; name?: unknown } | null; return typeof o === 'object' && o ? String(o.id ?? o.name ?? JSON.stringify(x)).toLowerCase() : String(x); };
     const seen = new Set(old.map(id));
     return [...old, ...inc.filter((x) => !seen.has(id(x)))];
