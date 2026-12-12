@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buckets, startOfWeek, summarize, weeklyTotals, DAY_MS } from '../../src/domain/stats';
+import { buckets, startOfWeek, summarize, weeklyTotals, DAY_MS, doseCost } from '../../src/domain/stats';
 import type { Entry } from '../../src/domain/types';
 
 // Vendredi 11 décembre 2026, 9 h
@@ -48,5 +48,13 @@ describe('comparaison de shots', () => {
   it('pas de conclusion sous 3 essais', () => {
     expect(canConclude(shotsFor([mk(1), mk(2)], 1))).toBe(false);
     expect(canConclude(shotsFor([mk(1), mk(2), mk(3)], 1))).toBe(true);
+  });
+});
+
+describe('coût des grains', () => {
+  it('prix ÷ poids × dose, ignore les sachets sans prix', () => {
+    const beans = [{ id: 1, price: 14, weightG: 250 }, { id: 2, price: 0, weightG: 250 }] as never[];
+    const c = doseCost([{ beanId: 1, doseG: 18 }, { beanId: 2, doseG: 18 }, { doseG: 10 }] as never[], beans);
+    expect(c.total).toBeCloseTo(1.008, 3); expect(c.count).toBe(1); expect(c.skipped).toBe(1);
   });
 });

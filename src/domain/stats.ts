@@ -1,4 +1,5 @@
 import type { Cat, Entry, Where } from './types';
+import type { Bean } from './types';
 
 export const DAY_MS = 86_400_000;
 export type Period = 'week' | 'month' | 'year';
@@ -87,3 +88,17 @@ export function shotsFor(entries: Entry[], beanId: number, limit = 6): Shot[] {
 
 /** Une conclusion n'est permise qu'à partir de 3 essais ; sinon on montre seulement les valeurs. */
 export const canConclude = (shots: Shot[]): boolean => shots.length >= 3;
+
+/** Coût matière première des doses de café : prix ÷ poids × dose, seulement si prix et poids du sachet sont connus. */
+export interface DoseCost { total: number; count: number; avg: number; skipped: number }
+export function doseCost(entries: Entry[], beans: Bean[]): DoseCost {
+  const byId = new Map(beans.map((b) => [b.id, b]));
+  let total = 0, count = 0, skipped = 0;
+  for (const e of entries) {
+    if (!e.beanId || !e.doseG) continue;
+    const b = byId.get(e.beanId);
+    if (!b || !(b.price > 0) || !(b.weightG > 0)) { skipped++; continue; }
+    total += (b.price / b.weightG) * e.doseG; count++;
+  }
+  return { total, count, avg: count ? total / count : 0, skipped };
+}

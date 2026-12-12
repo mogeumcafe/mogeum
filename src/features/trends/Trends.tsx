@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { db, now, useLive } from '../../state';
-import { buckets, canConclude, filterEntries, shotsFor, summarize, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
+import { buckets, canConclude, filterEntries, shotsFor, summarize, doseCost, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
 import { Segmented } from '../../components/Controls';
 import { DrinkTile } from '../../components/DrinkIcon';
 import type { Cat, Entry } from '../../domain/types';
@@ -41,6 +41,9 @@ export function Trends() {
   for (let i = 1; i < weeks.length; i++) { const mx = (sx(i - 1) + sx(i)) / 2; path += ` C${mx} ${sy(weeks[i - 1].total)} ${mx} ${sy(weeks[i].total)} ${sx(i)} ${sy(weeks[i].total)}`; }
   const bean = coffees.find((b) => b.id === beanSel) ?? coffees[0];
   const shots = bean ? shotsFor(all, bean.id!) : [];
+  const allBeans = useLive(() => db.beans.toArray()) ?? [];
+  const cost = doseCost(inPeriod.filter((e) => e.where === 'home'), allBeans);
+  const eur = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
   const delta = wsel ? weeks[wsel].total - weeks[wsel - 1].total : 0;
 
   return (
@@ -93,6 +96,14 @@ export function Trends() {
         </div>
         <div class="fact"><span class="fact-bar" /><span>{fact}</span></div>
       </section>
+
+      {where !== 'out' && cost.count > 0 && (
+        <section class="card pad">
+          <h2>Coût des grains</h2>
+          <div class="trend-top"><div><div class="muted small">{PER_LABEL[period]}</div><div class="hd huge">{eur(cost.total)}</div></div><div class="trend-side muted"><div><b>{eur(cost.avg)}</b> par boisson maison</div><div>{cost.count} boisson{cost.count > 1 ? 's' : ''} avec prix connu</div></div></div>
+          <p class="muted small">Matière première seulement (prix du sachet ÷ poids × dose) : hors lait, eau, énergie et machine.{cost.skipped ? ` ${cost.skipped} sans prix de sachet, non comptée${cost.skipped > 1 ? 's' : ''}.` : ''}</p>
+        </section>
+      )}
 
       <section class="card pad">
         <h2>Rythme sur 8 semaines</h2>
