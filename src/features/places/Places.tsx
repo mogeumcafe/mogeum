@@ -4,6 +4,9 @@ import { groupPlaces } from '../../domain/places';
 import { LemurFace } from '../../components/Lemur';
 import { useKv } from '../../db/kv';
 import { project, roundCoord, type Coord } from '../../domain/map';
+import { tileView } from '../../domain/tiles';
+import { Switch } from '../../components/Controls';
+import { addFav, removeFav, type FavPlace } from '../../domain/favplaces';
 
 const fmtDate = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 const euro = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
@@ -16,7 +19,14 @@ export function Places() {
   const [open, setOpen] = useState<string | null>(null);
   const [coords, setCoords] = useKv<Record<string, Coord>>('placecoords', {});
   const [geoErr, setGeoErr] = useState('');
-  const pts = project(Object.fromEntries(places.filter((p) => coords[p.name]).map((p) => [p.name, coords[p.name]])), 330, 190);
+  const [favs, setFavs] = useKv<FavPlace[]>('favplaces', []);
+  const [favName, setFavName] = useState('');
+  const [favCity, setFavCity] = useState('');
+  const [online, setOnline] = useKv<boolean>('maponline', false);
+  const coordPts = Object.fromEntries(places.filter((p) => coords[p.name]).map((p) => [p.name, coords[p.name]]));
+  const tv = online ? tileView(coordPts, 330, 220) : null;
+  const pts = tv ? tv.pts : project(Object.fromEntries(places.filter((p) => coords[p.name]).map((p) => [p.name, coords[p.name]])), 330, 190);
+  const H = tv ? 220 : 190;
   const locate = (name: string) => {
     setGeoErr('');
     if (!navigator.geolocation) { setGeoErr('Position indisponible sur cet appareil.'); return; }
@@ -33,15 +43,28 @@ export function Places() {
       </div>
       {Object.keys(pts).length > 0 && (
         <div class="card pad map-card">
-          <svg viewBox="0 0 330 190" width="100%" role="img" aria-label="Carte schématique de tes adresses (hors ligne)">
-            <rect width="330" height="190" rx="18" fill="var(--s2)" />
-            {[1, 2, 3].map((i) => <line x1={i * 82} y1="0" x2={i * 82} y2="190" stroke="var(--ln)" stroke-width="1" />)}
-            {[1, 2].map((i) => <line x1="0" y1={i * 63} x2="330" y2={i * 63} stroke="var(--ln)" stroke-width="1" />)}
+          <svg viewBox={`0 0 330 ${H}`} width="100%" role="img" aria-label={tv ? 'Carte de tes adresses (fond OpenStreetMap)' : 'Carte schématique de tes adresses (hors ligne)'}>
+            <clipPath id="mapclip"><rect width="330" height={H} rx="18" /></clipPath>
+            <rect width="330" height={H} rx="18" fill="var(--s2)" />
+            {tv && <g clip-path="url(#mapclip)">{tv.tiles.map((t) => <image href={t.url} x={t.px} y={t.py} width="256" height="256" />)}</g>}
+            {!tv && [1, 2, 3].map((i) => <line x1={i * 82} y1="0" x2={i * 82} y2="190" stroke="var(--ln)" stroke-width="1" />)}
+            {!tv && [1, 2].map((i) => <line x1="0" y1={i * 63} x2="330" y2={i * 63} stroke="var(--ln)" stroke-width="1" />)}
             {Object.entries(pts).map(([n, p]) => <g onClick={() => setOpen(n)} style="cursor:pointer" role="button" aria-label={n}><circle cx={p.x} cy={p.y} r={open === n ? 11 : 8} fill="var(--lat)" stroke="var(--s)" stroke-width="3" /><text x={p.x} y={p.y - 14} text-anchor="middle" font-size="11" fill="var(--tx)">{n.length > 16 ? n.slice(0, 15) + '…' : n}</text></g>)}
           </svg>
-          <div class="muted tiny">Carte dessinée sur l’appareil, sans fond de carte : rien n’est envoyé. Positions arrondies à 100 m.</div>
+          <div class="muted tiny">{tv ? '© les contributeurs d’OpenStreetMap. Les tuiles de la zone affichée sont demandées au serveur de cartes.' : 'Carte dessinée sur l’appareil, sans fond de carte : rien n’est envoyé. Positions arrondies à 100 m.'}</div>
         </div>
       )}
+      <div class="syrup-row"><span class="grow"><b>Fond de carte en ligne</b><span class="muted small">{online ? 'Actif : la zone affichée est envoyée au serveur de tuiles OpenStreetMap.' : 'Désactivé : carte dessinée sur l’appareil, rien n’est envoyé.'}</span></span><Switch checked={online} onChange={setOnline} label="Fond de carte en ligne" /></div>
+      <section class="block">
+        <div class="block-head"><h2>Mes adresses préférées</h2></div>
+        {favs.length > 0 && <div class="card list">{favs.map((x) => (
+          <div class="entry"><div class="entry-row"><span class="grow"><span class="hd entry-name">{x.name}</span><span class="muted small">{x.city ?? 'Adresse'}</span></span>
+            <a class="btn btn-secondary small-btn" href={`https://maps.apple.com/?q=${encodeURIComponent(x.name + (x.city ? ' ' + x.city : ''))}`} target="_blank" rel="noopener noreferrer">Plans</a>
+            <button class="btn btn-secondary small-btn" aria-label={`Retirer ${x.name}`} onClick={() => setFavs(removeFav(favs, x.name))}>Retirer</button></div></div>
+        ))}</div>}
+        <div class="out-row"><input aria-label="Nom de l’adresse préférée" placeholder="Adresse préférée" value={favName} onInput={(e) => setFavName((e.target as HTMLInputElement).value)} /><input aria-label="Ville" placeholder="Ville" value={favCity} onInput={(e) => setFavCity((e.target as HTMLInputElement).value)} /></div>
+        <button class="btn btn-secondary small-btn" disabled={!favName.trim()} onClick={() => { setFavs(addFav(favs, favName, favCity)); setFavName(''); }}>Ajouter aux préférées</button>
+      </section>
       <div class="card list">
         {rows.map((p) => (
           <div class="entry">

@@ -366,3 +366,52 @@ test('Stock : comparer un paquet puis le mettre en wishlist', async ({ page }) =
   await page.getByRole('button', { name: 'Wishlist' }).click();
   await expect(page.locator('.entry-name', { hasText: 'Kenya AA' })).toBeVisible();
 });
+
+test('Scanner un paquet : lecture locale (OCR) puis champs modifiables', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('/?demo=1&rm=1#stock');
+  await page.getByRole('button', { name: 'Comparer un paquet' }).click({ timeout: 40_000 });
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 420;
+    const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, 900, 420); x.fillStyle = '#000';
+    x.font = 'bold 80px Arial'; x.fillText('ETHIOPIE GUJI', 40, 120);
+    x.font = '70px Arial'; x.fillText('250 g', 40, 240); x.fillText('14,90 €', 40, 340);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('input[type=file][aria-label="Photo du paquet"]').setInputFiles({ name: 'paquet.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await expect(page.getByText('Lecture locale terminée')).toBeVisible({ timeout: 150_000 });
+  await expect(page.getByLabel('Poids du paquet')).toHaveValue('250');
+  await expect(page.getByLabel('Prix du paquet')).toHaveValue('14,9');
+});
+
+test('Adresses préférées et fond de carte en ligne (désactivé par défaut)', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#places');
+  await page.getByLabel('Nom de l’adresse préférée').fill('Tanat');
+  await page.getByLabel('Ville').fill('Paris');
+  await page.getByRole('button', { name: 'Ajouter aux préférées' }).click();
+  await expect(page.locator('.entry-name', { hasText: 'Tanat' })).toBeVisible();
+  await expect(page.getByText('Désactivé : carte dessinée sur l’appareil')).toBeVisible();
+  await page.getByRole('switch', { name: 'Fond de carte en ligne' }).click();
+  await expect(page.getByText(/Actif : la zone affichée est envoyée/)).toBeVisible();
+});
+
+test('Guide animé : motif de latte art pendant la préparation', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Rosetta' }).click();
+  await page.getByRole('button', { name: 'Guide animé du motif' }).click();
+  const g = page.getByRole('dialog', { name: 'Guide Rosetta' });
+  await expect(g).toBeVisible();
+  await expect(g.locator('svg.gesture')).toBeVisible();
+  for (let i = 0; i < 4; i++) await g.getByRole('button', { name: 'Suivant' }).click();
+  await expect(g.getByText(/Le balancement vient du poignet/)).toBeVisible();
+  await g.getByRole('button', { name: 'Terminé' }).click();
+  await expect(g).toHaveCount(0);
+});
+
+test('Guide animé : geste du pour over depuis le V60 Hoffmann', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#recettes');
+  await page.getByRole('button', { name: /V60 Hoffmann/ }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Guide du geste' }).click();
+  await expect(page.getByRole('dialog', { name: 'Guide Versement en spirale' })).toBeVisible();
+});

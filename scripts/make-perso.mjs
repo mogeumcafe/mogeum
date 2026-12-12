@@ -27,7 +27,10 @@ const backup = {
     key: 'main', theme: 'auto', solid: false, reduceMotion: false, level: 'guide', presence: 'normal', defaultMilk: 'Entier',
     ramadanOffset: 0, eidOffset: 0, birthdays: [{ d: 21, m: 2 }, { d: 28, m: 2 }, { d: 6, m: 8 }], weather: false, firstRun: false
   }],
-  kv: [{ key: 'gear', value: gear }]
+  kv: [
+    { key: 'gear', value: gear },
+    { key: 'favplaces', value: ['Bonjour Jacob', 'Tanat', 'Victoria', 'Buddy Buddy', 'Joon'].map((name) => ({ name, city: 'Paris' })) }
+  ]
 };
 mkdirSync('perso', { recursive: true });
 writeFileSync('perso/mogeum-perso.json', JSON.stringify(backup, null, 2));

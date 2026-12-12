@@ -5,12 +5,15 @@ import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
 import { buildEntry, defaultBean, findSyrup, initialPrepare, nextInVisit, ratioOf, readDraft, type PrepareState } from '../../domain/prepare';
 import { groupPlaces } from '../../domain/places';
+import { placeSuggestions, type FavPlace } from '../../domain/favplaces';
 import { identities } from '../../domain/identity';
 import { saveEntry } from '../../db/ops';
 import { useKv } from '../../db/kv';
 import { defaultGear, migrateGear, type GearState } from '../../data/gear';
 import { Segmented, Switch } from '../../components/Controls';
 import type { Pick } from '../../domain/contexts';
+import { ART } from '../../data/tutorials';
+import { TutorialView } from './Tutorial';
 
 const PASTRIES = ['Croissant', 'Cookie', 'Cheesecake', 'Gâteau', 'Donut'];
 
@@ -32,8 +35,10 @@ export function PrepareSheet() {
   const [added, setAdded] = useState(0);
   const [resumed, setResumed] = useState(false);
   const dirty = useRef(false);
+  const [favs] = useKv<FavPlace[]>('favplaces', []);
   const [fields, setFields] = useKv<string[]>('fields', []);
   const [newField, setNewField] = useState('');
+  const [guide, setGuide] = useState(false);
   const expert = settings.value.level === 'expert';
 
   useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); setSaved(false); setAdded(0); dirty.current = false;
@@ -96,7 +101,7 @@ export function PrepareSheet() {
           <div class="out-row">
             <input aria-label="Adresse" list="known-places" placeholder="Adresse (ex. Café Yeonhui)" value={st.place} onInput={(e) => set({ place: (e.target as HTMLInputElement).value })} />
             <input aria-label="Prix" inputMode="decimal" placeholder="Prix €" value={st.price} onInput={(e) => set({ price: (e.target as HTMLInputElement).value })} />
-            <datalist id="known-places">{places.map((p) => <option value={p.name} />)}</datalist>
+            <datalist id="known-places">{placeSuggestions(favs, places.map((p) => p.name)).map((n) => <option value={n} />)}</datalist>
           </div>
         )}
         <div style="height:8px" />
@@ -109,6 +114,13 @@ export function PrepareSheet() {
               {[...MILKS.map((m) => m.name), NO_MILK].map((m) => <button class="chip" aria-pressed={st.milk === m} onClick={() => set({ milk: m })}>{m}</button>)}
             </div>
             {st.milk !== NO_MILK && mi && !st.iced && <p class="muted small" style="margin:0 0 8px">{fmtTemp(mi.tempC, settings.value.tempUnit)} · texture {mi.texture} · niveau {mi.level} — {mi.note}</p>}
+            {st.milk !== NO_MILK && (<>
+              <div class="muted small label">Motif de latte art (optionnel)</div>
+              <div class="hscroll scr chips">
+                {['Aucun', ...ART.map((a) => a.name)].map((n) => <button class="chip" aria-pressed={(ART.find((a) => a.id === st.art)?.name ?? 'Aucun') === n} onClick={() => set({ art: ART.find((a) => a.name === n)?.id })}>{n}</button>)}
+              </div>
+              {st.art && <button class="btn btn-secondary small-btn" onClick={() => setGuide(true)}>Guide animé du motif</button>}
+            </>)}
             {!st.iced && st.milk !== NO_MILK && <Segmented value={st.auto ? 'auto' : 'manuel'} onChange={(v) => set({ auto: v === 'auto' })} options={[['auto', 'Auto'], ['manuel', 'Manuel']]} />}
           </>
         )}
@@ -160,6 +172,7 @@ export function PrepareSheet() {
           <button class="btn btn-primary grow" onClick={save}>{added ? `Enregistrer (visite : ${added + 1})` : 'Enregistrer'}</button>
         </div>
 
+        {guide && ART.find((a) => a.id === st.art) && <TutorialView t={ART.find((a) => a.id === st.art)!} onClose={() => setGuide(false)} />}
         <div class={`done glass strong ${saved ? 'on' : ''}`} aria-live="polite">
           <svg width="70" height="70" viewBox="0 0 64 64" fill="none" stroke="var(--fil)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle class="ring-draw check-ring" cx="32" cy="32" r="27" stroke-dasharray="170" style="--c:170" /><path d="M20 33l9 9 16-18" /></svg>
           <div class="hd" style="font-size:26px">Enregistré</div>

@@ -29,7 +29,13 @@ export default defineConfig({
           { src: 'icon-black.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
         ]
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2,png}'], navigateFallback: 'index.html' }
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2,png}'],
+        // Le moteur OCR (≈ 4 Mo par variante) n'est PAS préchargé : il est mis en cache au premier scan.
+        globIgnores: ['ocr/**'],
+        navigateFallback: 'index.html',
+        runtimeCaching: [{ urlPattern: ({ url }: { url: URL }) => url.pathname.includes('/ocr/'), handler: 'CacheFirst', options: { cacheName: 'mogeum-ocr', expiration: { maxEntries: 8 } } }]
+      }
     })
   ],
 });

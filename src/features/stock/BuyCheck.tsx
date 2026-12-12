@@ -3,15 +3,32 @@ import { db } from '../../state';
 import { useKv } from '../../db/kv';
 import { fmtEur } from '../../domain/stock';
 import type { Bean } from '../../domain/types';
+import { parsePack } from '../../domain/ocr';
 
 export interface WishItem { id: string; name: string; price: number; weightG: number }
 const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : undefined; };
 
-/** Devant le paquet en boutique : prix au kg et par dose, comparés à mes sachets. Saisie à la main (l'OCR n'est pas adopté). */
+/** Devant le paquet en boutique : photo lue en local (OCR chargé au premier scan) ou saisie à la main ; prix au kg et par dose comparés à mes sachets. */
 export function BuyCheck({ beans }: { beans: Bean[] }) {
   const [wish, setWish] = useKv<WishItem[]>('wishlist', []);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(''); const [price, setPrice] = useState(''); const [weight, setWeight] = useState('');
+  const [scan, setScan] = useState<'' | 'load' | 'fail' | 'done'>('');
+  async function scanPhoto(file: File) {
+    setScan('load');
+    try {
+      const { createWorker } = await import('tesseract.js');
+      const dir = `${import.meta.env.BASE_URL}ocr`;
+      const worker = await createWorker('fra', 1, { workerPath: `${dir}/worker.min.js`, corePath: dir, langPath: dir, gzip: true, workerBlobURL: false });
+      const { data } = await worker.recognize(file);
+      await worker.terminate();
+      const g = parsePack(data.text);
+      if (g.name) setName(g.name);
+      if (g.price) setPrice(String(g.price).replace('.', ','));
+      if (g.weightG) setWeight(String(g.weightG));
+      setScan(g.name || g.price || g.weightG ? 'done' : 'fail');
+    } catch { setScan('fail'); }
+  }
   const p = num(price), w = num(weight);
   const perKg = p && w ? p / (w / 1000) : undefined;
   const perDose = p && w ? p / (w / 18) : undefined;
@@ -23,6 +40,10 @@ export function BuyCheck({ beans }: { beans: Bean[] }) {
       <div class="block-head"><h2>Acheter des grains ?</h2><button class="btn btn-secondary small-btn" onClick={() => setOpen(!open)}>{open ? 'Fermer' : 'Comparer un paquet'}</button></div>
       {open && (
         <div class="card pad my-editor">
+          <label class="btn btn-secondary small-btn scan-btn">{scan === 'load' ? 'Lecture en cours…' : 'Scanner le paquet (photo)'}<input type="file" accept="image/*" capture="environment" hidden aria-label="Photo du paquet" onChange={(e) => { const x = (e.target as HTMLInputElement).files?.[0]; if (x) void scanPhoto(x); }} /></label>
+          {scan === 'load' && <p class="muted small">Premier scan : le lecteur (≈ 5 Mo) se télécharge depuis l’app puis reste sur l’appareil. La photo n’est jamais envoyée.</p>}
+          {scan === 'done' && <p class="muted small">Lecture locale terminée : vérifie les champs, ils sont modifiables.</p>}
+          {scan === 'fail' && <p class="muted small">Je n’ai rien pu lire de sûr (ou hors ligne au premier scan). Saisis les champs à la main.</p>}
           <input class="my-input" aria-label="Nom du paquet" placeholder="Nom du café" value={name} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
           <div class="edit-grid">
             <label class="edit-field"><span class="muted tiny">Prix</span><input type="text" inputMode="decimal" aria-label="Prix du paquet" value={price} onInput={(e) => setPrice((e.target as HTMLInputElement).value)} /></label>

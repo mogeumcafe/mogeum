@@ -71,3 +71,11 @@ describe('mes champs et brouillon', () => {
     expect(readDraft('{oups', 2000)).toBeNull(); expect(readDraft(null, 2000)).toBeNull();
   });
 });
+
+describe('motif de latte art', () => {
+  it('le motif n\u2019est gardé que s\u2019il y a du lait', () => {
+    const s = { ...initialPrepare(pick, 'Entier'), art: 'rosetta' };
+    expect(buildEntry(s, undefined, undefined, 1).art).toBe('rosetta');
+    expect(buildEntry({ ...s, milk: 'Sans lait' }, undefined, undefined, 1).art).toBeUndefined();
+  });
+});

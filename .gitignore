@@ -6,3 +6,10 @@ test-results
 playwright-report
 .env
 
+
+# Notes de travail privées (le dépôt est public)
+RETOURS-MOGEUM.md
+HANDOFF-MOGEUM.md
+
+# Moteur OCR copié au build (scripts/copy-ocr.mjs)
+public/ocr

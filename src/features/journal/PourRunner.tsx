@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cumulative, stepAt, type PourRecipe } from '../../data/pourover';
 import { signal } from '../../components/signal';
+import { GestureAnim } from '../../components/GestureAnim';
+import { POUR_GESTURE } from '../../data/tutorials';
+import { TutorialView } from '../prepare/Tutorial';
 
 /** Plein écran, une action géante : eau cumulée en anneau, « + N g », chrono qui ne repart jamais à zéro. */
 export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void }) {
   const [run, setRun] = useState(false);
   const [ms, setMs] = useState(0);
+  const [guide, setGuide] = useState(false);
   const t0 = useRef(0); const last = useRef(-1);
   useEffect(() => {
     if (!run) return;
@@ -25,6 +29,7 @@ export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void 
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--s2)" stroke-width="14" />
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--fil)" stroke-width="14" stroke-linecap="round" stroke-dasharray={`${C * (target / r.waterG)} ${C}`} style="transition:stroke-dasharray .4s" />
       </svg>
+      <GestureAnim kind={k === 0 ? 'center' : 'spiral'} size={96} />
       <div class="hd huge" aria-live="polite">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
       <div class="big-add hd">+ {s.addG} g</div>
       <div class="muted">jusqu’à <b>{target} g</b> · {s.label}</div>
@@ -32,8 +37,10 @@ export function PourRunner({ r, onClose }: { r: PourRecipe; onClose: () => void 
       {done && <div class="muted small">{r.note}</div>}
       <div class="focus-actions">
         <button class="btn btn-primary btn-giant" onClick={() => setRun(!run)}>{run ? 'Pause' : ms > 0 ? 'Reprendre' : 'Démarrer'}</button>
+        <button class="btn btn-secondary" onClick={() => setGuide(true)}>Guide du geste</button>
         <button class="btn btn-secondary" onClick={onClose}>Fermer</button>
       </div>
+      {guide && <TutorialView t={POUR_GESTURE} onClose={() => setGuide(false)} />}
       <div class="muted tiny">Source : {r.source}</div>
     </div>
   );

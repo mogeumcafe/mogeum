@@ -17,6 +17,7 @@ export interface PrepareState {
   pastryPrice: string;
   visitId?: string;
   extra?: Record<string, string>;
+  art?: string;
 }
 
 const parsePrice = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) && Number(v.replace(',', '.')) >= 0 ? Number(v.replace(',', '.')) : undefined);
@@ -70,6 +71,7 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
     pastry: s.pastry ?? undefined,
     pastryPrice: s.pastry ? parsePrice(s.pastryPrice) : undefined,
     visitId: s.where === 'out' ? s.visitId : undefined,
-    extra: cleanExtra(s.extra)
+    extra: cleanExtra(s.extra),
+    art: hasMilk && s.art ? s.art : undefined
   };
 }

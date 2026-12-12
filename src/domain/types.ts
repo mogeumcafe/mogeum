@@ -24,6 +24,8 @@ export interface Entry {
   pastryPrice?: number;
   /** Visite à plusieurs éléments (dehors) : les entrées d'une même visite partagent cet identifiant. */
   visitId?: string;
+  /** Motif de latte art tenté (guide de la préparation). */
+  art?: string;
   /** Champs perso (« Mes champs ») : nom → valeur. */
   extra?: Record<string, string>;
   price?: number;

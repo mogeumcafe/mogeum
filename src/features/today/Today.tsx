@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { db, homeMode, now, prepareOpen, setHomeMode, settings, settingsOpen, useLive, weather } from '../../state';
 import { groupPlaces } from '../../domain/places';
 import { Segmented } from '../../components/Controls';
+import { useKv } from '../../db/kv';
+import type { FavPlace } from '../../domain/favplaces';
 import { resolveContext } from '../../domain/context';
 import { buckets, startOfWeek, summarize, DAY_MS } from '../../domain/stats';
 import { taskStatus } from '../../domain/maintenance';
@@ -40,6 +42,7 @@ export function Today() {
   const open = (pick?: number) => { prepareOpen.value = { pick, where: out ? 'out' : 'home' }; };
   const outEntries = useLive(() => db.entries.where('where').equals('out').reverse().sortBy('at')) ?? [];
   const places = groupPlaces(outEntries);
+  const [favs] = useKv<FavPlace[]>('favplaces', []);
 
   const cafes = beans.filter((b) => b.family === 'cafe').sort((a, b) => b.remainingG - a.remainingG);
   const status = tasks.map((t) => taskStatus(t, now.value)).filter((s) => s.mood !== 'ok');
@@ -78,6 +81,12 @@ export function Today() {
               <div class="watch-row"><LemurFace mood="happy" /><span class="grow"><b>{e.drink}</b><span class="small muted">{e.place ?? 'Dehors'}{e.price != null ? ` · ${e.price.toFixed(2).replace('.', ',')} €` : ''}{e.pastry ? ` · + ${e.pastry.toLowerCase()}` : ''}</span></span></div>
             ))}
           </section>
+          {favs.length > 0 && (
+            <section class="block">
+              <div class="block-head"><h2>Adresses préférées</h2><a class="muted bold" href="#places">Voir ›</a></div>
+              <div class="hscroll scr chips">{favs.map((x) => <button class="chip" onClick={() => { prepareOpen.value = { where: 'out' }; }}>{x.name}</button>)}</div>
+            </section>
+          )}
           {places.length > 0 && (
             <section class="block">
               <div class="block-head"><h2>Lieux favoris</h2></div>

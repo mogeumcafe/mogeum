@@ -303,5 +303,7 @@ rendu moins translucide fonctionnels.
    **Adresses** : carte schématique hors ligne (épingles, sans fond de carte, rien n'envoyé) ; la position d'un lieu
    n'est lue qu'au toucher de « Placer sur la carte » et arrondie à 100 m. Brouillon de préparation repris (6 h) et
    « Mes champs » personnalisables livrés.
-   **Reste à faire (décisions à prendre)** : fond de carte en ligne (la zone affichée serait envoyée à un serveur de
-   tuiles), scan du paquet (OCR local à mesurer avant adoption).
+   **Décisions prises (déc. 2026)** : **scan OCR du paquet** intégré (local, WASM, copié dans `public/ocr` au build, hors précache,
+   mis en cache au premier scan, ≈ 5 Mo ; la photo n'est jamais envoyée) ; **fond de carte en ligne** OpenStreetMap
+   activable dans Adresses (désactivé par défaut ; la zone affichée est demandée au serveur de tuiles) ; **adresses
+   préférées** (liste perso) ; **guides animés** de geste (latte art : cœur, rosetta, tulipe ; pour over : spirale).
