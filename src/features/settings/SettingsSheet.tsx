@@ -32,6 +32,7 @@ export function SettingsSheet() {
   return (
     <Sheet open={settingsOpen.value} onClose={close} title="Réglages">
       <div class="hd sheet-title" style="margin-bottom:12px">Réglages</div>
+      <div class="set-row"><span class="grow"><b>Langue</b><span class="muted small">Language · l’anglais est une traduction de l’interface, en cours</span></span><Segmented small value={s.lang ?? 'fr'} onChange={(v) => updateSettings({ lang: v as 'fr' | 'en' })} options={[['fr', 'Français'], ['en', 'English']]} /></div>
       <div class="set-row"><span class="grow"><b>Thème</b></span><Segmented small value={s.theme} onChange={(v) => updateSettings({ theme: v as typeof s.theme })} options={[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Auto']]} /></div>
       <div class="set-row"><span class="grow"><b>Moins de transparence</b><span class="muted small">Surfaces pleines à la place du verre</span></span><Switch checked={s.solid} onChange={(v) => updateSettings({ solid: v })} label="Moins de transparence" /></div>
       <div class="set-row"><span class="grow"><b>Mouvements réduits</b><span class="muted small">Fondus simples, pas d’animations</span></span><Switch checked={s.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} label="Mouvements réduits" /></div>

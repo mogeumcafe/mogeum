@@ -377,3 +377,5 @@ html[data-theme='dark'] { background: #0a0a0c; }
 .status-pill { z-index: 50; border-radius: 16px; }
 body:has(.focus) .status-pill, body:has(.tut) .status-pill { display: none; }
 @media (prefers-reduced-motion: reduce) { .flash-fx { animation: none; opacity: 0; } }
+
+.mode-bar { margin-bottom: 10px; }

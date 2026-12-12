@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { loc } from '../../i18n';
 import { db, useLive } from '../../state';
 import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
@@ -10,8 +11,8 @@ import { Peek } from '../../components/Peek';
 import { Segmented } from '../../components/Controls';
 
 const CAT_COLOR: Record<Cat, string> = { latte: 'lat', espresso: 'esp', filtre: 'fil', autre: 'lil' };
-const dayLabel = (t: number) => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-const hour = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
+const dayLabel = (t: number) => new Date(t).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
+const hour = (t: number) => new Date(t).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
 
 export function Journal({ initialDay }: { initialDay?: number }) {
   const [where, setWhere] = useState<'all' | 'home' | 'out'>('all');

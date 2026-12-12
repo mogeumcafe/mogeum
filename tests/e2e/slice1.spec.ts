@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { writeFileSync } from 'node:fs';
 
 test.describe('Première tranche verticale', () => {
   test('Aujourd\u2019hui : démo, puis Préparer → Enregistrer met tout à jour', async ({ page }) => {
@@ -638,4 +639,42 @@ test('Mes thèmes : créer un thème perso, l’appliquer, le supprimer', async 
   await expect(page.getByText('Le meilleur café, c’est ici.')).toBeVisible();
   await page.getByRole('button', { name: 'Supprimer Chez moi' }).click();
   await expect(page.getByRole('button', { name: 'Supprimer Chez moi' })).toHaveCount(0);
+});
+
+test('Anglais : l’interface se traduit, puis revient en français', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: 'Done' })).toBeVisible();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Brew' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/en-today.png' });
+  await page.getByRole('navigation', { name: 'Navigation' }).getByRole('button', { name: 'Brew' }).click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'test-results/en-brew.png' });
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  // Rapport des textes restés en français (diagnostic : écrit dans test-results/untranslated.txt)
+  const routes = ['today', 'journal', 'recettes', 'trends', 'places', 'stock', 'gear', 'tea', 'fetes', 'custom', 'wardrobe', 'studio', 'shortcuts', 'import'];
+  const lines: string[] = [];
+  for (const r of routes) {
+    await page.evaluate((h) => { location.hash = '#' + h; }, r);
+    await page.waitForTimeout(900);
+    const fr = await page.evaluate(() => {
+      const out = new Set<string>(); const w = document.createTreeWalker(document.querySelector('.phone')!, NodeFilter.SHOW_TEXT);
+      const re = /[àâçéèêëîïôûùüœ’]|\b(le|la|les|des|une?|du|de|ton|ta|tes|pour|avec|sans|dans|sur|est|ajoute|ouvre|choisis|tu|ce|cette|aucun|aucune|ici)\b/i;
+      for (let n = w.nextNode(); n; n = w.nextNode()) { const t = (n.textContent ?? '').trim(); const p = n.parentElement; if (t.length > 2 && re.test(t) && p && p.offsetParent !== null && !p.closest('textarea,code,pre')) out.add(t.slice(0, 90)); }
+      return [...out];
+    });
+    lines.push(`## ${r} (${fr.length})`, ...fr.map((s) => '- ' + s));
+  }
+  writeFileSync('test-results/untranslated.txt', lines.join('\n'));
+  // retour au français
+  await page.evaluate(() => { location.hash = '#today'; });
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Français', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByRole('button', { name: 'Terminé' })).toBeVisible();
 });

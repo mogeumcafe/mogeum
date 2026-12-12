@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { loc } from '../../i18n';
 import { db, useLive } from '../../state';
 import { groupPlaces } from '../../domain/places';
 import { LemurFace } from '../../components/Lemur';
@@ -9,7 +10,7 @@ import { tileView } from '../../domain/tiles';
 import { Switch } from '../../components/Controls';
 import { addFav, removeFav, type FavPlace } from '../../domain/favplaces';
 
-const fmtDate = (t: number) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const fmtDate = (t: number) => new Date(t).toLocaleDateString(loc(), { day: 'numeric', month: 'long' });
 const euro = (n: number) => n.toFixed(2).replace('.', ',') + ' €';
 
 export function Places() {

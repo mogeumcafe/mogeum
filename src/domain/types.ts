@@ -86,6 +86,8 @@ export interface Settings {
   reduceMotion: boolean;
   level: Level;
   presence: 'sobre' | 'normal' | 'farceur';
+  /** Langue de l'interface (français par défaut). */
+  lang?: 'fr' | 'en';
   defaultMilk: string;
   forcedContext?: string; // démo / test
   ramadanOffset: number;

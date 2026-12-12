@@ -9,6 +9,7 @@ import './styles/base.css';
 import './styles/app.css';
 import { App } from './app';
 import { applyPrefs, bootstrap, refreshWeather } from './state';
+import { initI18n } from './i18n';
 
 applyPrefs();
 // On affiche l'app tout de suite : un écran d'attente couvre la création des données de démonstration.
@@ -17,4 +18,5 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEv
 // Le zoom au double toucher est coupé en CSS (touch-action: manipulation) : bloquer touchend ferait perdre des clics.
 
 render(<App />, document.getElementById('app')!);
+initI18n();
 bootstrap().then(() => refreshWeather());

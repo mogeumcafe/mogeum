@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
+import { loc } from '../../i18n';
 import { db, now, useLive } from '../../state';
 import { buckets, canConclude, filterEntries, shotsFor, summarize, doseCost, weeklyTotals, type Period, type WhereFilter } from '../../domain/stats';
 import { Segmented } from '../../components/Controls';
@@ -8,7 +9,7 @@ import type { Cat, Entry } from '../../domain/types';
 const CAT_VAR: Record<Cat, string> = { latte: 'var(--lat)', espresso: 'var(--esp)', filtre: 'var(--fil)', autre: 'var(--lil)' };
 const CAT_NAME: Record<Cat, string> = { latte: 'Lattes', espresso: 'Espressos', filtre: 'Filtres', autre: 'Autres' };
 const PER_LABEL: Record<Period, string> = { week: 'cette semaine', month: 'ces 30 jours', year: 'cette année' };
-const hour = (t: number) => new Date(t).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
+const hour = (t: number) => new Date(t).toLocaleTimeString(loc(), { hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
 
 export function Trends() {
   const [period, setPeriod] = useState<Period>('week');
@@ -78,7 +79,7 @@ export function Trends() {
         <div class="muted small">{cat ? 'Catégorie' : period === 'week' ? 'Jour' : period === 'month' ? 'Semaine' : 'Mois'}</div>
         <div class="hd sel-title">{cat ? `${CAT_NAME[cat]} ${PER_LABEL[period]}` : bs[safeIdx].full}</div>
         {list.map((e) => (
-          <div class="entry-line"><DrinkTile iced={!!e.iced} color={cat ? cat === 'autre' ? 'lil' : cat === 'latte' ? 'lat' : cat === 'espresso' ? 'esp' : 'fil' : e.cat === 'latte' ? 'lat' : e.cat === 'espresso' ? 'esp' : e.cat === 'filtre' ? 'fil' : 'lil'} size={36} /><span class="grow"><b>{e.drink}</b><span class="muted small">{e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}</span></span><span class="muted small">{period === 'week' && !cat ? hour(e.at) : new Date(e.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span></div>
+          <div class="entry-line"><DrinkTile iced={!!e.iced} color={cat ? cat === 'autre' ? 'lil' : cat === 'latte' ? 'lat' : cat === 'espresso' ? 'esp' : 'fil' : e.cat === 'latte' ? 'lat' : e.cat === 'espresso' ? 'esp' : e.cat === 'filtre' ? 'fil' : 'lil'} size={36} /><span class="grow"><b>{e.drink}</b><span class="muted small">{e.where === 'home' ? 'Maison' : e.place ?? 'Extérieur'}</span></span><span class="muted small">{period === 'week' && !cat ? hour(e.at) : new Date(e.at).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</span></div>
         ))}
         {list.length === 0 && <div class="muted small" style="padding-top:8px">Aucune boisson sur cette période.</div>}
       </section>
@@ -122,7 +123,7 @@ export function Trends() {
           <div class="hscroll scr chips">{coffees.map((b) => <button class="chip" aria-pressed={b.id === bean.id} onClick={() => setBeanSel(b.id!)}>{b.name}</button>)}</div>
           {shots.length === 0 ? <p class="muted small">Aucun shot maison enregistré avec ce café.</p> : (
             <table class="shot-table"><thead><tr><th>Date</th><th>Dose</th><th>Sortie</th><th>Ratio</th><th>Temps</th><th>Mouture</th></tr></thead>
-              <tbody>{shots.map((x) => <tr><td>{new Date(x.at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</td><td>{x.doseG} g</td><td>{x.yieldG} g</td><td>1 : {String(x.ratio).replace('.', ',')}</td><td>{x.timeS != null ? x.timeS + ' s' : '—'}</td><td>{x.grind ?? '—'}</td></tr>)}</tbody></table>
+              <tbody>{shots.map((x) => <tr><td>{new Date(x.at).toLocaleDateString(loc(), { day: 'numeric', month: 'short' })}</td><td>{x.doseG} g</td><td>{x.yieldG} g</td><td>1 : {String(x.ratio).replace('.', ',')}</td><td>{x.timeS != null ? x.timeS + ' s' : '—'}</td><td>{x.grind ?? '—'}</td></tr>)}</tbody></table>
           )}
           <p class="muted small">{canConclude(shots) ? 'Compare surtout le temps et le ratio d’un essai à l’autre.' : shots.length ? 'Il faut au moins 3 essais avant de tirer une conclusion.' : ''}</p>
         </section>

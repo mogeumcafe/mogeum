@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
+import { loc } from '../../i18n';
 import { db, useLive } from '../../state';
 import { rankBeans, rankPlaces } from '../../domain/ranking';
 import { Segmented } from '../../components/Controls';
 
 const stars = (r?: number) => (r == null ? 'pas de note' : `${'★'.repeat(Math.round(r))}${'☆'.repeat(5 - Math.round(r))} ${String(r).replace('.', ',')}`);
-const day = (t?: number) => (t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+const day = (t?: number) => (t ? new Date(t).toLocaleDateString(loc(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 
 /** Classement et archives : adresses (boissons et pâtisseries regroupées) et sachets bus, avec leur note moyenne. */
 export function Ranking() {

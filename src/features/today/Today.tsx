@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
+import { loc } from '../../i18n';
 import { db, homeMode, now, prepareOpen, setHomeMode, settings, settingsOpen, useLive, weather } from '../../state';
 import { LongTimers } from './LongTimers';
 import { BackupReminder } from './BackupReminder';
@@ -79,7 +80,7 @@ export function Today() {
       <section class="hero" style={`--l1:${light[0]};--l2:${light[1]};--d1:${dark[0]};--d2:${dark[1]}`}>
         <WeatherFx fx={ctx.fx} />
         <div class="hero-head rise" style="animation-delay:.05s">
-          <div><div class="hero-date">{date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1 class="hero-greet">{empty ? 'Bienvenue' : greet}</h1></div>
+          <div><div class="hero-date">{date.toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'short' })}</div><h1 class="hero-greet">{empty ? 'Bienvenue' : greet}</h1></div>
           {!empty && <div class="glass pill-tag">{tag}</div>}
           <button class="glass icon-glass" aria-label="Réglages" onClick={() => (settingsOpen.value = true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></svg>

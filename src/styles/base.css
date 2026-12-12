@@ -72,3 +72,6 @@ input, textarea { -webkit-user-select: text; user-select: text; }
 img, svg, canvas, video { max-width: 100%; }
 
 button, a, label, input, select, textarea, .chip { touch-action: manipulation; }
+
+/* Les champs héritent de la police de l'app (sinon iOS affiche une police à empattements) */
+input, select, textarea { font-family: var(--font-ui); color: var(--tx); }

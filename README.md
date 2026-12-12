@@ -209,6 +209,12 @@ garde-robe…).
 Pour le régénérer après avoir modifié `scripts/make-perso.mjs` : `node scripts/make-perso.mjs`. Ce fichier est suivi dans le
 dépôt public : n'y mets rien que tu ne veuilles pas rendre public.
 
+## Langue : français et anglais
+
+Réglages › **Langue** › **English**. L'interface se traduit à l'affichage à partir d'un dictionnaire (`src/i18n/en.json`, ≈ 720 textes) et les dates suivent la langue. Le retour au français est immédiat.
+
+**C'est une traduction partielle** : les écrans, boutons, recettes, matériel et fêtes sont traduits ; en revanche les phrases construites à partir de nombres, certains paragraphes du tuto Raccourcis et **tout ce que tu as saisi** (noms de boissons, d'adresses, de recettes perso, notes) restent tels quels. Un texte absent du dictionnaire reste en français : jamais de clé brute. Pour compléter, ajoute la paire « texte français exact » → « traduction » dans `src/i18n/en.json`.
+
 ## Fonctions expérimentales
 
 Réglages › **Expérimental** (désactivées par défaut) :

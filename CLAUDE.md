@@ -319,5 +319,5 @@ rendu moins translucide fonctionnels.
    rattaché à un café ; filtre sans sortie ni mouture d'espresso ; dial-in : aqueux = ratio d'abord, acide long = sortie.
    **Écarts à la charte assumés** : pilule d'état expérimentale (squircle de 16 px, au-dessus de l'accueil seulement) ; Lemur-nim
    grand dans la garde-robe, l'import et l'écran de thème (aperçus) ; boutons « géants » en mode plein écran (88 px).
-   **Reste à faire** : mode anglais ; enregistrement direct pour le thé, le cold brew et « Mes recettes » ; saisie de la sortie
+   **Mode anglais** livré en traduction partielle (dictionnaire `src/i18n/en.json`, traduction à l'affichage). **Reste à faire** : traduction complète des phrases dynamiques ; enregistrement direct pour le thé, le cold brew et « Mes recettes » ; saisie de la sortie
    pesée et du panier avec le shot ; Wrapped du mois ; teintes de texte du thème clair à relever (AA) à arbitrer.
