@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { db, extraction, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
-import { buildEntry, defaultBean, findSyrup, initialPrepare, ratioOf, type PrepareState } from '../../domain/prepare';
+import { buildEntry, defaultBean, findSyrup, initialPrepare, nextInVisit, ratioOf, type PrepareState } from '../../domain/prepare';
 import { groupPlaces } from '../../domain/places';
 import { identities } from '../../domain/identity';
 import { saveEntry } from '../../db/ops';
@@ -24,12 +24,15 @@ export function PrepareSheet() {
   const places = groupPlaces(useLive(() => db.entries.where('where').equals('out').toArray()) ?? []);
   const pick: Pick = ctx.picks[Math.min(req?.pick ?? 0, ctx.picks.length - 1)];
   const [rawGear] = useKv<GearState>('gear', defaultGear());
-  const espGrind = migrateGear(rawGear).grind.esp;
-  const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk, espGrind));
+  const gearNow = migrateGear(rawGear);
+  const espGrind = gearNow.grind.esp;
+  const basketNow = gearNow.baskets[gearNow.basket];
+  const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow));
   const [saved, setSaved] = useState(false);
+  const [added, setAdded] = useState(0);
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind), where: req?.where ?? 'home' }); setSaved(false); } }, [open, req?.pick, req?.where, ctx.key]);
+  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); setSaved(false); setAdded(0); } }, [open, req?.pick, req?.where, ctx.key]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -48,6 +51,12 @@ export function PrepareSheet() {
     setSaved(true);
     const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;
     setTimeout(() => { close(); setSaved(false); }, delay);
+  }
+
+  async function saveAndNext() {
+    const vid = st.visitId ?? String(Date.now());
+    await saveEntry(db, buildEntry({ ...st, visitId: vid }, bean, syrup, Date.now()));
+    setSt(nextInVisit(st, vid)); setAdded((n) => n + 1);
   }
 
   const stepper = (k: 'dose' | 'yieldG' | 'grind', label: string, step: number, min: number, max: number, fmt: (v: number) => string) => (
@@ -130,7 +139,8 @@ export function PrepareSheet() {
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>
           {expert && st.where === 'home' && (st.pick.cat === 'espresso' || st.pick.cat === 'latte') ? <button class="btn btn-secondary" onClick={() => { extraction.value = st; close(); }}>Chrono</button> : null}
-          <button class="btn btn-primary grow" onClick={save}>Enregistrer</button>
+          {st.where === 'out' && st.place.trim() && <button class="btn btn-secondary" onClick={saveAndNext}>+ Autre élément</button>}
+          <button class="btn btn-primary grow" onClick={save}>{added ? `Enregistrer (visite : ${added + 1})` : 'Enregistrer'}</button>
         </div>
 
         <div class={`done glass strong ${saved ? 'on' : ''}`} aria-live="polite">

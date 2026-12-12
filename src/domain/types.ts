@@ -22,6 +22,8 @@ export interface Entry {
   syrupMl?: number;
   pastry?: string;
   pastryPrice?: number;
+  /** Visite à plusieurs éléments (dehors) : les entrées d'une même visite partagent cet identifiant. */
+  visitId?: string;
   price?: number;
   note?: string;
   rating?: number;

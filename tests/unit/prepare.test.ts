@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEntry, initialPrepare } from '../../src/domain/prepare';
+import { buildEntry, initialPrepare, nextInVisit } from '../../src/domain/prepare';
 import { defaultGear, migrateGear } from '../../src/data/gear';
 import type { Pick } from '../../src/domain/contexts';
 import type { Syrup } from '../../src/domain/types';
@@ -37,5 +37,23 @@ describe('pâtisserie avec prix', () => {
     const e = buildEntry(s, undefined, undefined, 1);
     expect(e.price).toBe(4.5); expect(e.pastryPrice).toBe(3.2);
     expect(buildEntry({ ...s, pastry: null }, undefined, undefined, 1).pastryPrice).toBeUndefined();
+  });
+});
+
+describe('panier du matériel', () => {
+  it('dose et sortie viennent du panier choisi', () => {
+    const s = initialPrepare(pick, 'Entier', 9, [16, 40]);
+    expect([s.dose, s.yieldG]).toEqual([16, 40]);
+    expect([initialPrepare(pick, 'Entier').dose, initialPrepare(pick, 'Entier').yieldG]).toEqual([18, 36]);
+  });
+});
+
+describe('visite à plusieurs éléments', () => {
+  it('les éléments partagent la visite et le lieu', () => {
+    const s = { ...initialPrepare(pick, 'Entier'), where: 'out' as const, place: 'Café X', price: '4', pastry: 'Cookie' };
+    const n = nextInVisit(s, 'v1');
+    expect(n.place).toBe('Café X'); expect(n.price).toBe(''); expect(n.pastry).toBeNull();
+    expect(buildEntry(n, undefined, undefined, 1).visitId).toBe('v1');
+    expect(buildEntry({ ...n, where: 'home' }, undefined, undefined, 1).visitId).toBeUndefined();
   });
 });

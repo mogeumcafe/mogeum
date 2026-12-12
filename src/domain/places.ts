@@ -14,6 +14,7 @@ export function groupPlaces(entries: Entry[]): Place[] {
     for (const x of e) drinks[x.drink] = (drinks[x.drink] ?? 0) + 1;
     const priced = e.filter((x) => x.price != null);
     const usual = Object.entries(drinks).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
-    return { name, visits: e.length, last: Math.max(...e.map((x) => x.at)), avgPrice: priced.length ? Math.round((priced.reduce((s, x) => s + x.price!, 0) / priced.length) * 100) / 100 : undefined, usual, drinks };
+    const visits = new Set(e.map((x, i) => x.visitId ?? `solo-${i}`)).size;
+    return { name, visits, last: Math.max(...e.map((x) => x.at)), avgPrice: priced.length ? Math.round((priced.reduce((s, x) => s + x.price!, 0) / priced.length) * 100) / 100 : undefined, usual, drinks };
   }).sort((a, b) => b.visits - a.visits || b.last - a.last);
 }

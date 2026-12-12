@@ -80,6 +80,7 @@ test('sauvegarde : exporter, vider, puis réimporter le carnet', async ({ page }
   expect(download.suggestedFilename()).toMatch(/^mogeum-\d{4}-\d{2}-\d{2}\.json$/);
 
   await page.getByRole('button', { name: 'Carnet vide' }).click();
+  await page.waitForTimeout(1000);
   await page.getByRole('button', { name: 'Terminé' }).click();
   await page.goto('/#journal');
   await expect.poll(countText, { timeout: 15_000 }).toBe('0');

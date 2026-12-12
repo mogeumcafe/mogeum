@@ -14,3 +14,11 @@ describe('adresses', () => {
     expect(groupPlaces([e({ place: 'A', price: 4 }), e({ place: 'A', price: 5 }), e({ place: 'A' })])[0].avgPrice).toBe(4.5);
   });
 });
+
+import { groupPlaces as gp } from '../../src/domain/places';
+describe('visites à plusieurs éléments', () => {
+  it('une visite = un passage, même avec boisson + pâtisserie', () => {
+    const e = (at: number, visitId?: string) => ({ at, drink: 'Latte', cat: 'latte', where: 'out', place: 'X', visitId }) as never;
+    expect(gp([e(1, 'a'), e(2, 'a'), e(3)])[0].visits).toBe(2);
+  });
+});

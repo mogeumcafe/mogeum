@@ -15,13 +15,20 @@ export interface PrepareState {
   place: string;
   price: string;
   pastryPrice: string;
+  visitId?: string;
 }
 
 const parsePrice = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) && Number(v.replace(',', '.')) >= 0 ? Number(v.replace(',', '.')) : undefined);
 export const ratioOf = (dose: number, yieldG: number) => Math.round((yieldG / dose) * 10) / 10;
 
-export function initialPrepare(pick: Pick, defaultMilk: string, grind = 9): PrepareState {
-  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: 18, yieldG: 36, grind, where: 'home', place: '', price: '', pastryPrice: '' };
+/** `basket` = [dose, sortie] du panier choisi dans Matériel ; une préférence ne réécrit jamais l'historique. */
+export function initialPrepare(pick: Pick, defaultMilk: string, grind = 9, basket?: [number, number]): PrepareState {
+  return { pick, iced: pick.iced, milk: defaultMilk, auto: true, syrupOn: !!pick.syrup, pastry: null, dose: basket?.[0] ?? 18, yieldG: basket?.[1] ?? 36, grind, where: 'home', place: '', price: '', pastryPrice: '' };
+}
+
+/** Prépare la boisson suivante d'une même visite : même lieu et même visite, le reste repart de zéro. */
+export function nextInVisit(s: PrepareState, visitId: string): PrepareState {
+  return { ...s, visitId, price: '', pastry: null, pastryPrice: '' };
 }
 
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
@@ -48,6 +55,7 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
     milkType: hasMilk ? s.milk : undefined, milkAuto: hasMilk && !s.iced ? s.auto : undefined,
     syrupId: syrupOn ? syrup!.id : undefined, syrupMl: syrupOn ? syrup!.doseMl : undefined,
     pastry: s.pastry ?? undefined,
-    pastryPrice: s.pastry ? parsePrice(s.pastryPrice) : undefined
+    pastryPrice: s.pastry ? parsePrice(s.pastryPrice) : undefined,
+    visitId: s.where === 'out' ? s.visitId : undefined
   };
 }
