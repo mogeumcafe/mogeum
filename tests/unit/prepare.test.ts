@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft, quickEntry, QUICK_DRINKS, pourEntry } from '../../src/domain/prepare';
+import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft, quickEntry, QUICK_DRINKS, pourEntry, defaultBean } from '../../src/domain/prepare';
 import { defaultGear, migrateGear } from '../../src/data/gear';
 import type { Pick } from '../../src/domain/contexts';
 import type { Syrup } from '../../src/domain/types';
@@ -93,5 +93,25 @@ describe('servir vite', () => {
 describe('recette à versements sans compagnon', () => {
   it('s\u2019enregistre avec la dose de la recette, décomptée du sachet', () => {
     expect(pourEntry('V60 Hoffmann', 30, { id: 2 } as never, 7)).toEqual({ at: 7, drink: 'V60 Hoffmann', cat: 'filtre', where: 'home', beanId: 2, doseG: 30 });
+  });
+});
+
+describe('revue : filtre, thé et sachets', () => {
+  const bean = { id: 4, family: 'cafe' } as never;
+  it('un filtre n\u2019enregistre ni sortie ni mouture d\u2019espresso ; un thé n\u2019est jamais rattaché à un café', () => {
+    const f = buildEntry({ ...initialPrepare({ ...pick, cat: 'filtre', syrup: undefined } as never, 'Entier', 9, [18, 36]), dose: 15 }, bean, undefined, 1);
+    expect(f.doseG).toBe(15); expect(f.yieldG).toBeUndefined(); expect(f.grind).toBeUndefined(); expect(f.beanId).toBe(4);
+    const t = buildEntry(initialPrepare({ ...pick, cat: 'autre', syrup: undefined } as never, 'Entier'), bean, undefined, 1);
+    expect(t.beanId).toBeUndefined();
+  });
+});
+
+describe('choix du sachet', () => {
+  const b = (id: number, remainingG: number, extra = {}) => ({ id, family: 'cafe', remainingG, ...extra }) as never;
+  it('ignore les archivés et les vides ; respecte la dose nécessaire', () => {
+    expect(defaultBean([b(1, 500, { archived: true }), b(2, 0), b(3, 40)])?.id).toBe(3);
+    expect(defaultBean([b(1, 20), b(2, 200)], 30)?.id).toBe(2);        // 20 g ne suffit pas pour 30 g
+    expect(defaultBean([b(1, 20)], 30)?.id).toBe(1);                   // à défaut, le moins mauvais
+    expect(defaultBean([b(1, 0, { archived: true })])).toBeUndefined();
   });
 });

@@ -33,7 +33,8 @@ export function Extraction() {
   const close = () => { setRun(false); extraction.value = null; };
   async function save() {
     setRun(false);
-    const e = buildEntry(st!, defaultBean(beans), findSyrup(syrups, st!.pick.syrup), Date.now());
+    try { localStorage.removeItem('mogeum-draft'); } catch { /* indisponible */ }
+    const e = buildEntry(st!, beans.find((b) => b.id === st!.beanId) ?? defaultBean(beans, st!.dose), findSyrup(syrups, st!.pick.syrup), Date.now());
     e.timeS = Math.round(sec);
     await saveEntry(db, e);
     setSaved(true);

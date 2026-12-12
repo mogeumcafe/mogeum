@@ -32,6 +32,14 @@ describe('db', () => {
     expect((await db.syrups.get(syrup.id!))!.remainingMl).toBe(s1 + 2.5);
     expect((await db.entries.get(id))!.doseG).toBe(17);
   });
+  it('modifier garde la note, le ressenti et les étoiles posés entre-temps', async () => {
+    const bean = (await db.beans.toArray())[0];
+    const id = await saveEntry(db, { at: now, drink: 'Espresso', cat: 'espresso', where: 'home', beanId: bean.id, doseG: 18 });
+    await db.entries.update(id, { rating: 4, note: 'très bon', taste: ['équilibré'] });
+    await updateEntry(db, id, { doseG: 18.5 });
+    const e = (await db.entries.get(id))!;
+    expect(e.rating).toBe(4); expect(e.note).toBe('très bon'); expect(e.taste).toEqual(['équilibré']); expect(e.doseG).toBe(18.5);
+  });
   it('ne descend jamais sous zéro', async () => {
     const bean = (await db.beans.toArray())[2];
     await db.beans.update(bean.id!, { remainingG: 5 });

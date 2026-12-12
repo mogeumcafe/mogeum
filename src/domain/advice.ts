@@ -12,12 +12,15 @@ export interface Advice { change: string; why: string }
 export function dialIn(e: Pick<Entry, 'cat' | 'timeS' | 'doseG' | 'yieldG' | 'taste'>): Advice | null {
   if (e.cat !== 'espresso' && e.cat !== 'latte') return null;
   const t = e.taste ?? [];
-  const sour = t.includes('acide') || t.includes('aqueux');
+  const acid = t.includes('acide'), watery = t.includes('aqueux');
+  const sour = acid || watery;
   const bitter = t.includes('amer') || t.includes('astringent');
   if (t.includes('équilibré') && !sour && !bitter) return { change: 'Ne change rien', why: 'Le ressenti est équilibré : note ces réglages comme point de départ.' };
   const long = (e.timeS ?? 0) > 32, quick = e.timeS !== undefined && e.timeS < 20;
-  if (sour && !bitter && long) return { change: 'Ne change pas la mouture : vérifie la distribution et le tassage', why: `Acide malgré ${e.timeS} s : un shot déjà long et acide vient souvent d’un canal (eau qui passe par un chemin), pas d’une mouture trop grosse.` };
-  if (bitter && !sour && quick) return { change: 'Vérifie la fraîcheur du café et la température de l’eau', why: `Amer en seulement ${e.timeS} s : une mouture plus grosse accélérerait encore le shot ; le café éventé ou très foncé est plus probable.` };
+  // Aqueux = peu concentré : c'est le ratio qui bouge d'abord, pas la mouture.
+  if (watery && !acid && !bitter) return { change: 'Raccourcis un peu la sortie (ratio plus court)', why: `Aqueux${e.timeS ? ` en ${e.timeS} s` : ''} : le shot est peu concentré. Une sortie plus courte le concentre ; la mouture vient ensuite.` };
+  if (sour && !bitter && long) return { change: 'Ne change pas la mouture : essaie une sortie un peu plus longue', why: `Acide malgré ${e.timeS} s : le temps est déjà long, l'extraction se joue plutôt sur le ratio. Si le débit est irrégulier, vérifie aussi la distribution.` };
+  if (bitter && !sour && quick) return { change: 'Vérifie d’abord la distribution et le tassage', why: `Amer ou astringent en seulement ${e.timeS} s : un shot rapide et astringent est le signe classique d’un canal. Vérifie ensuite la fraîcheur du café.` };
   if (sour && !bitter) return { change: 'Mouture plus fine d’un cran', why: `Acide ou aqueux${e.timeS ? ` en ${e.timeS} s` : ''} : l’extraction est probablement courte.` };
   if (bitter && !sour) return { change: 'Mouture plus grosse d’un cran', why: `Amer ou astringent${e.timeS ? ` en ${e.timeS} s` : ''} : l’extraction est probablement trop poussée.` };
   if (sour && bitter) return { change: 'Vérifie la régularité de la mouture et la distribution', why: 'Acide et amer à la fois : souvent un canal ou une mouture irrégulière, pas un simple réglage.' };

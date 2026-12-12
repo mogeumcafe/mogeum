@@ -1,8 +1,8 @@
 import type { Weather } from '../domain/context';
 
 const KEY = 'mogeum-weather';
-/** Au-delà, on recharge : la météo reste d'actualité 45 minutes. */
-const MAX_AGE = 45 * 60_000;
+/** Au-delà, on recharge : la météo reste d'actualité 25 minutes (l'intervalle de rechargement est de 30 min). */
+const MAX_AGE = 25 * 60_000;
 
 interface Cached { at: number; lat: number; lon: number; w: Weather }
 

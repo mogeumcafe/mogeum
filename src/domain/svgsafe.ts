@@ -26,7 +26,7 @@ export function sanitizeSvg(text: string): SvgResult {
     if (w > 0 && h > 0) viewBox = `0 0 ${w} ${h}`;
   }
   const body = src.slice(root.index! + root[0].length);
-  const re = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>/g;
+  const re = /<(\/?)([a-zA-Z][\w:-]*)((?:\s+[^\s=>/<]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*)\s*(\/?)>/g;
   let out = ''; let m: RegExpExecArray | null; let depth = 0; let shapes = 0;
   while ((m = re.exec(body))) {
     const [, close, tagRaw, attrsRaw, self] = m; const tag = tagRaw.toLowerCase();
@@ -34,7 +34,7 @@ export function sanitizeSvg(text: string): SvgResult {
     if (!TAGS.has(tag)) { if (['script', 'foreignobject', 'image', 'use', 'style', 'iframe'].includes(tag) && !close) return { ok: false, error: `Élément non autorisé : <${tag}>.` }; continue; }
     if (close) { if (tag === 'g' && depth > 0) { out += '</g>'; depth--; } continue; }
     let attrs = '';
-    for (const a of attrsRaw.matchAll(/([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) {
+    for (const a of attrsRaw.matchAll(/([^\s=>/<]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'))?/g)) {
       const name = a[1].toLowerCase(); const val = a[2] ?? a[3] ?? '';
       if (name.startsWith('on')) return { ok: false, error: 'Les gestionnaires d’événements ne sont pas autorisés.' };
       if (!ATTRS.has(name) || badValue(val)) continue;

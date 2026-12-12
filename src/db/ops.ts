@@ -31,10 +31,12 @@ export async function deleteEntry(db: MogeumDB, id: number): Promise<void> {
  * Modifie une entrée du carnet et rectifie le stock d'un seul bloc : on rend l'ancienne quantité,
  * on retire la nouvelle (bornes 0 et contenance). Aucune utilisation de machine en plus (HANDOFF lot A).
  */
-export async function updateEntry(db: MogeumDB, id: number, next: Entry): Promise<void> {
+export async function updateEntry(db: MogeumDB, id: number, patch: Partial<Entry>): Promise<void> {
   await db.transaction('rw', db.entries, db.beans, db.syrups, async () => {
     const old = await db.entries.get(id);
     if (!old) return;
+    // On relit l'entrée dans la transaction : une note ou des étoiles posées entre-temps ne sont jamais écrasées.
+    const next: Entry = { ...old, ...patch, id };
     const adjust = async (table: 'beans' | 'syrups', oldId?: number, oldQ?: number, newId?: number, newQ?: number) => {
       const cap = table === 'beans' ? 'weightG' : 'volumeMl';
       const rem = table === 'beans' ? 'remainingG' : 'remainingMl';

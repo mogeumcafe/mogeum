@@ -60,7 +60,7 @@ export function Stock() {
         {!showOld && <button class="card stock-card add-card" onClick={addItem} disabled={adding} aria-label={`Ajouter ${kind === 'sirop' ? 'un sirop' : kind === 'the' ? 'un thé' : 'un sachet'}`}><span class="add-plus">+</span><b>Ajouter</b></button>}
       </div>
       {kind === 'cafe' && <BuyCheck beans={beans} />}
-      {items.length === 0 && <div class="empty-note"><Lemur size={90} costume={['gat']} /><p>Rien ici pour l’instant. Ajoute le premier !</p></div>}
+      {items.length === 0 && <div class="empty-note"><Lemur size={56} costume={['gat']} /><p>Rien ici pour l’instant. Ajoute le premier !</p></div>}
       {sel && live && <Fiche item={{ ...live, kind: sel.item.kind } as Item} rect={sel.rect} root={rootRef.current} onClose={() => setSel(null)} />}
     </div>
   );

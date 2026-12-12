@@ -32,16 +32,16 @@ export function rankPlaces(entries: Entry[]): PlaceRank[] {
   }).sort((a, b) => smoothed(b.avgRating, b.ratedCount) - smoothed(a.avgRating, a.ratedCount) || b.visits - a.visits);
 }
 
-export interface BeanRank { bean: Bean; count: number; avgRating?: number; gramsUsed: number; last?: number; archived: boolean }
+export interface BeanRank { bean: Bean; count: number; ratedCount: number; avgRating?: number; gramsUsed: number; last?: number; archived: boolean }
 
 /** Sachets : actifs, finis ou archivés, avec le nombre de boissons, la note moyenne et les grammes consommés. */
 export function rankBeans(entries: Entry[], beans: Bean[]): BeanRank[] {
   return beans.filter((b) => b.family === 'cafe').map((bean) => {
     const es = entries.filter((e) => e.beanId === bean.id);
     return {
-      bean, count: es.length, avgRating: avg(es.map((e) => e.rating).filter((r): r is number => r != null)),
+      bean, count: es.length, ratedCount: es.filter((e) => e.rating != null).length, avgRating: avg(es.map((e) => e.rating).filter((r): r is number => r != null)),
       gramsUsed: es.reduce((s, e) => s + (e.doseG ?? 0), 0), last: es.length ? Math.max(...es.map((e) => e.at)) : undefined,
       archived: !!bean.archived || bean.remainingG <= 0
     };
-  }).sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || b.count - a.count);
+  }).sort((a, b) => smoothed(b.avgRating, b.ratedCount) - smoothed(a.avgRating, a.ratedCount) || b.count - a.count);
 }

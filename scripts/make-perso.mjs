@@ -1,5 +1,5 @@
 // Génère perso/mogeum-perso.json : une sauvegarde MOGEUM vide, avec mon matériel et mes réglages de départ.
-// À importer dans Réglages > Importer. Le dossier perso/ est ignoré par git (le dépôt est public).
+// À importer dans Réglages > Importer. Attention : perso/mogeum-perso.json est SUIVI dans le dépôt public (choix assumé) : n'y mets rien de privé.
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const now = Date.now();

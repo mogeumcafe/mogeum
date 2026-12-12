@@ -46,7 +46,7 @@ export function Recipes() {
                 {r.id === 'cold' && (
                   <div class="my-fields">
                     <div class="muted small">Minuteur : la recette dit 12 à 16 h au frais. Il se retrouve sur l’accueil ; l’app ne sonne pas si elle est fermée.</div>
-                    <div class="hscroll scr chips">{[12, 14, 16].map((h) => <button class="chip" onClick={() => setTimers([...timers, startTimer('Cold brew', h, now.value)])}>Lancer {h} h</button>)}</div>
+                    <div class="hscroll scr chips">{[12, 14, 16].map((h) => <button class="chip" onClick={() => setTimers([...timers, startTimer('Cold brew', h, Date.now())])}>Lancer {h} h</button>)}</div>
                   </div>
                 )}
                 <div class="muted small">À côté : <b style="color:var(--tx)">{r.pastry}</b></div>
@@ -63,12 +63,12 @@ export function Recipes() {
             <div class="entry"><div class="entry-row">
               <span class="recipe-dot" style="background:var(--fil)" />
               <button class="grow" style="text-align:left" onClick={() => setPour(p)}><span class="hd entry-name">{p.name}</span><span class="muted small" style="display:block">{p.coffeeG} g · {p.waterG} g d’eau · {p.source.split(',')[0]}</span></button>
-              <button class="btn btn-secondary small-btn" aria-label={`Juste enregistrer ${p.name}`} onClick={async () => { await saveEntry(db, pourEntry(p.name, p.coffeeG, defaultBean(beans), Date.now())); setLogged(p.name); }}>Juste enregistrer</button>
+              <button class="btn btn-secondary small-btn" aria-label={`Juste enregistrer ${p.name}`} onClick={async () => { await saveEntry(db, pourEntry(p.name, p.coffeeG, defaultBean(beans, p.coffeeG), Date.now())); setLogged(p.name); }}>Juste enregistrer</button>
             </div></div>
           ))}</div>
         </section>
       )}
-      {pour && <PourRunner r={pour} onClose={() => setPour(null)} onSave={async () => { await saveEntry(db, pourEntry(pour.name, pour.coffeeG, defaultBean(beans), Date.now())); }} />}
+      {pour && <PourRunner r={pour} onClose={() => setPour(null)} onSave={async () => { await saveEntry(db, pourEntry(pour.name, pour.coffeeG, defaultBean(beans, pour.coffeeG), Date.now())); }} />}
       <MyRecipes />
       {rows.length === 0 && <div class="empty-note">Rien de faisable avec ce matériel. Coche des outils dans Matériel.</div>}
     </>

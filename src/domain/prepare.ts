@@ -18,6 +18,8 @@ export interface PrepareState {
   visitId?: string;
   extra?: Record<string, string>;
   art?: string;
+  /** Sachet choisi à la main (sinon le plus pertinent). */
+  beanId?: number;
 }
 
 const parsePrice = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) && Number(v.replace(',', '.')) >= 0 ? Number(v.replace(',', '.')) : undefined);
@@ -66,8 +68,9 @@ export function pourEntry(name: string, coffeeG: number, bean: Bean | undefined,
 }
 
 /** Choisit le sachet de café ouvert le plus pertinent (le plus entamé mais non vide). */
-export function defaultBean(beans: Bean[]): Bean | undefined {
-  return beans.filter((b) => b.family === 'cafe' && b.remainingG >= 18).sort((a, b) => a.remainingG - b.remainingG)[0] ?? beans.find((b) => b.family === 'cafe');
+export function defaultBean(beans: Bean[], needG = 18): Bean | undefined {
+  const live = beans.filter((b) => b.family === 'cafe' && !b.archived && b.remainingG > 0);
+  return live.filter((b) => b.remainingG >= needG).sort((a, b) => a.remainingG - b.remainingG)[0] ?? live.sort((a, b) => b.remainingG - a.remainingG)[0];
 }
 
 export function findSyrup(syrups: Syrup[], name?: string): Syrup | undefined {
@@ -85,7 +88,9 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
     at, drink: s.pick.name, cat, iced: s.iced, where: s.where,
     place: s.where === 'out' ? s.place.trim() || undefined : undefined,
     price: parsePrice(s.price),
-    beanId: s.where === 'home' ? bean?.id : undefined, doseG: cat === 'autre' || s.where === 'out' ? undefined : s.dose, yieldG: cat === 'autre' || s.where === 'out' ? undefined : s.yieldG, grind: s.grind,
+    // Thé, chai… : jamais rattachés à un sachet de café. Un filtre n'a ni sortie ni mouture d'espresso.
+    beanId: s.where === 'home' && cat !== 'autre' ? bean?.id : undefined, doseG: cat === 'autre' || s.where === 'out' ? undefined : s.dose,
+    yieldG: cat === 'autre' || cat === 'filtre' || s.where === 'out' ? undefined : s.yieldG, grind: cat === 'filtre' || cat === 'autre' ? undefined : s.grind,
     milkType: hasMilk ? s.milk : undefined, milkAuto: hasMilk && !s.iced ? s.auto : undefined,
     syrupId: syrupOn ? syrup!.id : undefined, syrupMl: syrupOn ? syrup!.doseMl : undefined,
     pastry: s.pastry ?? undefined,

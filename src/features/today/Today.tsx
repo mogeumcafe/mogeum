@@ -53,7 +53,7 @@ export function Today() {
   const [served, setServed] = useState<{ id: number; name: string } | null>(null);
   async function serve(i: number) {
     const g = migrateGear(rawGear); const pk = QUICK_DRINKS[i];
-    const id = await saveEntry(db, quickEntry(pk, defaultBean(beans), settings.value.defaultMilk, g.grind.esp, g.baskets[g.basket], guestMode, Date.now()));
+    const id = await saveEntry(db, quickEntry(pk, defaultBean(beans, g.baskets[g.basket]?.[0] ?? 18), settings.value.defaultMilk, g.grind.esp, g.baskets[g.basket], guestMode, Date.now()));
     setServed({ id, name: pk.name }); setTimeout(() => setServed((s) => (s?.id === id ? null : s)), 6000);
   }
   const [look] = useLook();
@@ -66,10 +66,10 @@ export function Today() {
   const places = groupPlaces(outEntries.filter((e) => !e.guest));
   const [favs] = useKv<FavPlace[]>('favplaces', []);
 
-  const cafes = beans.filter((b) => b.family === 'cafe').sort((a, b) => b.remainingG - a.remainingG);
+  const cafes = beans.filter((b) => b.family === 'cafe' && !b.archived && b.remainingG > 0).sort((a, b) => b.remainingG - a.remainingG);
   const status = tasks.map((t) => taskStatus(t, now.value)).filter((s) => s.mood !== 'ok');
   const lowSyrups = syrups.filter((s) => s.remainingMl <= s.doseMl * 6);
-  const lowBeans = cafes.filter((b) => b.remainingG <= b.doseG * 2);
+  const lowBeans = cafes.filter((b) => b.doseG > 0 && b.remainingG <= b.doseG * 2);
   const nothing = status.length + lowSyrups.length + lowBeans.length === 0;
   const light = ctx.light, dark = ctx.dark;
   const share = (c: number) => (sum.total ? c / sum.total : 0);
@@ -90,6 +90,12 @@ export function Today() {
       </section>
 
       <div class="mode-bar glass"><Segmented value={homeMode.value} onChange={(v) => setHomeMode(v as 'home' | 'out')} options={[['home', 'Maison'], ['out', 'Dehors']]} /></div>
+      <section class="prep-zone rise" style={`animation-delay:.6s;${out ? 'display:none' : ''}`}>
+        <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3" /></svg>
+          {empty ? 'Préparer mon premier latte' : 'Préparer'}
+        </button>
+      </section>
       {!out && !empty && (
         <section class="block">
           <div class="block-head"><h2>Servir vite</h2><Segmented small value={guestMode ? 'guest' : 'me'} onChange={(v) => setGuestMode(v === 'guest')} options={[['guest', 'Invité'], ['me', 'Pour moi']]} /></div>
@@ -128,12 +134,6 @@ export function Today() {
       <LongTimers />
       <BackupReminder />
       {out && empty && <div class="watch-empty"><LemurFace mood="ok" /> Ajoute d’abord un premier café pour commencer ton carnet.</div>}
-      <section class="prep-zone rise" style={`animation-delay:.6s;${out ? 'display:none' : ''}`}>
-        <button class="btn btn-primary btn-lg cta" style="width:100%" onClick={() => open()}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z" /><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16.5M9 3c0 1.5 1.5 1.5 1.5 3M13 3c0 1.5 1.5 1.5 1.5 3" /></svg>
-          {empty ? 'Préparer mon premier latte' : 'Préparer'}
-        </button>
-      </section>
 
       {!empty && !out && (
         <>
@@ -198,7 +198,7 @@ export function Today() {
 }
 
 function BeanRing({ bean }: { bean: Bean }) {
-  const doses = Math.floor(bean.remainingG / bean.doseG);
+  const doses = bean.doseG > 0 ? Math.floor(bean.remainingG / bean.doseG) : 0;
   return (
     <div class="bean">
       <StockRing value={bean.remainingG / bean.weightG} color={bean.color}>

@@ -37,7 +37,7 @@ export function Import() {
       else if (res.kind === 'recipes') { const l = await getKv<MyRecipe[]>('myrecipes', []); await setKv('myrecipes', [...l, ...res.items]); setMsg(`${res.items.length} recette(s) ajoutée(s) dans Carnet › Recettes.`); }
       else if (res.kind === 'tools') { let g = migrateGear(await getKv<GearState>('gear', defaultGear())); for (const t of res.items) g = addCustomTool(g, t.name, t.cat); await setKv('gear', g); setMsg(`${res.items.length} outil(s) ajouté(s) dans Matériel.`); }
       else if (res.kind === 'wishlist') { const l = await getKv<WishItem[]>('wishlist', []); await setKv('wishlist', [...l, ...res.items]); setMsg(`${res.items.length} paquet(s) ajouté(s) à la wishlist.`); }
-      else if (res.kind === 'gear') { const g = migrateGear(await getKv<GearState>('gear', defaultGear())); await setKv('gear', applyProfile(g, res.profile)); setMsg(`Profil « ${res.profile.modele} » appliqué.`); }
+      else if (res.kind === 'gear') { if (res.profile.outil !== 'moulin') { setMsg('Seul un profil « moulin » est pris en charge pour l’instant.'); return; } const g = migrateGear(await getKv<GearState>('gear', defaultGear())); await setKv('gear', applyProfile(g, res.profile)); setMsg(`Profil « ${res.profile.modele} » appliqué.`); }
       else if (res.kind === 'backup') {
         const v = validateBackup(res.json); if (!v.ok) { setMsg(v.error); return; }
         if (!confirm(`Remplacer tout le carnet actuel par cette sauvegarde (${v.backup.entries.length} boissons) ?`)) return;

@@ -36,7 +36,7 @@ export async function refreshWeather(ask = false) {
   const fresh = m.readCache();
   if (fresh) { weather.value = fresh; return; }
   // Périmée : on recharge (position déjà accordée ou dernière position arrondie) ; en dernier recours on garde l'ancienne valeur.
-  weather.value = (ask ? await m.locateAndFetch() : await m.refreshQuietly()) ?? m.readCache(Infinity);
+  weather.value = (ask ? await m.locateAndFetch() : await m.refreshQuietly()) ?? m.readCache(6 * 3_600_000);
 }
 
 setInterval(() => { now.value = Date.now(); }, 60_000);
@@ -82,9 +82,13 @@ export async function bootstrap() {
   startIdentities(db);
   const q = new URLSearchParams(location.search);
   const firstRun = (await db.entries.count()) === 0 && !(await db.settings.get('main'));
-  if (q.get('empty')) await resetEmpty(db);
-  else if (q.get('demo') || firstRun) { seeding.value = true; try { await seedDemo(db); } finally { seeding.value = false; } }
+  // Les liens ?empty=1 et ?demo=1 effacent le carnet : ignorés une fois le mode perso choisi (carnet vidé ou sauvegarde importée).
+  const wipeOk = !demoDismissed.value;
+  if (q.get('empty') && wipeOk) await resetEmpty(db);
+  else if ((q.get('demo') && wipeOk) || firstRun) { seeding.value = true; try { await seedDemo(db); } finally { seeding.value = false; } }
   seeding.value = false;
+  // On retire ces paramètres de l'adresse pour qu'un rechargement ne rejoue pas l'effacement.
+  if (q.has('empty') || q.has('demo')) { q.delete('empty'); q.delete('demo'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
   try { localStorage.setItem('mogeum-booted', '1'); } catch { /* ignoré */ }
   const s = (await db.settings.get('main')) ?? defaultSettings;
   const patch: Partial<Settings> = {};

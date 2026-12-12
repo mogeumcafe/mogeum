@@ -29,6 +29,12 @@ export const ART: Tutorial[] = [
   ] }
 ];
 
+/** Guide du versement adapté à la recette : spirale (Hoffmann) ou au centre (4:6). */
+export function pourGuide(gesture: 'spiral' | 'center'): Tutorial {
+  if (gesture === 'spiral') return POUR_GESTURE;
+  return { ...POUR_GESTURE, name: 'Versement au centre', steps: [POUR_GESTURE.steps[0], { gesture: 'center', text: 'Versements : verse au centre, d’un filet fin et régulier, sans toucher le bord du filtre. Attends l’heure du versement suivant.' }] };
+}
+
 export const POUR_GESTURE: Tutorial = {
   id: 'pour', name: 'Versement en spirale', tip: 'Garde le jet fin et bas. Évite de verser sur le bord du filtre : l’eau doit passer par le café.', steps: [
     { gesture: 'center', text: 'Premier versement (le bloom, dans la recette Hoffmann) : verse doucement au centre pour mouiller tout le café, puis attends le temps indiqué par la recette.' },

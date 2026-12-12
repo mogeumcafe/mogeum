@@ -1,4 +1,5 @@
 import type { MogeumDB } from './schema';
+import { safeColor, sanitizeKv } from '../domain/kvsafe';
 
 export const BACKUP_VERSION = 1;
 
@@ -42,7 +43,10 @@ export function validateBackup(x: unknown): { ok: true; backup: Backup } | { ok:
   if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) return { ok: false, error: 'Version de sauvegarde inconnue : mets l’app à jour.' };
   for (const k of ['entries', 'beans', 'syrups', 'tasks', 'settings', 'kv'] as const) if (!Array.isArray(b[k])) return { ok: false, error: `Sauvegarde incomplète : « ${k} » manquant.` };
   if ((b.entries as Json[]).some((e) => typeof e.at !== 'number' || typeof e.drink !== 'string')) return { ok: false, error: 'Des entrées du carnet sont invalides.' };
-  return { ok: true, backup: b as Backup };
+  // Une sauvegarde n'est pas une source de confiance : couleurs, images et accessoires sont revalidés.
+  const fix = (rows: Json[]) => rows.map((r) => ('color' in r ? { ...r, color: safeColor((r as { color?: unknown }).color) } : r));
+  const settings = (b.settings as Json[]).map((s) => { const x = { ...s } as Json & { accent?: unknown }; if (x.accent !== undefined && !(typeof x.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(x.accent))) delete x.accent; return x; });
+  return { ok: true, backup: { ...(b as Backup), beans: fix(b.beans as Json[]), syrups: fix(b.syrups as Json[]), settings, kv: sanitizeKv(b.kv as unknown[]) as unknown as Json[] } };
 }
 
 function unpackPhotos<T>(rows: Json[]): T[] {

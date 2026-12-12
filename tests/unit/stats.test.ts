@@ -53,8 +53,8 @@ describe('comparaison de shots', () => {
 
 describe('coût des grains', () => {
   it('prix ÷ poids × dose, ignore les sachets sans prix', () => {
-    const beans = [{ id: 1, price: 14, weightG: 250 }, { id: 2, price: 0, weightG: 250 }] as never[];
-    const c = doseCost([{ beanId: 1, doseG: 18 }, { beanId: 2, doseG: 18 }, { doseG: 10 }] as never[], beans);
+    const beans = [{ id: 1, family: 'cafe', price: 14, weightG: 250 }, { id: 2, family: 'cafe', price: 0, weightG: 250 }, { id: 3, family: 'the', price: 20, weightG: 100 }] as never[];
+    const c = doseCost([{ beanId: 1, doseG: 18 }, { beanId: 2, doseG: 18 }, { beanId: 3, doseG: 4 }, { doseG: 10 }] as never[], beans);
     expect(c.total).toBeCloseTo(1.008, 3); expect(c.count).toBe(1); expect(c.skipped).toBe(1);
   });
 });

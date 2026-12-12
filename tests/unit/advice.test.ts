@@ -10,7 +10,10 @@ describe('dial-in local', () => {
     expect(dialIn({ cat: 'espresso', timeS: 40, taste: ['acide'] })?.change).toMatch(/Ne change pas la mouture/);
   });
   it('amer mais très court : pas de mouture plus grosse', () => {
-    expect(dialIn({ cat: 'espresso', timeS: 15, taste: ['amer'] })?.change).toMatch(/fraîcheur/);
+    expect(dialIn({ cat: 'espresso', timeS: 15, taste: ['amer'] })?.change).toMatch(/distribution/);
+  });
+  it('aqueux : le ratio avant la mouture', () => {
+    expect(dialIn({ cat: 'espresso', timeS: 27, taste: ['aqueux'] })?.change).toMatch(/sortie/);
   });
   it('équilibré → ne change rien ; sans données → rien', () => {
     expect(dialIn({ cat: 'espresso', taste: ['équilibré'] })?.change).toMatch(/rien/);

@@ -15,6 +15,9 @@ describe('SVG importé', () => {
     const r = sanitizeSvg('<svg viewBox="0 0 10 10"><rect width="5" height="5" fill="url(#x)" stroke="javascript:1" style="x"/></svg>');
     expect(r).toEqual({ ok: true, viewBox: '0 0 10 10', markup: '<rect width="5" height="5"/>' });
   });
+  it('une entrée hostile ne gèle pas l’analyse (backtracking)', () => {
+    const t0 = Date.now(); sanitizeSvg('<svg>' + '<g a '.repeat(30_000)); expect(Date.now() - t0).toBeLessThan(1000);
+  });
   it('rejette un fichier qui n’est pas un SVG, vide de formes ou trop lourd', () => {
     expect(sanitizeSvg('hello').ok).toBe(false);
     expect(sanitizeSvg('<svg viewBox="0 0 1 1"></svg>').ok).toBe(false);

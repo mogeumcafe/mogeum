@@ -99,7 +99,7 @@ export function Places() {
           </div>
         ))}
       </div>
-      {rows.length === 0 && <div class="card pad" style="text-align:center"><LemurFace mood="ok" size={70} /><p class="muted">{places.length ? 'Aucun favori pour l’instant.' : 'Aucune adresse. Choisis « Extérieur » dans Préparer pour en ajouter.'}</p></div>}
+      {rows.length === 0 && <div class="card pad" style="text-align:center"><LemurFace mood="ok" size={56} /><p class="muted">{places.length ? 'Aucun favori pour l’instant.' : 'Aucune adresse. Choisis « Extérieur » dans Préparer pour en ajouter.'}</p></div>}
       {roasters.length > 0 && <><div class="lbl">Torréfacteurs de tes sachets</div><div class="hscroll scr chips">{roasters.map((r) => <span class="chip">{r}</span>)}</div></>}
     </div>
   );

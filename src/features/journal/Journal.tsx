@@ -79,7 +79,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                       )}
                       <textarea class="note-input" aria-label="Note" placeholder="Une note sur cette boisson…" defaultValue={e.note ?? ''} onBlur={(ev) => db.entries.update(e.id!, { note: (ev.target as HTMLTextAreaElement).value.trim() || undefined })} />
                       <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => setEdit(edit?.id === e.id ? null : { ...e })}>Modifier</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
-                      {edit && edit.id === e.id && <EditEntry value={edit} onChange={setEdit} onSave={async () => { await updateEntry(db, e.id!, edit); setEdit(null); }} onCancel={() => setEdit(null)} />}
+                      {edit && edit.id === e.id && <EditEntry value={edit} onSave={async (patch) => { await updateEntry(db, e.id!, patch); setEdit(null); }} onCancel={() => setEdit(null)} />}
                     </div>
                   )}
                 </div>
@@ -96,19 +96,23 @@ export function Journal({ initialDay }: { initialDay?: number }) {
 }
 
 const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : undefined; };
+type EditKey = 'doseG' | 'yieldG' | 'timeS' | 'syrupMl' | 'price' | 'pastryPrice';
 
-/** Modifier une boisson déjà enregistrée : le stock est rectifié d'un bloc (dose rendue puis retirée). */
-function EditEntry({ value, onChange, onSave, onCancel }: { value: Entry; onChange: (e: Entry) => void; onSave: () => void; onCancel: () => void }) {
-  const f = (label: string, key: 'doseG' | 'yieldG' | 'timeS' | 'syrupMl' | 'price' | 'pastryPrice', unit: string) => (
+/** Modifier une boisson déjà enregistrée : le stock est rectifié d'un bloc. Les champs gardent le texte tapé (« 4, » reste « 4, »). */
+function EditEntry({ value, onSave, onCancel }: { value: Entry; onSave: (patch: Partial<Entry>) => void; onCancel: () => void }) {
+  const keys: EditKey[] = ['doseG', 'yieldG', 'timeS', 'syrupMl', 'price', 'pastryPrice'];
+  const [txt, setTxt] = useState<Record<string, string>>(() => Object.fromEntries(keys.map((k) => [k, value[k] != null ? String(value[k]).replace('.', ',') : ''])));
+  const f = (label: string, key: EditKey, unit: string) => (
     <label class="edit-field"><span class="muted tiny">{label}</span>
-      <input type="text" inputMode="decimal" value={value[key] ?? ''} onInput={(ev) => onChange({ ...value, [key]: num((ev.target as HTMLInputElement).value) })} />
+      <input type="text" inputMode="decimal" value={txt[key]} onInput={(ev) => setTxt({ ...txt, [key]: (ev.target as HTMLInputElement).value })} />
       <span class="muted tiny">{unit}</span></label>
   );
+  const save = () => onSave(Object.fromEntries(keys.map((k) => [k, num(txt[k] ?? '')])) as Partial<Entry>);
   return (
     <div class="edit-entry">
       <div class="muted small">Le stock sera rectifié : l'ancienne quantité est rendue, la nouvelle retirée.</div>
       <div class="edit-grid">{f('Dose', 'doseG', 'g')}{f('Tasse', 'yieldG', 'g')}{f('Temps', 'timeS', 's')}{value.syrupId ? f('Sirop', 'syrupMl', 'ml') : null}{f('Prix', 'price', '€')}{value.pastry ? f('Prix ' + value.pastry.toLowerCase(), 'pastryPrice', '€') : null}</div>
-      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={onCancel}>Annuler</button><button class="btn btn-primary small-btn" onClick={onSave}>Enregistrer</button></div>
+      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={onCancel}>Annuler</button><button class="btn btn-primary small-btn" onClick={save}>Enregistrer</button></div>
     </div>
   );
 }

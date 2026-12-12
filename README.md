@@ -43,11 +43,11 @@ chai, thé, matcha, ube, bubble tea et pâtisseries.
 | **Outils** | Préparer (Guidé ou Expert), recettes selon ton matériel, guides animés (latte art, pour over), minuteurs, **Servir vite** pour un invité | Noter en quelques touches, visites à plusieurs éléments (boisson + pâtisserie), adresses préférées et carte, comparer un paquet en boutique |
 
 Un interrupteur **Maison / Dehors** sur l'accueil bascule entre les deux. Pendant une préparation (mains occupées) :
-plein écran, un seul gros bouton, écran maintenu allumé, signal **son + flash**.
+plein écran, un seul gros bouton, écran maintenu allumé pendant les chronos de versement et les guides ; **son + flash** à chaque étape du pour over et à la fin des chronos d'étape de « Mes recettes ».
 
 **Lemur-nim**, un maki coiffé d'un gat coréen, t'accompagne : coach du geste, humeurs d'entretien, garde-robe par pays.
 
-**Le mode compagnon est toujours optionnel** : tu peux toujours enregistrer une boisson directement (libre, sans recette, avec ou sans pas à pas).
+**Le mode compagnon est optionnel** : une boisson se note directement (Préparer, boisson libre, Servir vite, Noter vite, « Juste enregistrer » sur V60 Hoffmann et 4:6). Les recettes du catalogue, le cold brew, « Mes recettes » et le thé n'ont pas encore de bouton d'enregistrement direct : passe par Préparer.
 
 Principes : le café d'abord, **pas d'insight sans données suffisantes**, aucune conclusion avec deux essais, un seul
 paramètre à changer à la fois, ni scores ni séries à entretenir.
@@ -78,7 +78,7 @@ sélecteur d'apps) et rouvre-la avec du réseau.
    choisis ton moulin et ton panier. Les valeurs de mouture sont des **points de départ génériques**, pas propres à un
    modèle : règle-les à ton goût. Un « clic » est un cran de réglage de ton moulin (plus petit = plus fin).
 2. **Sachet.** Réglages › **Sachets, thés et sirops** › **Cafés** › **+ Ajouter**, puis ouvre la fiche : nom, torréfacteur, prix et poids (le mode **Expert** de la fiche débloque tous les champs, dont la date de torréfaction).
-3. **Préparer.** Touche **Préparer** (bouton à droite de la barre du bas). **Guidé** te donne des valeurs conseillées ;
+3. **Préparer.** Touche **Préparer** (bouton à droite de la barre du bas). **Guidé** applique les réglages de ton matériel (panier, mouture) sans rien afficher à régler ;
    **Expert** laisse tout régler (dose, sortie, mouture, lait) et ajoute le **Chrono** d'extraction.
 4. **Enregistrer.** Le carnet, le stock et la semaine se mettent à jour d'un seul geste.
 5. **Bilan.** Carnet › ta boisson : note-la, choisis le ressenti (acide, amer, équilibré…). L'app propose **un seul
@@ -93,20 +93,20 @@ Tu as déjà un fichier de départ ? Voir [Démarrer avec ton fichier perso](#d�
 | Préparer un café | **Préparer** ; en mode Expert, **Chrono** pour l'extraction |
 | Servir un invité vite | Accueil Maison › **Servir vite** › **Invité** › touche la boisson (6 s pour annuler) |
 | Servir pour moi vite | Même chose avec **Pour moi** : compte dans tes stats. Le choix est mémorisé |
-| Noter un café dehors | Accueil › **Dehors** › **Noter vite** ; **+ Autre élément** pour la pâtisserie |
+| Noter un café dehors | Accueil › **Dehors** › **Noter vite** ; **+ Autre élément** ajoute une deuxième boisson à la même visite ; pour une pâtisserie, utilise **Avec une pâtisserie** dans la feuille |
 | Suivre un pour over | Carnet › Recettes › **V60 Hoffmann** ou **4:6** : mouture et température visibles avant de démarrer, puis versements, anneau d'eau et chrono continu |
 | Apprendre un motif | Préparer une boisson au lait › **Motif de latte art** › **Guide animé du motif** |
 | Créer ma recette | Carnet › Recettes › **Créer ma recette** : étapes libres, « en même temps que la précédente », chrono optionnel par étape |
 | Lancer un cold brew | Carnet › Recettes › Cold brew › **Lancer 12, 14 ou 16 h** (le temps restant s'affiche sur l'accueil) |
-| Comparer un paquet en boutique | Stock › Cafés › **Comparer un paquet** : photo lue **sur l'appareil**, ou saisie à la main ; prix au kg et à la dose |
+| Comparer un paquet en boutique | Réglages › **Sachets, thés et sirops** › Cafés › **Comparer un paquet** : photo lue **sur l'appareil**, ou saisie à la main ; prix au kg et à la dose de 18 g |
 | Retrouver mes meilleures adresses | Carnet › **Classement** (adresses regroupées, sachets, archives) |
-| Archiver un sachet | Stock › la fiche du sachet › **Archiver** (un sachet vide va aux archives) |
+| Archiver un sachet | Réglages › Sachets, thés et sirops › la fiche du sachet › **Archiver** (un sachet vide va aux archives) |
 | Corriger une boisson | Carnet › la boisson › **Modifier** : le stock est rectifié automatiquement |
 | Ajouter une adresse depuis Plans | [Raccourci de partage](#ajouter-une-adresse-depuis-plans-ou-maps) ou Adresses › **Coller un lien Plans ou Google Maps** |
 | Partager une photo | Carnet › la boisson › **Partager** › Studio (portrait, carré, story, cadrage de la photo) |
 | Changer Lemur-nim | Réglages › **Garde-robe de Lemur-nim** (thèmes par pays, accessoires) |
 
-Le **Classement** lisse les moyennes : une adresse notée une seule fois ne passe pas devant une adresse notée quarante fois.
+Le **Classement** lisse les moyennes (adresses et sachets) : un lieu noté une seule fois ne passe pas devant un lieu noté quarante fois.
 Les boissons servies à un **invité** décomptent le stock mais n'entrent ni dans tes stats ni dans tes classements.
 
 ## Raccourcis iPhone (mini-widgets)
@@ -182,7 +182,7 @@ espace cloisonné de l'iPhone. Un widget qui affiche tes chiffres demanderait un
 
 | Fonction | Ce qui sort de l'appareil | Par défaut |
 | --- | --- | --- |
-| Météo réelle | Ta position arrondie à ~500 m (0,005°) vers Open-Meteo, à l'activation puis toutes les 30 min tant que l'app est ouverte, en réutilisant la dernière position si la permission n'est plus accordée | Désactivée |
+| Météo réelle (Open-Meteo) | Ta position arrondie à ~500 m (0,005°) et ton adresse IP, à l'activation, au lancement, au retour au premier plan et toutes les 30 min si la météo a plus de 45 min. Si la permission de position n'est plus accordée, la dernière position arrondie, gardée sur l'appareil, est réutilisée | Désactivée |
 | Fond de carte en ligne (Adresses) | Les tuiles de la zone affichée, demandées à `tile.openstreetmap.org` (donc ton adresse IP) | **Désactivé** |
 | « Ouvrir dans Plans » | Rien, tant que tu ne touches pas le lien | : |
 | Scan de paquet (OCR) | **Rien** : la lecture se fait sur l'appareil | : |
@@ -202,7 +202,7 @@ garde-robe…).
 
 `perso/mogeum-perso.json` est une sauvegarde de départ : carnet vide, ton matériel, tes entretiens et tes adresses préférées.
 
-1. Réglages › **Importer** › choisis ce fichier.
+1. Réglages › **Importer** (le bouton de la section Sauvegarde, pas « Importer des données ») › choisis ce fichier.
 2. Une fois importé, **le bouton « Données de démo » disparaît** : il ne reste que **Exporter**, **Importer** et **Carnet vide**
    (reset). Pour repartir à neuf : Carnet vide, puis Importer ton fichier perso.
 
@@ -237,7 +237,7 @@ Elles viennent de la plateforme (PWA sur iOS), pas d'un oubli :
 | Le scan de paquet échoue | Premier scan : il faut du réseau pour télécharger le lecteur. Sinon, saisis à la main |
 | Mon raccourci n'apparaît pas dans Partager | Active « Afficher dans la feuille de partage » et les types liés aux lieux, adresses et URL |
 | Le chrono s'arrête quand l'écran se verrouille | L'écran reste allumé pendant les chronos ; hors chrono, iOS suspend l'app |
-| J'ai perdu mes données | Réglages › Importer ta dernière sauvegarde |
+| J'ai perdu mes données | Réglages › Importer (section Sauvegarde) ta dernière sauvegarde |
 | Boutons de démo introuvables | Normal après un import ou un « Carnet vide » : mode perso |
 
 ## Développement

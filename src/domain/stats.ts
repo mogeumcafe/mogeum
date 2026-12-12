@@ -59,7 +59,7 @@ export interface Summary { total: number; byCat: Record<Cat, number>; home: numb
 export function summarize(entries: Entry[]): Summary {
   const byCat: Record<Cat, number> = { latte: 0, espresso: 0, filtre: 0, autre: 0 };
   let home = 0, out = 0, gramsHome = 0;
-  for (const e of entries) { byCat[e.cat]++; if (e.where === 'home') { home++; gramsHome += e.doseG ?? 0; } else out++; }
+  for (const e of entries) { byCat[e.cat]++; if (e.where === 'home') { home++; if (e.cat !== 'autre') gramsHome += e.doseG ?? 0; } else out++; }
   const total = entries.length;
   return { total, byCat, home, out, latteShare: total ? Math.round((100 * byCat.latte) / total) : 0, gramsHome: Math.round(gramsHome) };
 }
@@ -97,6 +97,7 @@ export function doseCost(entries: Entry[], beans: Bean[]): DoseCost {
   for (const e of entries) {
     if (!e.beanId || !e.doseG) continue;
     const b = byId.get(e.beanId);
+    if (b && b.family !== 'cafe') continue; // le thé ne compte pas dans le coût des grains
     if (!b || !(b.price > 0) || !(b.weightG > 0)) { skipped++; continue; }
     total += (b.price / b.weightG) * e.doseG; count++;
   }

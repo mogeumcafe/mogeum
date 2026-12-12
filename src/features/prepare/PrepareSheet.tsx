@@ -43,8 +43,9 @@ export function PrepareSheet() {
 
   useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home', place: req?.preset?.place?.slice(0, 80) ?? '', price: req?.preset?.price?.slice(0, 10) ?? '', pastry: req?.preset?.pastry?.slice(0, 40) ?? null }); setSaved(false); setAdded(0); dirty.current = false;
     const d = readDraft(localStorage.getItem('mogeum-draft'), Date.now());
-    if (d && req?.pick === undefined && !req?.preset?.place && !req?.preset?.price) { setSt(d); setResumed(true); } else setResumed(false);
-  } }, [open, req?.pick, req?.where, ctx.key]);
+    // Un brouillon n'est repris que pour le même mode (Maison / Dehors) : « Noter vite » ne tombe jamais sur un brouillon de Maison.
+    if (d && req?.pick === undefined && !req?.preset?.place && !req?.preset?.price && (req?.where === undefined || req.where === d.where)) { setSt(d); setResumed(true); } else setResumed(false);
+  } }, [open, req?.pick, req?.where, basketNow?.[0], basketNow?.[1], espGrind]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
@@ -57,20 +58,25 @@ export function PrepareSheet() {
   const set = (p: Partial<PrepareState>) => { dirty.current = true; setSt((s) => ({ ...s, ...p })); };
   const isLatte = st.pick.cat === 'latte';
   const syrup = findSyrup(syrups, st.pick.syrup);
-  const bean = defaultBean(beans);
+  const bean = beans.find((b) => b.id === st.beanId && !b.archived && b.family === 'cafe') ?? defaultBean(beans, st.dose);
+  const liveBeans = beans.filter((b) => b.family === 'cafe' && !b.archived && b.remainingG > 0);
+  const saving = useRef(false);
   const mi = milkInfo(st.milk);
 
   async function save() {
+    if (saving.current) return; saving.current = true;
     await saveEntry(db, buildEntry({ ...st, pick: { ...st.pick, name: st.pick.name.trim() || pick.name } }, bean, syrup, Date.now()));
     clearDraft();
     setSaved(true);
     const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;
-    setTimeout(() => { close(); setSaved(false); }, delay);
+    setTimeout(() => { close(); setSaved(false); saving.current = false; }, delay);
   }
 
   async function saveAndNext() {
+    if (saving.current) return; saving.current = true;
     const vid = st.visitId ?? String(Date.now());
-    await saveEntry(db, buildEntry({ ...st, visitId: vid }, bean, syrup, Date.now()));
+    await saveEntry(db, buildEntry({ ...st, pick: { ...st.pick, name: st.pick.name.trim() || pick.name }, visitId: vid }, bean, syrup, Date.now()));
+    saving.current = false;
     setSt(nextInVisit(st, vid)); setAdded((n) => n + 1);
   }
 
@@ -100,7 +106,7 @@ export function PrepareSheet() {
           <input type="text" aria-label="Nom de la boisson" maxLength={40} value={st.pick.name} onInput={(e) => set({ pick: { ...st.pick, name: (e.target as HTMLInputElement).value } })} /></label>
         <div class="hscroll scr chips" role="group" aria-label="Type de boisson" style="margin-bottom:8px">
           {([['espresso', 'Espresso', 'esp'], ['latte', 'Latte, cappuccino…', 'lat'], ['filtre', 'Filtre', 'fil'], ['autre', 'Autre', 'lil']] as const).map(([cat, label, color]) => (
-            <button class="chip" aria-pressed={st.pick.cat === cat} onClick={() => set({ pick: { ...st.pick, cat, color } })}>{label}</button>
+            <button class="chip" aria-pressed={st.pick.cat === cat} onClick={() => set({ pick: { ...st.pick, cat, color }, ...(cat === 'filtre' ? { dose: gearNow.doses.v60 ?? 15 } : cat === 'espresso' || cat === 'latte' ? { dose: basketNow?.[0] ?? 18, yieldG: basketNow?.[1] ?? 36 } : {}) })}>{label}</button>
           ))}
         </div>
         <Segmented value={st.where} onChange={(v) => set({ where: v as 'home' | 'out' })} options={[['home', 'Maison'], ['out', 'Extérieur']]} />
@@ -154,6 +160,10 @@ export function PrepareSheet() {
         {Object.values(identities.value).some((i) => i.kind === 'drink') && (<>
           <div class="muted small label">Mes boissons</div>
           <div class="hscroll scr chips">{Object.values(identities.value).filter((i) => i.kind === 'drink').map((i) => <button class="chip" aria-pressed={st.pick.name === i.name} onClick={() => set({ pick: { name: i.name, reason: 'Ma boisson', iced: false, color: ['lat', 'esp', 'fil', 'ice', 'lil'].includes(i.color) ? (i.color as Pick['color']) : 'lat', cat: i.cat } })}>{i.name}</button>)}</div>
+        </>)}
+        {st.where === 'home' && st.pick.cat !== 'autre' && liveBeans.length > 1 && (<>
+          <div class="muted small label">Sachet</div>
+          <div class="hscroll scr chips" role="group" aria-label="Sachet">{liveBeans.map((b) => <button class="chip" aria-pressed={bean?.id === b.id} onClick={() => set({ beanId: b.id })}>{b.name}</button>)}</div>
         </>)}
         <div class="muted small label">Avec une pâtisserie</div>
         <div class="hscroll scr chips">

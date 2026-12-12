@@ -62,7 +62,7 @@ export function Lemur({ costume = ['gat'], size = 160, class: cls, label = 'Lemu
       {has('newsboy') && <g><path d="M26 41Q34 14 62 18Q86 20 88 41z" fill="#6B5B73" /><path d="M62 39q28-3 34 6H58z" fill="#4A3A2E" /><circle cx="58" cy="19" r="3" fill="#4A3A2E" /></g>}
       {has('mariniere') && <g stroke="#3D6BFF" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M31 96q25 9 50 0M26 105q30 10 60 0M26 114q30 10 60 0M31 122q25 8 50 0" /></g>}
       {has('cake') && <g><rect x="82" y="94" width="40" height="22" rx="7" fill="#FFB4D1" /><rect x="82" y="88" width="40" height="9" rx="4.5" fill="#fff" /><path d="M102 88V76" stroke="#3D9BFF" stroke-width="3" stroke-linecap="round" /><path d="M102 72c-3-3 0-6 0-9c3 3 0 6 0 9z" fill="#FF8A1F" /></g>}
-      {custom && <svg x={CUSTOM_BOX[custom.slot].x} y={CUSTOM_BOX[custom.slot].y} width={CUSTOM_BOX[custom.slot].w} height={CUSTOM_BOX[custom.slot].h} viewBox={custom.viewBox} preserveAspectRatio="xMidYMid meet" dangerouslySetInnerHTML={{ __html: custom.markup }} />}
+      {custom && CUSTOM_BOX[custom.slot] && <svg x={CUSTOM_BOX[custom.slot].x} y={CUSTOM_BOX[custom.slot].y} width={CUSTOM_BOX[custom.slot].w} height={CUSTOM_BOX[custom.slot].h} viewBox={custom.viewBox} preserveAspectRatio="xMidYMid meet" dangerouslySetInnerHTML={{ __html: custom.markup }} />}
     </svg>
   );
 }

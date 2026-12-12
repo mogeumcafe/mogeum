@@ -107,7 +107,7 @@ export function parseProfile(text: string): { ok: true; profile: ToolProfile } |
 /** Applique un profil importé au réglage de mouture (outil « moulin ») ou aux doses. */
 export function applyProfile(g: GearState, p: ToolProfile): GearState {
   const next: GearState = { ...g, grind: { ...g.grind }, doses: { ...g.doses } };
-  if (p.outil === 'moulin') for (const [k, v] of Object.entries(p.reglages)) if (k in next.grind) next.grind[k === 'espresso' ? 'esp' : k] = v;
+  if (p.outil === 'moulin') for (const [k, v] of Object.entries(p.reglages)) if (Object.hasOwn(next.grind, k)) next.grind[k === 'espresso' ? 'esp' : k] = v;
   if (p.outil === 'moulin' && 'espresso' in p.reglages) next.grind.esp = p.reglages.espresso;
   return next;
 }

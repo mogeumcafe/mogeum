@@ -1,7 +1,7 @@
 /** Minuteurs longs (cold brew…) : on garde l'heure de fin, pas un décompte en mémoire, donc ils survivent à la fermeture de l'app. */
 export interface LongTimer { id: string; name: string; startAt: number; durationMs: number }
 
-export const startTimer = (name: string, hours: number, now: number): LongTimer => ({ id: String(now), name, startAt: now, durationMs: Math.round(hours * 3_600_000) });
+export const startTimer = (name: string, hours: number, now: number): LongTimer => ({ id: `${now}-${Math.random().toString(36).slice(2, 6)}`, name, startAt: now, durationMs: Math.round(hours * 3_600_000) });
 export const remainingMs = (t: LongTimer, now: number) => Math.max(0, t.startAt + t.durationMs - now);
 export const isReady = (t: LongTimer, now: number) => remainingMs(t, now) === 0;
 

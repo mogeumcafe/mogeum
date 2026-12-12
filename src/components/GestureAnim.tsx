@@ -27,8 +27,8 @@ export function GestureAnim({ kind, size = 180 }: { kind: GestureKind | 'base'; 
       {kind === 'base' && <path d="M90 40 L90 62" class="g-path" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" pathLength="1" />}
       {kind === 'center' && <circle cx="90" cy="90" r="8" fill="#fff" class="g-pulse" />}
       {kind === 'spiral' && <path d={SPIRAL} class="g-path" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />}
-      {m === 'heart' && <path d={HEART} transform={FLIP} class={grow ? 'g-grow' : ''} fill="rgba(255,255,255,.9)" />}
-      {m === 'tulip' && <path d={TULIP} transform={FLIP} class={grow ? 'g-grow' : ''} fill="rgba(255,255,255,.9)" />}
+      {m === 'heart' && <g transform={FLIP}><path d={HEART} class={grow ? 'g-grow' : ''} fill="rgba(255,255,255,.9)" /></g>}
+      {m === 'tulip' && <g transform={FLIP}><path d={TULIP} class={grow ? 'g-grow' : ''} fill="rgba(255,255,255,.9)" /></g>}
       {m === 'rosetta' && <path d={LEAVES} class={grow ? 'g-path' : ''} fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />}
       {pull && <path d="M90 134 L90 52" class="g-path g-pull" fill="none" stroke={CREMA} stroke-width="4" stroke-linecap="round" pathLength="1" />}
     </svg>

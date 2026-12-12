@@ -7,3 +7,10 @@ describe('guides de geste', () => {
     expect(ART.map((a) => a.id)).toEqual(['heart', 'rosetta', 'tulip']);
   });
 });
+
+import { pourGuide } from '../../src/data/tutorials';
+describe('geste du versement par recette', () => {
+  it('4:6 : au centre ; Hoffmann : spirale', () => {
+    expect(pourGuide('center').steps[1].gesture).toBe('center'); expect(pourGuide('spiral').steps[1].gesture).toBe('spiral');
+  });
+});

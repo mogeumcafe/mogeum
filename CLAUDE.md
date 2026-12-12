@@ -308,7 +308,16 @@ rendu moins translucide fonctionnels.
    activable dans Adresses (désactivé par défaut ; la zone affichée est demandée au serveur de tuiles) ; **adresses
    préférées** (liste perso) ; **guides animés** de geste (latte art : cœur, rosetta, tulipe ; pour over : spirale).
 
-7. **Principe : le mode compagnon est toujours optionnel.** Toute préparation (pas à pas, chrono, guide animé, versements) peut aussi
+7. **Principe : le mode compagnon est optionnel.** Toute préparation (pas à pas, chrono, guide animé, versements) peut aussi
    s'enregistrer directement, sans passer par le compagnon ni par une recette : boisson libre (nom et type modifiables dans
    Préparer), « Servir vite », « Noter vite », « Juste enregistrer » sur une recette à versements. Le compagnon aide ; il ne
    restreint jamais.
+
+8. **Revue globale (déc. 2026)** : import de sauvegarde durci (clés kv en liste blanche, SVG d'accessoire revalidé, images et couleurs
+   contrôlées, carte en ligne jamais activée par un fichier) ; CSP en balise meta (script inline du thème par empreinte) ;
+   `?demo=1` et `?empty=1` ignorés une fois le mode perso choisi ; sachets archivés exclus des préparations ; thé jamais
+   rattaché à un café ; filtre sans sortie ni mouture d'espresso ; dial-in : aqueux = ratio d'abord, acide long = sortie.
+   **Écarts à la charte assumés** : pilule d'état expérimentale (squircle de 16 px, au-dessus de l'accueil seulement) ; Lemur-nim
+   grand dans la garde-robe, l'import et l'écran de thème (aperçus) ; boutons « géants » en mode plein écran (88 px).
+   **Reste à faire** : mode anglais ; enregistrement direct pour le thé, le cold brew et « Mes recettes » ; saisie de la sortie
+   pesée et du panier avec le shot ; Wrapped du mois ; teintes de texte du thème clair à relever (AA) à arbitrer.

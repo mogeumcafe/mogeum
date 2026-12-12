@@ -5,7 +5,7 @@ import { useWakeLock } from '../../components/wakeLock';
 import { useNowPlaying } from '../../services/nowplaying';
 import { fmtClock } from '../../domain/nowplaying';
 import { GestureAnim } from '../../components/GestureAnim';
-import { POUR_GESTURE } from '../../data/tutorials';
+import { pourGuide } from '../../data/tutorials';
 import { TutorialView } from '../prepare/Tutorial';
 
 /** Plein écran, une action géante : eau cumulée en anneau, « + N g », chrono qui ne repart jamais à zéro. */
@@ -26,6 +26,8 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
   useNowPlaying(run, r.name, fmtClock(Math.floor(t))); const cum = cumulative(r); const k = stepAt(r, t); const s = r.steps[k];
   useEffect(() => { if (run && k !== last.current) { if (last.current !== -1 || k > 0) signal(); last.current = k; } }, [k, run]);
   const done = t >= r.steps[r.steps.length - 1].atS + 90;
+  const doneFired = useRef(false);
+  useEffect(() => { if (run && done && !doneFired.current) { doneFired.current = true; signal(); } }, [run, done]);
   const target = cum[k]; const C = 2 * Math.PI * 70;
   const mm = Math.floor(t / 60), ss = Math.floor(t % 60);
   return (
@@ -36,8 +38,8 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
         <circle cx="90" cy="90" r="70" fill="none" stroke="var(--fil)" stroke-width="14" stroke-linecap="round" stroke-dasharray={`${C * (target / r.waterG)} ${C}`} style="transition:stroke-dasharray .4s" />
       </svg>
       <GestureAnim kind={k === 0 ? 'center' : r.gesture} size={96} />
-      <div class="hd huge" aria-live="polite">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
-      <div class="big-add hd">+ {s.addG} g</div>
+      <div class="hd huge">{run || ms > 0 ? `${mm}:${String(ss).padStart(2, '0')}` : 'Prêt'}</div>
+      <div class="big-add hd" aria-live="polite">+ {s.addG} g</div>
       <div class="muted">jusqu’à <b>{target} g</b> · {s.label}</div>
       {s.note && <div class="muted small">{s.note}</div>}
       <div class="muted small" style="max-width:340px">{r.note}</div>
@@ -47,7 +49,7 @@ export function PourRunner({ r, onClose, onSave }: { r: PourRecipe; onClose: () 
         <button class="btn btn-secondary" onClick={() => setGuide(true)}>Guide du geste</button>
         <button class="btn btn-secondary" onClick={() => { if (!run || confirm('Fermer le chrono en cours ?')) onClose(); }}>Fermer</button>
       </div>
-      {guide && <TutorialView t={POUR_GESTURE} onClose={() => setGuide(false)} />}
+      {guide && <TutorialView t={pourGuide(r.gesture)} onClose={() => setGuide(false)} />}
       <div class="muted tiny">Source : {r.source}</div>
     </div>
   );
