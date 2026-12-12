@@ -29,7 +29,7 @@ const backup = {
   }],
   kv: [
     { key: 'gear', value: gear },
-    { key: 'favplaces', value: ['Bonjour Jacob', 'Tanat', 'Victoria', 'Buddy Buddy', 'Joon'].map((name) => ({ name, city: 'Paris' })) }
+    { key: 'favplaces', value: ['Bonjour Jacob', 'Tanat Victoria', 'Buddy Buddy', 'Joon'].map((name) => ({ name, city: 'Paris' })) }
   ]
 };
 mkdirSync('perso', { recursive: true });
