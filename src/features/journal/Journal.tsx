@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { db, useLive } from '../../state';
 import { IdentityTile } from '../../components/IdentityTile';
 import type { Cat, Entry } from '../../domain/types';
-import { deleteEntry } from '../../db/ops';
+import { deleteEntry, updateEntry } from '../../db/ops';
 import { Recipes } from './Recipes';
 import { Peek } from '../../components/Peek';
 import { Segmented } from '../../components/Controls';
@@ -15,6 +15,7 @@ export function Journal({ initialDay }: { initialDay?: number }) {
   const [where, setWhere] = useState<'all' | 'home' | 'out'>('all');
   const [cat, setCat] = useState<Cat | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [edit, setEdit] = useState<Entry | null>(null);
   const [view, setView] = useState<'journal' | 'recettes'>(() => (location.hash.includes('recettes') ? 'recettes' : 'journal'));
   const [limit, setLimit] = useState(40);
   const all = useLive(() => db.entries.orderBy('at').reverse().toArray()) ?? [];
@@ -65,7 +66,8 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                       </div>
                       <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} role="group" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button class="star" aria-label={`${n} sur 5`} aria-pressed={(e.rating ?? 0) >= n} onClick={() => db.entries.update(e.id!, { rating: e.rating === n ? undefined : n })}>{(e.rating ?? 0) >= n ? '★' : '☆'}</button>)}</div>
                       <textarea class="note-input" aria-label="Note" placeholder="Une note sur cette boisson…" defaultValue={e.note ?? ''} onBlur={(ev) => db.entries.update(e.id!, { note: (ev.target as HTMLTextAreaElement).value.trim() || undefined })} />
-                      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
+                      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={() => { localStorage.setItem('mogeum-share-id', String(e.id)); location.hash = '#studio'; }}>Partager</button><button class="btn btn-secondary small-btn" onClick={() => setEdit(edit?.id === e.id ? null : { ...e })}>Modifier</button><button class="btn btn-secondary small-btn" onClick={() => { deleteEntry(db, e.id!); setOpen(null); }}>Supprimer</button></div>
+                      {edit && edit.id === e.id && <EditEntry value={edit} onChange={setEdit} onSave={async () => { await updateEntry(db, e.id!, edit); setEdit(null); }} onCancel={() => setEdit(null)} />}
                     </div>
                   )}
                 </div>
@@ -77,6 +79,24 @@ export function Journal({ initialDay }: { initialDay?: number }) {
       {list.length === 0 && <div class="empty-note">Aucune boisson ici… sauf Lemur-nim, qui se cache.</div>}
       {list.length > limit && <button class="btn btn-secondary" style="margin:8px auto;display:flex" onClick={() => setLimit(limit + 40)}>Voir plus</button>}
       </>}
+    </div>
+  );
+}
+
+const num = (v: string) => { const n = parseFloat(v.replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : undefined; };
+
+/** Modifier une boisson déjà enregistrée : le stock est rectifié d'un bloc (dose rendue puis retirée). */
+function EditEntry({ value, onChange, onSave, onCancel }: { value: Entry; onChange: (e: Entry) => void; onSave: () => void; onCancel: () => void }) {
+  const f = (label: string, key: 'doseG' | 'yieldG' | 'timeS' | 'syrupMl' | 'price', unit: string) => (
+    <label class="edit-field"><span class="muted tiny">{label}</span>
+      <input type="text" inputMode="decimal" value={value[key] ?? ''} onInput={(ev) => onChange({ ...value, [key]: num((ev.target as HTMLInputElement).value) })} />
+      <span class="muted tiny">{unit}</span></label>
+  );
+  return (
+    <div class="edit-entry">
+      <div class="muted small">Le stock sera rectifié : l'ancienne quantité est rendue, la nouvelle retirée.</div>
+      <div class="edit-grid">{f('Dose', 'doseG', 'g')}{f('Tasse', 'yieldG', 'g')}{f('Temps', 'timeS', 's')}{value.syrupId ? f('Sirop', 'syrupMl', 'ml') : null}{f('Prix', 'price', '€')}</div>
+      <div class="detail-actions"><button class="btn btn-secondary small-btn" onClick={onCancel}>Annuler</button><button class="btn btn-primary small-btn" onClick={onSave}>Enregistrer</button></div>
     </div>
   );
 }

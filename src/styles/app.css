@@ -284,3 +284,9 @@ html.rm .peek svg { animation: none; }
 .accent-input { width: 44px; height: 36px; border: 0; background: none; padding: 0; }
 .star { background: none; border: 0; font-size: 26px; color: inherit; padding: 2px 3px; }
 .note-input { width: 100%; min-height: 52px; font: inherit; color: var(--tx); background: var(--s2); border: 1px solid var(--ln); border-radius: 14px; padding: 8px 10px; margin: 6px 0; resize: vertical; }
+
+/* Modifier une entrée du carnet : champs de 16 px (pas de zoom iOS) */
+.edit-entry { display: grid; gap: 8px; margin-top: 8px; }
+.edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.edit-field { display: grid; gap: 2px; }
+.edit-field input { font-size: 16px; padding: 10px; border-radius: 14px; border: 1px solid var(--ln); background: var(--s); color: var(--tx); width: 100%; box-sizing: border-box; }

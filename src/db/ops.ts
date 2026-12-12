@@ -27,6 +27,27 @@ export async function deleteEntry(db: MogeumDB, id: number): Promise<void> {
   });
 }
 
+/**
+ * Modifie une entrée du carnet et rectifie le stock d'un seul bloc : on rend l'ancienne quantité,
+ * on retire la nouvelle (bornes 0 et contenance). Aucune utilisation de machine en plus (HANDOFF lot A).
+ */
+export async function updateEntry(db: MogeumDB, id: number, next: Entry): Promise<void> {
+  await db.transaction('rw', db.entries, db.beans, db.syrups, async () => {
+    const old = await db.entries.get(id);
+    if (!old) return;
+    const adjust = async (table: 'beans' | 'syrups', oldId?: number, oldQ?: number, newId?: number, newQ?: number) => {
+      const cap = table === 'beans' ? 'weightG' : 'volumeMl';
+      const rem = table === 'beans' ? 'remainingG' : 'remainingMl';
+      const tb = db[table] as unknown as import('dexie').Table<Record<string, number>, number>;
+      if (oldId && oldQ) { const r = await tb.get(oldId); if (r) await tb.update(oldId, { [rem]: Math.min(r[cap], r[rem] + oldQ) }); }
+      if (newId && newQ) { const r = await tb.get(newId); if (r) await tb.update(newId, { [rem]: Math.max(0, r[rem] - newQ) }); }
+    };
+    await adjust('beans', old.beanId, old.doseG, next.beanId, next.doseG);
+    await adjust('syrups', old.syrupId, old.syrupMl, next.syrupId, next.syrupMl);
+    await db.entries.put({ ...next, id });
+  });
+}
+
 export async function markTask(db: MogeumDB, key: string, done: boolean, now = Date.now()): Promise<void> {
   const t = await db.tasks.where('key').equals(key).first();
   if (!t?.id) return;
