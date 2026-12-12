@@ -20,7 +20,9 @@ export function RitualView({ r, setR, onFinish, onBack }: { r: R; setR: (r: R) =
     for (const l of r.lanes) if (running(l) && l.targetS && laneMs(l, t) >= l.targetS * 1000 && !alerted.current.has(l.id + l.startAt)) { alerted.current.add(l.id + l.startAt); signal(); }
   }, [t]);
   const go = (fn: (x: R) => R) => setR(fn(r));
-  const art = ART.find((a) => a.id === 'rosetta') ?? ART[0];
+  // Motif conseillé selon la boisson : cœur pour cappuccino et flat white, rosetta sinon ; pas de latte art sur une boisson glacée.
+  const motif = /cappuccino|flat/i.test(r.name) ? 'heart' : 'rosetta';
+  const art = r.iced ? undefined : ART.find((a) => a.id === motif) ?? ART[0];
   const started = r.startAt !== undefined;
   return (
     <div class="ritual">

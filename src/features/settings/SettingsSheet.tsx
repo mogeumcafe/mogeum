@@ -1,6 +1,7 @@
 import { settings, settingsOpen, updateSettings, loadDemo, loadEmpty, refreshWeather, demoDismissed, dismissDemo } from '../../state';
 import { ALL_CONTEXT_KEYS, CONTEXTS } from '../../domain/contexts';
 import { Segmented, Sheet, Switch } from '../../components/Controls';
+import { useAutoCostumes } from '../lemur/Wardrobe';
 import { useState } from 'preact/hooks';
 import { writeMeta } from '../../domain/backupReminder';
 import { experimental, setExperimental } from '../../services/experimental';
@@ -12,6 +13,7 @@ import { defaultSettings } from '../../db/schema';
 /** Réglages minimaux de la première livraison (CLAUDE.md §4.9). */
 export function SettingsSheet() {
   const s = settings.value;
+  const [autoCos, setAutoCos] = useAutoCostumes();
   const close = () => { settingsOpen.value = false; };
   const [msg, setMsg] = useState('');
   const [npOn, setNpOn] = useState(nowPlayingEnabled());
@@ -36,6 +38,7 @@ export function SettingsSheet() {
       <div class="set-row"><span class="grow"><b>Langue</b><span class="muted small">Language · l’anglais est une traduction de l’interface, en cours</span></span><Segmented small value={s.lang ?? 'fr'} onChange={(v) => updateSettings({ lang: v as 'fr' | 'en' })} options={[['fr', 'Français'], ['en', 'English']]} /></div>
       <div class="set-row"><span class="grow"><b>Thème</b></span><Segmented small value={s.theme} onChange={(v) => updateSettings({ theme: v as typeof s.theme })} options={[['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Auto']]} /></div>
       <div class="set-row"><span class="grow"><b>Moins de transparence</b><span class="muted small">Surfaces pleines à la place du verre</span></span><Switch checked={s.solid} onChange={(v) => updateSettings({ solid: v })} label="Moins de transparence" /></div>
+      <div class="set-row"><span class="grow"><b>Costumes automatiques</b><span class="muted small">Lemur-nim change d’apparence selon tes thèmes de lieu (position et météo déjà mémorisées, rien n’est envoyé).</span></span><Switch checked={autoCos} onChange={setAutoCos} label="Costumes automatiques" /></div>
       <div class="set-row"><span class="grow"><b>Mouvements réduits</b><span class="muted small">Fondus simples, pas d’animations</span></span><Switch checked={s.reduceMotion} onChange={(v) => updateSettings({ reduceMotion: v })} label="Mouvements réduits" /></div>
       <div class="set-row"><span class="grow"><b>Présence de Lemur-nim</b><span class="muted small">Sobre, normal ou farceur</span></span><Segmented small value={s.presence} onChange={(v) => updateSettings({ presence: v as typeof s.presence })} options={[['sobre', 'Sobre'], ['normal', 'Normal'], ['farceur', 'Farceur']]} /></div>
       <div class="set-row"><span class="grow"><b>Couleur d’accent</b><span class="muted small">Liseré des boutons et icônes</span></span><input type="color" aria-label="Couleur d’accent" class="accent-input" value={s.accent ?? '#ff6a3d'} onInput={(e) => updateSettings({ accent: (e.target as HTMLInputElement).value })} />{s.accent && <button class="btn btn-secondary small-btn" onClick={() => updateSettings({ accent: undefined })}>Par défaut</button>}</div>
