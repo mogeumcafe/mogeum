@@ -1,9 +1,9 @@
 import { fmtTemp } from '../../domain/units';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { db, extraction, now, prepareOpen, settings, updateSettings, useLive, weather } from '../../state';
 import { resolveContext } from '../../domain/context';
 import { MILKS, NO_MILK, milkInfo } from '../../domain/milk';
-import { buildEntry, defaultBean, findSyrup, initialPrepare, nextInVisit, ratioOf, type PrepareState } from '../../domain/prepare';
+import { buildEntry, defaultBean, findSyrup, initialPrepare, nextInVisit, ratioOf, readDraft, type PrepareState } from '../../domain/prepare';
 import { groupPlaces } from '../../domain/places';
 import { identities } from '../../domain/identity';
 import { saveEntry } from '../../db/ops';
@@ -30,17 +30,26 @@ export function PrepareSheet() {
   const [st, setSt] = useState<PrepareState>(() => initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow));
   const [saved, setSaved] = useState(false);
   const [added, setAdded] = useState(0);
+  const [resumed, setResumed] = useState(false);
+  const dirty = useRef(false);
+  const [fields, setFields] = useKv<string[]>('fields', []);
+  const [newField, setNewField] = useState('');
   const expert = settings.value.level === 'expert';
 
-  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); setSaved(false); setAdded(0); } }, [open, req?.pick, req?.where, ctx.key]);
+  useEffect(() => { if (open) { setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); setSaved(false); setAdded(0); dirty.current = false;
+    const d = readDraft(localStorage.getItem('mogeum-draft'), Date.now());
+    if (d && (req?.pick === undefined)) { setSt(d); setResumed(true); } else setResumed(false);
+  } }, [open, req?.pick, req?.where, ctx.key]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  useEffect(() => { if (open && !saved && dirty.current) { try { localStorage.setItem('mogeum-draft', JSON.stringify({ at: Date.now(), st })); } catch { /* plein */ } } }, [st, open]);
+  const clearDraft = () => { try { localStorage.removeItem('mogeum-draft'); } catch { /* rien */ } };
   const close = () => { prepareOpen.value = null; };
-  const set = (p: Partial<PrepareState>) => setSt((s) => ({ ...s, ...p }));
+  const set = (p: Partial<PrepareState>) => { dirty.current = true; setSt((s) => ({ ...s, ...p })); };
   const isLatte = st.pick.cat === 'latte';
   const syrup = findSyrup(syrups, st.pick.syrup);
   const bean = defaultBean(beans);
@@ -48,6 +57,7 @@ export function PrepareSheet() {
 
   async function save() {
     await saveEntry(db, buildEntry(st, bean, syrup, Date.now()));
+    clearDraft();
     setSaved(true);
     const delay = document.documentElement.classList.contains('rm') ? 600 : 1500;
     setTimeout(() => { close(); setSaved(false); }, delay);
@@ -80,6 +90,7 @@ export function PrepareSheet() {
         </div>
         <p class="muted small" style="margin:6px 0 12px">{expert ? 'Tous les réglages sont à toi.' : 'Je te guide : valeurs conseillées pour ce café.'}</p>
 
+        {resumed && <div class="advice" style="margin-bottom:8px"><b>Brouillon repris</b><span class="muted small">Tu avais commencé cette préparation sans l’enregistrer.</span><button class="btn btn-secondary small-btn" onClick={() => { clearDraft(); setResumed(false); setSt({ ...initialPrepare(pick, settings.value.defaultMilk, espGrind, basketNow), where: req?.where ?? 'home' }); }}>Repartir de zéro</button></div>}
         <Segmented value={st.where} onChange={(v) => set({ where: v as 'home' | 'out' })} options={[['home', 'Maison'], ['out', 'Extérieur']]} />
         {st.where === 'out' && (
           <div class="out-row">
@@ -135,6 +146,12 @@ export function PrepareSheet() {
             <input aria-label="Autre pâtisserie" placeholder="Autre pâtisserie" onChange={(e) => { const v = (e.target as HTMLInputElement).value.trim(); if (v) set({ pastry: v }); }} />
           </div>
         )}
+
+        <div class="muted small label">Mes champs</div>
+        <div class="my-fields">
+          {fields.map((k) => <label class="edit-field"><span class="muted tiny">{k}</span><input type="text" value={st.extra?.[k] ?? ''} onInput={(e) => set({ extra: { ...st.extra, [k]: (e.target as HTMLInputElement).value } })} /></label>)}
+          <div class="out-row"><input aria-label="Nouveau champ" placeholder="Nouveau champ (ex. Ambiance)" value={newField} onInput={(e) => setNewField((e.target as HTMLInputElement).value)} /><button class="btn btn-secondary small-btn" onClick={() => { const n = newField.trim(); if (n && !fields.includes(n)) setFields([...fields, n]); setNewField(''); }}>Ajouter</button></div>
+        </div>
 
         <div class="sheet-actions">
           <button class="btn btn-secondary" onClick={close}>Annuler</button>

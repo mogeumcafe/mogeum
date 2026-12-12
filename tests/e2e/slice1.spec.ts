@@ -341,3 +341,17 @@ test('V60 Hoffmann : plein écran, versement à faire et source', async ({ page 
   await page.getByRole('button', { name: 'Démarrer' }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
 });
+
+test('Préparer : brouillon repris et champ perso', async ({ page }) => {
+  await page.goto('/?demo=1&rm=1#today');
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click({ timeout: 40_000 });
+  await page.getByRole('button', { name: 'Extérieur' }).click();
+  await page.getByPlaceholder(/Adresse/).fill('Café Brouillon');
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  await page.getByRole('button', { name: /^Préparer$/ }).first().click();
+  await expect(page.getByText('Brouillon repris')).toBeVisible();
+  await expect(page.getByPlaceholder(/Adresse/)).toHaveValue('Café Brouillon');
+  await page.getByLabel('Nouveau champ').fill('Ambiance');
+  await page.getByRole('button', { name: 'Ajouter' }).click();
+  await expect(page.getByText('Ambiance', { exact: true })).toBeVisible();
+});

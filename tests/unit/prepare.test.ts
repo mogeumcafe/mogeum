@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildEntry, initialPrepare, nextInVisit } from '../../src/domain/prepare';
+import { buildEntry, initialPrepare, nextInVisit, cleanExtra, readDraft } from '../../src/domain/prepare';
 import { defaultGear, migrateGear } from '../../src/data/gear';
 import type { Pick } from '../../src/domain/contexts';
 import type { Syrup } from '../../src/domain/types';
@@ -55,5 +55,19 @@ describe('visite à plusieurs éléments', () => {
     expect(n.place).toBe('Café X'); expect(n.price).toBe(''); expect(n.pastry).toBeNull();
     expect(buildEntry(n, undefined, undefined, 1).visitId).toBe('v1');
     expect(buildEntry({ ...n, where: 'home' }, undefined, undefined, 1).visitId).toBeUndefined();
+  });
+});
+
+describe('mes champs et brouillon', () => {
+  it('ne garde que les champs remplis', () => {
+    expect(cleanExtra({ Ambiance: ' calme ', Vide: ' ' })).toEqual({ Ambiance: 'calme' });
+    expect(cleanExtra({})).toBeUndefined();
+  });
+  it('le brouillon récent est repris, l\u2019ancien ou le corrompu non', () => {
+    const st = initialPrepare(pick, 'Entier');
+    const raw = JSON.stringify({ at: 1000, st });
+    expect(readDraft(raw, 2000)?.pick.name).toBe('Latte vanille');
+    expect(readDraft(raw, 1000 + 7 * 3_600_000)).toBeNull();
+    expect(readDraft('{oups', 2000)).toBeNull(); expect(readDraft(null, 2000)).toBeNull();
   });
 });

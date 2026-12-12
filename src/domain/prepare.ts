@@ -16,9 +16,22 @@ export interface PrepareState {
   price: string;
   pastryPrice: string;
   visitId?: string;
+  extra?: Record<string, string>;
 }
 
 const parsePrice = (v: string) => (v.trim() !== '' && Number.isFinite(Number(v.replace(',', '.'))) && Number(v.replace(',', '.')) >= 0 ? Number(v.replace(',', '.')) : undefined);
+/** Garde les champs perso remplis seulement. */
+export function cleanExtra(x?: Record<string, string>): Record<string, string> | undefined {
+  const e = Object.entries(x ?? {}).map(([k, v]) => [k.trim(), v.trim()] as const).filter(([k, v]) => k && v);
+  return e.length ? Object.fromEntries(e) : undefined;
+}
+
+/** Brouillon de préparation : valide seulement s'il est récent et bien formé. */
+export function readDraft(raw: string | null, now: number, maxAgeMs = 6 * 3_600_000): PrepareState | null {
+  if (!raw) return null;
+  try { const d = JSON.parse(raw) as { at: number; st: PrepareState }; return d && now - d.at < maxAgeMs && d.st?.pick?.name ? d.st : null; } catch { return null; }
+}
+
 export const ratioOf = (dose: number, yieldG: number) => Math.round((yieldG / dose) * 10) / 10;
 
 /** `basket` = [dose, sortie] du panier choisi dans Matériel ; une préférence ne réécrit jamais l'historique. */
@@ -56,6 +69,7 @@ export function buildEntry(s: PrepareState, bean: Bean | undefined, syrup: Syrup
     syrupId: syrupOn ? syrup!.id : undefined, syrupMl: syrupOn ? syrup!.doseMl : undefined,
     pastry: s.pastry ?? undefined,
     pastryPrice: s.pastry ? parsePrice(s.pastryPrice) : undefined,
-    visitId: s.where === 'out' ? s.visitId : undefined
+    visitId: s.where === 'out' ? s.visitId : undefined,
+    extra: cleanExtra(s.extra)
   };
 }

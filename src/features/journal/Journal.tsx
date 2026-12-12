@@ -63,6 +63,8 @@ export function Journal({ initialDay }: { initialDay?: number }) {
                         {e.doseG != null && <div><span class="muted tiny">Dose</span><b class="hd">{e.doseG} g</b></div>}
                         {e.yieldG != null && <div><span class="muted tiny">Tasse</span><b class="hd">{e.yieldG} g</b></div>}
                         {e.timeS != null && <div><span class="muted tiny">Temps</span><b class="hd">{e.timeS} s</b></div>}
+                        {e.pastryPrice != null && <div><span class="muted tiny">Pâtisserie</span><b class="hd">{e.pastryPrice.toFixed(2).replace('.', ',')} €</b></div>}
+                        {Object.entries(e.extra ?? {}).map(([k, v]) => <div><span class="muted tiny">{k}</span><b class="hd">{v}</b></div>)}
                         {e.milkType && <div><span class="muted tiny">Lait</span><b class="hd">{e.milkType}</b></div>}
                       </div>
                       <div class="stars" style={`color:var(--${CAT_COLOR[e.cat]})`} role="group" aria-label="Note">{[1, 2, 3, 4, 5].map((n) => <button class="star" aria-label={`${n} sur 5`} aria-pressed={(e.rating ?? 0) >= n} onClick={() => db.entries.update(e.id!, { rating: e.rating === n ? undefined : n })}>{(e.rating ?? 0) >= n ? '★' : '☆'}</button>)}</div>
